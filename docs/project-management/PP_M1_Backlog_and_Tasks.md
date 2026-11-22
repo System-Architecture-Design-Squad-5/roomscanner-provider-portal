@@ -1,0 +1,2616 @@
+# RoomScanner – Provider Portal (PP) · Milestone 1 Product Backlog, Sprint Tasks & Timeline
+
+Deadline: **Fri 4 Dec 2026, 18:00** (internal target: submit 12:00). Design level targeted: **Ultimo** backend (microservices) and **Ultimo** frontend (headless components), which the top rubric bands require.
+
+> ⚠️ **API contract deadline check.** TW-S06 says the contract is due Friday of Week N−2. If 4 Dec is Week 6, that Friday was **20 Nov** (already passed). Publish v1 by **Mon 23 Nov** and confirm the date with your lecturer and the CP team.
+
+## 0. How to use this file
+
+This document is the **reference plan**. It does not create anything on GitHub by itself. The board is filled automatically by `setup_board.sh` in the package (see `README.md`): it creates the repo if needed, sets the 8 Status columns, creates every custom field, and creates all 17 backlog features + 61 tasks with assignees, reviewers, dates, effort, priority, sprint and Definition of Done.
+
+After the script: set the Board view to show columns by Status, and add a Roadmap view on Start date / Due date — that Roadmap **is** the timeline on the board. Section 4 below is the same timeline in document form.
+
+Move items through **every** column in order. Skipping *Review* or *Staging*, or ticking Done with unchecked DoD boxes, makes a task *invalid* (must stay <10% of Done tasks, TW-U02).
+
+## 1. Board structure (created automatically by setup_board.sh)
+
+**Columns (Status field, in this order):** Product Backlog · Sprint Backlog · In Progress · Review · Staging · Deployment · Done · Documentation
+
+| Custom field | Type | Values |
+|---|---|---|
+| Reviewer | Text (or second assignee) | GitHub username |
+| Start date | Date | |
+| Due date | Date | |
+| Effort (h) | Number | hours |
+| Priority | Single select | P0, P1, P2 |
+| Sprint | Single select | Sprint 1, Sprint 2, Milestone 2 |
+| Area | Single select | Feature, Teamwork, Analysis, API Contract, Data Model, UX/UI, Architecture, Report, Presentation |
+
+**Labels:** `feature` `teamwork` `setup` `charter` `standup` `retro` `documentation` `squad` `contribution` `submission` `peer-review` `analysis` `adr` `api-contract` `data-model` `ux-ui` `frontend` `backend` `architecture` `c4` `security` `integration` `kafka` `performance` `report` `presentation` `bug`
+
+**Views to add:** Board (by Status) · Table (all fields) · Roadmap (Start/Due date) · "My tasks" (filter `assignee:@me`).
+
+**Rules that protect your Teamwork marks**
+- Never move a task past *Sprint Backlog* without assignee, reviewer, start, due and effort filled in (TW-S03).
+- Every deliverable goes through a PR that says `Closes #<issue>`; the reviewer comments on the PR; the owner fills the *Review log* table (TW-M02).
+- *Staging* = merged to `main` + consistency check against the other diagrams/data model/contract.
+- *Deployment* column: skip in Milestone 1 (exempt), but keep the DoD line ticked as N/A.
+- Commit small and often (diagrams as code: Structurizr DSL / draw.io XML / dbdiagram DBML) so GitHub shows regular activity for everyone (Penalty P1).
+- Stand-up records: ≥2 per week, Did/Doing/Blocks for every member, uploaded within 24 h (TW-S04).
+- If a member misses a task: reassign a smaller task due within 48 h, then escalate to the Course Coordinator (TW-S07).
+
+## 2. Team roles
+
+| Member | GitHub username | Role | Tasks owned | Effort (h) | Reviews | Rubric areas owned |
+|---|---|---|---|---|---|---|
+| M1 | `@____` | Team Lead / Scrum Master - Backend (Booking, Payment & Escrow) | 14 | 36.5 | 13 | API Contract, Architecture, Data Model, Report, UX/UI |
+| M2 | `@____` | Backend - Identity, Security & Platform Infrastructure | 11 | 29.5 | 11 | API Contract, Architecture, Data Model, Report, UX/UI |
+| M3 | `@____` | Backend - Room Catalogue, Search & Data Model Lead | 11 | 28.5 | 13 | API Contract, Architecture, Data Model, Report, UX/UI |
+| M4 | `@____` | Frontend Lead - Headless Components & UX | 11 | 28.5 | 12 | API Contract, Architecture, Data Model, Report, UX/UI |
+| M5 | `@____` | Integration - Kafka, PMS, Ratings, Events & Squad Liaison | 14 | 30.5 | 12 | API Contract, Architecture, Data Model, Report, UX/UI |
+
+Every member owns at least one Data Model, Architecture, UX/UI and Report task, plus a backend or frontend specialisation — exactly what TW-S07 checks. Because the rubric says *no contribution to the Data Model = 0 for that section*, keep those ownerships even if someone finishes early.
+
+## 3. Product Backlog (features – leave in *Product Backlog* column)
+
+Issue title format: `[PB-xx] <title>` · label `feature` · Sprint = *Milestone 2*. Full bodies are in `issues/PB-xx.md`.
+
+| ID | Feature | Priority | Requirement IDs |
+|---|---|---|---|
+| PB-01 | Provider registration (local + Google SSO) | P0 | PP-REG-S01..S04, PP-REG-M01..M03, PP-REG-U01..U03 |
+| PB-02 | Provider login & session handling | P0 | PP-LOGIN-S01..S02, PP-LOGIN-M01..M04, PP-LOGIN-U01..U06 |
+| PB-03 | Provider profile & logo | P1 | PP-PROFILE-S01, PP-PROFILE-M01, PP-PROFILE-U01..U02 |
+| PB-04 | Branches, room listings, images & classification | P0 | PP-ROOM-S01..S06, PP-ROOM-M01 |
+| PB-05 | Booking workflow lists & workflow archive | P1 | PP-ROOM-M02 |
+| PB-06 | Room search service for Customer Portal | P0 | PP-SEARCH-S01..S03, PP-SEARCH-M01..M02, PP-SEARCH-U01..U02, PP-ROOM-U02 |
+| PB-07 | Reservations & receptionist approval (Primary Resource) | P0 | PP-BOOK-S01..S02, PP-MONEY-S01 |
+| PB-08 | Escrow payment outcomes | P0 | PP-MONEY-U01 (replaces PP-MONEY-M01..M03) |
+| PB-09 | Booking service redundancy | P0 | PP-BOOK-U01 |
+| PB-10 | Rating statistics display | P1 | PP-RATING-S01, PP-RATING-M01, PP-RATING-U01..U02 |
+| PB-11 | Premium discount packages & room policy | P1 | PP-DISCOUNT-S01..S02 |
+| PB-12 | PMS subscription & cross-platform access | P1 | PP-PMS-S01, PP-PMS-S02, BE-U09 |
+| PB-13 | Regional event notification publication | P1 | PP-EVENT-S01..S02, PP-EVENT-M01, PP-EVENT-U01..U02 |
+| PB-14 | Microservice platform infrastructure | P0 | BE-U01..U08 |
+| PB-15 | Headless-component frontend architecture | P0 | FE-L01..L05, FE-S03, FE-M01..M03, FE-U01..U02 |
+| PB-16 | Partner & cross-ecosystem integration | P0 | INT-M03, INT-U01..U03 |
+| PB-17 | Dockerised 5-machine deployment (Milestone 2) | P2 | DEP-M02, DEP-U01..U06 |
+
+<details><summary><b>[PB-01] Provider registration (local + Google SSO)</b> – copy-paste body</summary>
+
+```markdown
+**ID:** PB-01  |  **Priority:** P0  |  **Type:** Feature (designed in Milestone 1, built in Milestone 2)
+**Requirements:** PP-REG-S01..S04, PP-REG-M01..M03, PP-REG-U01..U03
+
+### Acceptance criteria
+- [ ] Register with email, phone, country (dropdown), company name, address, password, repeat password - all required
+- [ ] Duplicate email rejected inside PP
+- [ ] Activation email sent; password login denied until activated
+- [ ] Password: >=8 chars, 1 number, 1 special, 1 uppercase (FE + BE)
+- [ ] Email: local-part@domain, <255 chars, exactly one @, domain has a dot, only alnum/-/_ (FE + BE)
+- [ ] Phone: valid international dialing code + <13 digits (FE + BE); same format used for phone login
+- [ ] Google SSO registration prompts for missing fields; SSO account never gets local-password access
+- [ ] New account saved to the shard chosen by the justified shard key
+
+### Milestone 1 design coverage
+- [ ] Entities in data model
+- [ ] Shown in container / component diagrams
+- [ ] API/topic in contract (if partner-facing)
+- [ ] Row in traceability matrix (T19)
+```
+</details>
+
+<details><summary><b>[PB-02] Provider login & session handling</b> – copy-paste body</summary>
+
+```markdown
+**ID:** PB-02  |  **Priority:** P0  |  **Type:** Feature (designed in Milestone 1, built in Milestone 2)
+**Requirements:** PP-LOGIN-S01..S02, PP-LOGIN-M01..M04, PP-LOGIN-U01..U06
+
+### Acceptance criteria
+- [ ] Login with email OR phone (+ calling code) and password
+- [ ] Application JWE access token (user ID, role) + longer-lived refresh token for local and SSO
+- [ ] 5 failed attempts in 60 s across email+phone locks the account; lockout duration & recovery documented
+- [ ] Logout/expiry revokes token; dedicated Redis checks revocation on every request
+- [ ] Email->shard (and phone->shard) routing via Redis; no shard broadcast/probing, cache-miss path defined
+- [ ] Circuit breaker on Login service: fast-fail, probe, resume; 'service unavailable' distinct from 'invalid credentials'
+
+### Milestone 1 design coverage
+- [ ] Entities in data model
+- [ ] Shown in container / component diagrams
+- [ ] API/topic in contract (if partner-facing)
+- [ ] Row in traceability matrix (T19)
+```
+</details>
+
+<details><summary><b>[PB-03] Provider profile & logo</b> – copy-paste body</summary>
+
+```markdown
+**ID:** PB-03  |  **Priority:** P1  |  **Type:** Feature (designed in Milestone 1, built in Milestone 2)
+**Requirements:** PP-PROFILE-S01, PP-PROFILE-M01, PP-PROFILE-U01..U02
+
+### Acceptance criteria
+- [ ] View/edit permitted account & contact info incl. country; saved values displayed
+- [ ] Logo upload auto-resized & compressed to team standard size
+- [ ] Edits persisted in correct shard; shard-key change migrates the full record and login still works
+
+### Milestone 1 design coverage
+- [ ] Entities in data model
+- [ ] Shown in container / component diagrams
+- [ ] API/topic in contract (if partner-facing)
+- [ ] Row in traceability matrix (T19)
+```
+</details>
+
+<details><summary><b>[PB-04] Branches, room listings, images & classification</b> – copy-paste body</summary>
+
+```markdown
+**ID:** PB-04  |  **Priority:** P0  |  **Type:** Feature (designed in Milestone 1, built in Milestone 2)
+**Requirements:** PP-ROOM-S01..S06, PP-ROOM-M01
+
+### Acceptance criteria
+- [ ] Create multiple branches; city/country must be inside the squad sub-region
+- [ ] Create room listings (room + quantity) per branch; list/view/update
+- [ ] Multiple images per room returned with room details
+- [ ] Amenities: Free Wifi, Kitchen, Washing Machine, Pets Allowed; provider category: Resort, Hotel, Motel/Hostel, Homestay
+- [ ] Add/remove fixed amenity/classification assignments
+- [ ] Delete = move to room archive table, keep identity/references, excluded from active queries; blocked when booking restrictions apply
+
+### Milestone 1 design coverage
+- [ ] Entities in data model
+- [ ] Shown in container / component diagrams
+- [ ] API/topic in contract (if partner-facing)
+- [ ] Row in traceability matrix (T19)
+```
+</details>
+
+<details><summary><b>[PB-05] Booking workflow lists & workflow archive</b> – copy-paste body</summary>
+
+```markdown
+**ID:** PB-05  |  **Priority:** P1  |  **Type:** Feature (designed in Milestone 1, built in Milestone 2)
+**Requirements:** PP-ROOM-M02
+
+### Acceptance criteria
+- [ ] Booking records shown in workflow lists with newest pending first
+- [ ] Selected records can be archived from the active workflow (distinct from cancellation/room deletion)
+
+### Milestone 1 design coverage
+- [ ] Entities in data model
+- [ ] Shown in container / component diagrams
+- [ ] API/topic in contract (if partner-facing)
+- [ ] Row in traceability matrix (T19)
+```
+</details>
+
+<details><summary><b>[PB-06] Room search service for Customer Portal</b> – copy-paste body</summary>
+
+```markdown
+**ID:** PB-06  |  **Priority:** P0  |  **Type:** Feature (designed in Milestone 1, built in Milestone 2)
+**Requirements:** PP-SEARCH-S01..S03, PP-SEARCH-M01..M02, PP-SEARCH-U01..U02, PP-ROOM-U02
+
+### Acceptance criteria
+- [ ] Case-insensitive provider-name substring search by city + room category
+- [ ] >=4 service filters (single & multiple selection)
+- [ ] Multi-field Full-Text Search combined with filters using OR semantics
+- [ ] Lazy-loaded (paginated/cursor) provider results
+- [ ] Only shards relevant to the search criteria are queried
+- [ ] CP Kafka request answered on a correlated response channel
+- [ ] Private account data never returned
+
+### Milestone 1 design coverage
+- [ ] Entities in data model
+- [ ] Shown in container / component diagrams
+- [ ] API/topic in contract (if partner-facing)
+- [ ] Row in traceability matrix (T19)
+```
+</details>
+
+<details><summary><b>[PB-07] Reservations & receptionist approval (Primary Resource)</b> – copy-paste body</summary>
+
+```markdown
+**ID:** PB-07  |  **Priority:** P0  |  **Type:** Feature (designed in Milestone 1, built in Milestone 2)
+**Requirements:** PP-BOOK-S01..S02, PP-MONEY-S01
+
+### Acceptance criteria
+- [ ] Booking-creation service stores authoritative reservation with customer & membership details
+- [ ] Requested quantity reserved while pending; no auto-expiry; quantity <= adults + children
+- [ ] Only receptionist approves; customer or receptionist can cancel
+- [ ] CP notified on booked/cancelled; outcomes returned for CP confirmation email
+- [ ] Provider & stay-period info supplied for review eligibility (first day of stay)
+
+### Milestone 1 design coverage
+- [ ] Entities in data model
+- [ ] Shown in container / component diagrams
+- [ ] API/topic in contract (if partner-facing)
+- [ ] Row in traceability matrix (T19)
+```
+</details>
+
+<details><summary><b>[PB-08] Escrow payment outcomes</b> – copy-paste body</summary>
+
+```markdown
+**ID:** PB-08  |  **Priority:** P0  |  **Type:** Feature (designed in Milestone 1, built in Milestone 2)
+**Requirements:** PP-MONEY-U01 (replaces PP-MONEY-M01..M03)
+
+### Acceptance criteria
+- [ ] CP authorizes + captures before receptionist review; failed capture never appears as paid
+- [ ] Funds held until approval, then released/transferred to provider - no second charge
+- [ ] On cancellation PP returns held payment (refund) and reports the actual outcome incl. failure cause
+- [ ] Original payment and refund references preserved
+
+### Milestone 1 design coverage
+- [ ] Entities in data model
+- [ ] Shown in container / component diagrams
+- [ ] API/topic in contract (if partner-facing)
+- [ ] Row in traceability matrix (T19)
+```
+</details>
+
+<details><summary><b>[PB-09] Booking service redundancy</b> – copy-paste body</summary>
+
+```markdown
+**ID:** PB-09  |  **Priority:** P0  |  **Type:** Feature (designed in Milestone 1, built in Milestone 2)
+**Requirements:** PP-BOOK-U01
+
+### Acceptance criteria
+- [ ] At least one redundant booking-service instance
+- [ ] Primary failure -> requests from PP frontend AND CP automatically served by redundant instance via normal entry points
+
+### Milestone 1 design coverage
+- [ ] Entities in data model
+- [ ] Shown in container / component diagrams
+- [ ] API/topic in contract (if partner-facing)
+- [ ] Row in traceability matrix (T19)
+```
+</details>
+
+<details><summary><b>[PB-10] Rating statistics display</b> – copy-paste body</summary>
+
+```markdown
+**ID:** PB-10  |  **Priority:** P1  |  **Type:** Feature (designed in Milestone 1, built in Milestone 2)
+**Requirements:** PP-RATING-S01, PP-RATING-M01, PP-RATING-U01..U02
+
+### Acceptance criteria
+- [ ] On-demand Kafka request to CP identifying provider + required stats
+- [ ] Correlated response on separate receive channel; failed requests resent
+- [ ] Display Overall, Service, Friendliness, Room stats, counts and preset-option %; PP never recomputes
+
+### Milestone 1 design coverage
+- [ ] Entities in data model
+- [ ] Shown in container / component diagrams
+- [ ] API/topic in contract (if partner-facing)
+- [ ] Row in traceability matrix (T19)
+```
+</details>
+
+<details><summary><b>[PB-11] Premium discount packages & room policy</b> – copy-paste body</summary>
+
+```markdown
+**ID:** PB-11  |  **Priority:** P1  |  **Type:** Feature (designed in Milestone 1, built in Milestone 2)
+**Requirements:** PP-DISCOUNT-S01..S02
+
+### Acceptance criteria
+- [ ] Receptionist defines multiple packages and selects one policy per room listing
+- [ ] Policy stays in effect until programme is cancelled
+- [ ] Calculation, eligibility timing and effect of change/cancel on existing bookings documented
+
+### Milestone 1 design coverage
+- [ ] Entities in data model
+- [ ] Shown in container / component diagrams
+- [ ] API/topic in contract (if partner-facing)
+- [ ] Row in traceability matrix (T19)
+```
+</details>
+
+<details><summary><b>[PB-12] PMS subscription & cross-platform access</b> – copy-paste body</summary>
+
+```markdown
+**ID:** PB-12  |  **Priority:** P1  |  **Type:** Feature (designed in Milestone 1, built in Milestone 2)
+**Requirements:** PP-PMS-S01, PP-PMS-S02, BE-U09
+
+### Acceptance criteria
+- [ ] $200/yr subscription via payment sandbox; status & active period on profile
+- [ ] Cross-platform operations allowed only while subscription active; unentitled access rejected
+- [ ] Communication with other ecosystems through the PMS over Kafka
+
+### Milestone 1 design coverage
+- [ ] Entities in data model
+- [ ] Shown in container / component diagrams
+- [ ] API/topic in contract (if partner-facing)
+- [ ] Row in traceability matrix (T19)
+```
+</details>
+
+<details><summary><b>[PB-13] Regional event notification publication</b> – copy-paste body</summary>
+
+```markdown
+**ID:** PB-13  |  **Priority:** P1  |  **Type:** Feature (designed in Milestone 1, built in Milestone 2)
+**Requirements:** PP-EVENT-S01..S02, PP-EVENT-M01, PP-EVENT-U01..U02
+
+### Acceptance criteria
+- [ ] Consume CP favourite event + city info; PP never owns events/favourites
+- [ ] Publish to CP-created topic: event info, location, top-2 rated providers (price/night, logo URL, type, name, overall rating)
+- [ ] Immediate if event ongoing/within 2 months; otherwise exactly 2 months before start
+
+### Milestone 1 design coverage
+- [ ] Entities in data model
+- [ ] Shown in container / component diagrams
+- [ ] API/topic in contract (if partner-facing)
+- [ ] Row in traceability matrix (T19)
+```
+</details>
+
+<details><summary><b>[PB-14] Microservice platform infrastructure</b> – copy-paste body</summary>
+
+```markdown
+**ID:** PB-14  |  **Priority:** P0  |  **Type:** Feature (designed in Milestone 1, built in Milestone 2)
+**Requirements:** BE-U01..U08
+
+### Acceptance criteria
+- [ ] Bounded-context microservices, Kafka between services, DB per service
+- [ ] API Gateway with rate limiting (scope, threshold, window, 429 response)
+- [ ] Service discovery with credentials; gateway routes via discovery; controlled 503 when no instance
+- [ ] Circuit breakers with probe & auto-resume
+
+### Milestone 1 design coverage
+- [ ] Entities in data model
+- [ ] Shown in container / component diagrams
+- [ ] API/topic in contract (if partner-facing)
+- [ ] Row in traceability matrix (T19)
+```
+</details>
+
+<details><summary><b>[PB-15] Headless-component frontend architecture</b> – copy-paste body</summary>
+
+```markdown
+**ID:** PB-15  |  **Priority:** P0  |  **Type:** Feature (designed in Milestone 1, built in Milestone 2)
+**Requirements:** FE-L01..L05, FE-S03, FE-M01..M03, FE-U01..U02
+
+### Acceptance criteria
+- [ ] UI / hook / service / state layers in every package
+- [ ] Shared REST helper (GET/POST/PUT/PATCH/DELETE)
+- [ ] Reusable common components in own folder; component packages split into files
+- [ ] Headless behaviour for >=2 common UI elements and >=2 business components
+
+### Milestone 1 design coverage
+- [ ] Entities in data model
+- [ ] Shown in container / component diagrams
+- [ ] API/topic in contract (if partner-facing)
+- [ ] Row in traceability matrix (T19)
+```
+</details>
+
+<details><summary><b>[PB-16] Partner & cross-ecosystem integration</b> – copy-paste body</summary>
+
+```markdown
+**ID:** PB-16  |  **Priority:** P0  |  **Type:** Feature (designed in Milestone 1, built in Milestone 2)
+**Requirements:** INT-M03, INT-U01..U03
+
+### Acceptance criteria
+- [ ] Kafka request/response with CP; every request has send + receive channel and correlation ID
+- [ ] Failed Kafka requests resent; only trusted partner accepted
+
+### Milestone 1 design coverage
+- [ ] Entities in data model
+- [ ] Shown in container / component diagrams
+- [ ] API/topic in contract (if partner-facing)
+- [ ] Row in traceability matrix (T19)
+```
+</details>
+
+<details><summary><b>[PB-17] Dockerised 5-machine deployment (Milestone 2)</b> – copy-paste body</summary>
+
+```markdown
+**ID:** PB-17  |  **Priority:** P2  |  **Type:** Feature (designed in Milestone 1, built in Milestone 2)
+**Requirements:** DEP-M02, DEP-U01..U06
+
+### Acceptance criteria
+- [ ] M1-2 backend, M3 frontend, M4 Kafka+Gateway+Discovery (shared), M5 PMS (shared); K8s bonus
+- [ ] Not required for Milestone 1 - keep in Product Backlog
+
+### Milestone 1 design coverage
+- [ ] Entities in data model
+- [ ] Shown in container / component diagrams
+- [ ] API/topic in contract (if partner-facing)
+- [ ] Row in traceability matrix (T19)
+```
+</details>
+
+## 4. Timeline
+
+| Date | Milestone / event |
+|---|---|
+| Sat 21 Nov | Board + backlog created (today) |
+| Sun 22 Nov | Sprint 1 starts · Stand-up #1 kickoff · org/board set up |
+| Mon 23 Nov | **Project Charter submitted** · API contract drafting starts (publish v1 ASAP) |
+| Tue 24 Nov | Stand-up #2 · traceability matrix + ADRs done |
+| Wed 25 Nov | Contract typed JSON + examples done · business-rules register |
+| Thu 26 Nov | **API contract v1.0 signed off with CP** · per-domain data models done |
+| Fri 27 Nov | Stand-up #3 · wireframes done · (likely) squad retro with lecturer |
+| Sat 28 Nov | Integrated ERD + container diagrams done · **Sprint 1 Review & Retro** |
+| Sun 29 Nov | Sprint 2 starts · report skeleton · infra & Kafka design done |
+| Mon 30 Nov | Stand-up #4 · squad data model aligned · sharding/caching design |
+| Tue 1 Dec | **All 4 component diagrams done** |
+| Wed 2 Dec | Report sections + 6 quality justifications done · squad system design |
+| Thu 3 Dec | Stand-up #5 · report PDF · slides · mock interview · contribution declaration · **Sprint 2 Review & Retro** · repos public after 18:00 |
+| Fri 4 Dec | **Submit ZIP by 12:00** (hard deadline 18:00) |
+| Sun 6 Dec | Peer reviews due 18:00 (48 h after deadline) |
+
+```mermaid
+gantt
+  title PP Milestone 1
+  dateFormat YYYY-MM-DD
+  axisFormat %d %b
+  section Teamwork & PM
+  T01 Set up GitHub Organization, repos & Pr (M1) :t01, 2026-11-22, 2026-11-23
+  T02 Project Charter (M1) :t02, 2026-11-22, 2026-11-24
+  T11 Contribution Declaration incl. GitHub  (M2) :t11, 2026-12-02, 2026-12-04
+  T12 Publish repos (<=24 h before deadline) (M5) :t12, 2026-12-03, 2026-12-04
+  T13 Final ZIP package & Canvas submission (M1) :t13, 2026-12-04, 2026-12-05
+  T14 Peer-review feedback (M1) :t14, 2026-12-04, 2026-12-07
+  T15 Peer-review feedback (M2) :t15, 2026-12-04, 2026-12-07
+  T16 Peer-review feedback (M3) :t16, 2026-12-04, 2026-12-07
+  T17 Peer-review feedback (M4) :t17, 2026-12-04, 2026-12-07
+  T18 Peer-review feedback (M5) :t18, 2026-12-04, 2026-12-07
+  section Requirements & Decisions
+  T19 Requirements traceability matrix (PP S (M2) :t19, 2026-11-22, 2026-11-25
+  T20 ADR set  architecture levels & technol (M1) :t20, 2026-11-22, 2026-11-25
+  T21 Business rules & design assumptions re (M5) :t21, 2026-11-23, 2026-11-26
+  section API Contract
+  T22 API contract (M3) :t22, 2026-11-23, 2026-11-26
+  T23 API contract (M1) :t23, 2026-11-23, 2026-11-26
+  T24 API contract (M5) :t24, 2026-11-23, 2026-11-26
+  T25 API contract (M4) :t25, 2026-11-23, 2026-11-26
+  T26 API contract (M2) :t26, 2026-11-23, 2026-11-26
+  T27 API contract sign-off with Customer Po (M5) :t27, 2026-11-25, 2026-11-27
+  section Data Model
+  T28 Data model (M2) :t28, 2026-11-24, 2026-11-27
+  T29 Data model (M3) :t29, 2026-11-24, 2026-11-27
+  T30 Data model (M1) :t30, 2026-11-24, 2026-11-27
+  T31 Data model (M4) :t31, 2026-11-24, 2026-11-27
+  T32 Data model (M5) :t32, 2026-11-24, 2026-11-27
+  T33 Integrated ERD, per-service DB ownersh (M3) :t33, 2026-11-26, 2026-11-29
+  T34 Squad data model alignment with CP (sh (M5) :t34, 2026-11-28, 2026-12-01
+  section UX/UI
+  T35 Design system & headless component inv (M4) :t35, 2026-11-23, 2026-11-26
+  T36 Wireframes (M2) :t36, 2026-11-24, 2026-11-28
+  T37 Wireframes (M3) :t37, 2026-11-24, 2026-11-28
+  T38 Wireframes (M1) :t38, 2026-11-24, 2026-11-28
+  T39 Wireframes (M4) :t39, 2026-11-25, 2026-11-28
+  T40 Wireframes (M5) :t40, 2026-11-25, 2026-11-28
+  T41 Clickable prototype & responsive revie (M4) :t41, 2026-11-27, 2026-11-30
+  section Architecture
+  T42 Backend C4 Container diagram (PP micro (M1) :t42, 2026-11-25, 2026-11-29
+  T43 Frontend C4 Container diagram (M4) :t43, 2026-11-25, 2026-11-29
+  T44 Backend component diagram #1 (M1) :t44, 2026-11-29, 2026-12-02
+  T45 Backend component diagram #2 (M3) :t45, 2026-11-29, 2026-12-02
+  T46 Frontend component diagram #1 (M4) :t46, 2026-11-29, 2026-12-02
+  T47 Frontend component diagram #2 (M2) :t47, 2026-11-29, 2026-12-02
+  T48 Infrastructure & resilience design (ga (M2) :t48, 2026-11-26, 2026-11-30
+  T49 Kafka topic catalogue & integration se (M5) :t49, 2026-11-26, 2026-11-30
+  T50 Sharding & caching design (M3) :t50, 2026-11-27, 2026-12-01
+  T51 Squad system design (ecosystem context (M5) :t51, 2026-11-30, 2026-12-03
+  section Technical Report
+  T52 Report skeleton, template & glossary (M1) :t52, 2026-11-28, 2026-11-30
+  T53 Report (M1) :t53, 2026-11-30, 2026-12-03
+  T54 Report (M2) :t54, 2026-11-30, 2026-12-03
+  T55 Report (M3) :t55, 2026-11-30, 2026-12-03
+  T56 Report (M4) :t56, 2026-11-30, 2026-12-03
+  T57 Report (M5) :t57, 2026-11-30, 2026-12-03
+  T58 Report integration, consistency pass & (M2) :t58, 2026-12-02, 2026-12-04
+  section Presentation
+  T59 Interview slide deck (M4) :t59, 2026-12-01, 2026-12-04
+  T60 Interview Q&A bank & cross-training (M3) :t60, 2026-12-01, 2026-12-04
+  T61 Mock interview rehearsal & file-naviga (M5) :t61, 2026-12-03, 2026-12-04
+```
+
+## 5. Sprint Backlog – all tasks
+
+### Sprint 1 · Sun 22 Nov – Sat 28 Nov · Goal: Setup, Charter, API Contract, Data Model, Container Diagrams, Wireframes
+
+| ID | Task | Owner | Reviewer | Start | Due | Effort (h) | Pri | Column |
+|---|---|---|---|---|---|---|---|---|
+| T01 | Set up GitHub Organization, repos & Project board | M1 | M2 | Sun 22 Nov | Sun 22 Nov | 2 | P0 | Sprint Backlog |
+| T02 | Project Charter | M1 | M3 | Sun 22 Nov | Mon 23 Nov | 3 | P0 | Sprint Backlog |
+| T03 | Stand-up #1 (Sun 22 Nov) - kickoff | M1 | M4 | Sun 22 Nov | Mon 23 Nov | 0.5 | P0 | Documentation |
+| T04 | Stand-up #2 (Tue 24 Nov) | M2 | M5 | Tue 24 Nov | Wed 25 Nov | 0.5 | P0 | Documentation |
+| T05 | Stand-up #3 (Fri 27 Nov) | M3 | M1 | Fri 27 Nov | Sat 28 Nov | 0.5 | P0 | Documentation |
+| T08 | Sprint 1 Review & Retrospective (Sat 28 Nov) | M1 | M5 | Sat 28 Nov | Sat 28 Nov | 1 | P0 | Documentation |
+| T09 | Squad retrospective session with Lecturer (date TBA) | M5 | M1 | Fri 27 Nov | Fri 27 Nov | 1 | P0 | Documentation |
+| T19 | Requirements traceability matrix (PP SRS + Common) | M2 | M3 | Sun 22 Nov | Tue 24 Nov | 3 | P0 | Sprint Backlog |
+| T20 | ADR set: architecture levels & technology stack | M1 | M4 | Sun 22 Nov | Tue 24 Nov | 3 | P0 | Sprint Backlog |
+| T21 | Business rules & design assumptions register | M5 | M2 | Mon 23 Nov | Wed 25 Nov | 2 | P1 | Sprint Backlog |
+| T22 | API contract - Room search & listings (Kafka + REST) | M3 | M5 | Mon 23 Nov | Wed 25 Nov | 3 | P0 | Sprint Backlog |
+| T23 | API contract - Booking, escrow payment & cancellation outcomes | M1 | M3 | Mon 23 Nov | Wed 25 Nov | 3 | P0 | Sprint Backlog |
+| T24 | API contract - Rating statistics request/response | M5 | M1 | Mon 23 Nov | Wed 25 Nov | 2 | P1 | Sprint Backlog |
+| T25 | API contract - Regional events & Premium discount | M4 | M5 | Mon 23 Nov | Wed 25 Nov | 2 | P1 | Sprint Backlog |
+| T26 | API contract - PMS operations, partner auth & conventions | M2 | M1 | Mon 23 Nov | Wed 25 Nov | 2 | P1 | Sprint Backlog |
+| T27 | API contract sign-off with Customer Portal & publish | M5 | M1 | Wed 25 Nov | Thu 26 Nov | 2 | P0 | Sprint Backlog |
+| T28 | Data model - Provider account, identity & sessions | M2 | M3 | Tue 24 Nov | Thu 26 Nov | 4 | P0 | Sprint Backlog |
+| T29 | Data model - Branch, room listing, images, amenities, archive | M3 | M2 | Tue 24 Nov | Thu 26 Nov | 4 | P0 | Sprint Backlog |
+| T30 | Data model - Reservation (Primary Resource) & escrow payments | M1 | M3 | Tue 24 Nov | Thu 26 Nov | 4 | P0 | Sprint Backlog |
+| T31 | Data model - Discount packages & room policy | M4 | M1 | Tue 24 Nov | Thu 26 Nov | 2 | P1 | Sprint Backlog |
+| T32 | Data model - PMS subscription, events, rating-request log | M5 | M4 | Tue 24 Nov | Thu 26 Nov | 3 | P1 | Sprint Backlog |
+| T33 | Integrated ERD, per-service DB ownership & sharding table | M3 | M5 | Thu 26 Nov | Sat 28 Nov | 3 | P0 | Sprint Backlog |
+| T35 | Design system & headless component inventory | M4 | M2 | Mon 23 Nov | Wed 25 Nov | 3 | P0 | Sprint Backlog |
+| T36 | Wireframes - Registration, SSO prompt, login, lockout, profile & logo | M2 | M4 | Tue 24 Nov | Fri 27 Nov | 3 | P1 | Sprint Backlog |
+| T37 | Wireframes - Branch & room management, images, amenities, archive | M3 | M4 | Tue 24 Nov | Fri 27 Nov | 3 | P1 | Sprint Backlog |
+| T38 | Wireframes - Booking workflow, approval, cancellation, escrow status | M1 | M4 | Tue 24 Nov | Fri 27 Nov | 3 | P1 | Sprint Backlog |
+| T39 | Wireframes - Discount packages & room policy | M4 | M1 | Wed 25 Nov | Fri 27 Nov | 2 | P2 | Sprint Backlog |
+| T40 | Wireframes - Rating statistics dashboard & PMS subscription | M5 | M4 | Wed 25 Nov | Fri 27 Nov | 3 | P1 | Sprint Backlog |
+| T42 | Backend C4 Container diagram (PP microservices) | M1 | M5 | Wed 25 Nov | Sat 28 Nov | 5 | P0 | Sprint Backlog |
+| T43 | Frontend C4 Container diagram | M4 | M2 | Wed 25 Nov | Sat 28 Nov | 4 | P0 | Sprint Backlog |
+| T48 | Infrastructure & resilience design (gateway, discovery, rate limit, circuit breaker, failover) | M2 | M5 | Thu 26 Nov | Sun 29 Nov | 4 | P0 | Sprint Backlog |
+| T49 | Kafka topic catalogue & integration sequences | M5 | M3 | Thu 26 Nov | Sun 29 Nov | 4 | P0 | Sprint Backlog |
+
+**Sprint effort:** 84.5 h
+
+### Sprint 2 · Sun 29 Nov – Fri 04 Dec · Goal: Component Diagrams, Report, Quality Justifications, Interview Prep, Submission
+
+| ID | Task | Owner | Reviewer | Start | Due | Effort (h) | Pri | Column |
+|---|---|---|---|---|---|---|---|---|
+| T06 | Stand-up #4 (Mon 30 Nov) | M4 | M2 | Mon 30 Nov | Tue 01 Dec | 0.5 | P0 | Documentation |
+| T07 | Stand-up #5 (Thu 3 Dec) | M5 | M3 | Thu 03 Dec | Fri 04 Dec | 0.5 | P0 | Documentation |
+| T10 | Sprint 2 Review & Retrospective (Thu 3 Dec) | M3 | M4 | Thu 03 Dec | Thu 03 Dec | 1 | P0 | Documentation |
+| T11 | Contribution Declaration incl. GitHub evidence | M2 | M1 | Wed 02 Dec | Thu 03 Dec | 2 | P0 | Sprint Backlog |
+| T12 | Publish repos (<=24 h before deadline) & capture GitHub Insights | M5 | M1 | Thu 03 Dec | Thu 03 Dec | 1 | P0 | Sprint Backlog |
+| T13 | Final ZIP package & Canvas submission | M1 | M4 | Fri 04 Dec | Fri 04 Dec | 2 | P0 | Sprint Backlog |
+| T14 | Peer-review feedback - M1 | M1 | M2 | Fri 04 Dec | Sun 06 Dec | 1 | P0 | Sprint Backlog |
+| T15 | Peer-review feedback - M2 | M2 | M3 | Fri 04 Dec | Sun 06 Dec | 1 | P0 | Sprint Backlog |
+| T16 | Peer-review feedback - M3 | M3 | M4 | Fri 04 Dec | Sun 06 Dec | 1 | P0 | Sprint Backlog |
+| T17 | Peer-review feedback - M4 | M4 | M5 | Fri 04 Dec | Sun 06 Dec | 1 | P0 | Sprint Backlog |
+| T18 | Peer-review feedback - M5 | M5 | M1 | Fri 04 Dec | Sun 06 Dec | 1 | P0 | Sprint Backlog |
+| T34 | Squad data model alignment with CP (shared IDs & references) | M5 | M3 | Sat 28 Nov | Mon 30 Nov | 2 | P0 | Sprint Backlog |
+| T41 | Clickable prototype & responsive review | M4 | M3 | Fri 27 Nov | Sun 29 Nov | 2 | P2 | Sprint Backlog |
+| T44 | Backend component diagram #1 - Booking & Payment Service | M1 | M3 | Sun 29 Nov | Tue 01 Dec | 4 | P0 | Sprint Backlog |
+| T45 | Backend component diagram #2 - Room Catalogue & Search Service | M3 | M5 | Sun 29 Nov | Tue 01 Dec | 4 | P0 | Sprint Backlog |
+| T46 | Frontend component diagram #1 - Booking Management business component | M4 | M5 | Sun 29 Nov | Tue 01 Dec | 4 | P0 | Sprint Backlog |
+| T47 | Frontend component diagram #2 - Headless DataTable/List component | M2 | M4 | Sun 29 Nov | Tue 01 Dec | 3 | P0 | Sprint Backlog |
+| T50 | Sharding & caching design | M3 | M2 | Fri 27 Nov | Mon 30 Nov | 3 | P1 | Sprint Backlog |
+| T51 | Squad system design (ecosystem context + CP/PP/PMS) | M5 | M1 | Mon 30 Nov | Wed 02 Dec | 3 | P0 | Sprint Backlog |
+| T52 | Report skeleton, template & glossary | M1 | M2 | Sat 28 Nov | Sun 29 Nov | 1 | P0 | Sprint Backlog |
+| T53 | Report - Booking/escrow section, trace & Resilience justification | M1 | M3 | Mon 30 Nov | Wed 02 Dec | 4 | P0 | Sprint Backlog |
+| T54 | Report - Identity/security section, trace & Security justification | M2 | M5 | Mon 30 Nov | Wed 02 Dec | 4 | P0 | Sprint Backlog |
+| T55 | Report - Data model & search section, trace & Scalability justification | M3 | M2 | Mon 30 Nov | Wed 02 Dec | 4 | P0 | Sprint Backlog |
+| T56 | Report - Frontend section & Maintainability + Extensibility justification | M4 | M2 | Mon 30 Nov | Wed 02 Dec | 4 | P0 | Sprint Backlog |
+| T57 | Report - Integration section (ratings, events, PMS, discount) & Performance justification | M5 | M4 | Mon 30 Nov | Wed 02 Dec | 4 | P0 | Sprint Backlog |
+| T58 | Report integration, consistency pass & export | M2 | M3 | Wed 02 Dec | Thu 03 Dec | 3 | P0 | Sprint Backlog |
+| T59 | Interview slide deck | M4 | M1 | Tue 01 Dec | Thu 03 Dec | 4 | P0 | Sprint Backlog |
+| T60 | Interview Q&A bank & cross-training | M3 | M5 | Tue 01 Dec | Thu 03 Dec | 2 | P0 | Sprint Backlog |
+| T61 | Mock interview rehearsal & file-navigation check | M5 | M1 | Thu 03 Dec | Thu 03 Dec | 2 | P0 | Sprint Backlog |
+
+**Sprint effort:** 69 h
+
+### Per-member checklist
+
+**M1 – Team Lead / Scrum Master - Backend (Booking, Payment & Escrow)**
+- [ ] T01 Set up GitHub Organization, repos & Project board — due Sun 22 Nov
+- [ ] T02 Project Charter — due Mon 23 Nov
+- [ ] T03 Stand-up #1 (Sun 22 Nov) - kickoff — due Mon 23 Nov
+- [ ] T08 Sprint 1 Review & Retrospective (Sat 28 Nov) — due Sat 28 Nov
+- [ ] T13 Final ZIP package & Canvas submission — due Fri 04 Dec
+- [ ] T14 Peer-review feedback - M1 — due Sun 06 Dec
+- [ ] T20 ADR set: architecture levels & technology stack — due Tue 24 Nov
+- [ ] T23 API contract - Booking, escrow payment & cancellation outcomes — due Wed 25 Nov
+- [ ] T30 Data model - Reservation (Primary Resource) & escrow payments — due Thu 26 Nov
+- [ ] T38 Wireframes - Booking workflow, approval, cancellation, escrow status — due Fri 27 Nov
+- [ ] T42 Backend C4 Container diagram (PP microservices) — due Sat 28 Nov
+- [ ] T44 Backend component diagram #1 - Booking & Payment Service — due Tue 01 Dec
+- [ ] T52 Report skeleton, template & glossary — due Sun 29 Nov
+- [ ] T53 Report - Booking/escrow section, trace & Resilience justification — due Wed 02 Dec
+
+**M2 – Backend - Identity, Security & Platform Infrastructure**
+- [ ] T04 Stand-up #2 (Tue 24 Nov) — due Wed 25 Nov
+- [ ] T11 Contribution Declaration incl. GitHub evidence — due Thu 03 Dec
+- [ ] T15 Peer-review feedback - M2 — due Sun 06 Dec
+- [ ] T19 Requirements traceability matrix (PP SRS + Common) — due Tue 24 Nov
+- [ ] T26 API contract - PMS operations, partner auth & conventions — due Wed 25 Nov
+- [ ] T28 Data model - Provider account, identity & sessions — due Thu 26 Nov
+- [ ] T36 Wireframes - Registration, SSO prompt, login, lockout, profile & logo — due Fri 27 Nov
+- [ ] T47 Frontend component diagram #2 - Headless DataTable/List component — due Tue 01 Dec
+- [ ] T48 Infrastructure & resilience design (gateway, discovery, rate limit, circuit breaker, failover) — due Sun 29 Nov
+- [ ] T54 Report - Identity/security section, trace & Security justification — due Wed 02 Dec
+- [ ] T58 Report integration, consistency pass & export — due Thu 03 Dec
+
+**M3 – Backend - Room Catalogue, Search & Data Model Lead**
+- [ ] T05 Stand-up #3 (Fri 27 Nov) — due Sat 28 Nov
+- [ ] T10 Sprint 2 Review & Retrospective (Thu 3 Dec) — due Thu 03 Dec
+- [ ] T16 Peer-review feedback - M3 — due Sun 06 Dec
+- [ ] T22 API contract - Room search & listings (Kafka + REST) — due Wed 25 Nov
+- [ ] T29 Data model - Branch, room listing, images, amenities, archive — due Thu 26 Nov
+- [ ] T33 Integrated ERD, per-service DB ownership & sharding table — due Sat 28 Nov
+- [ ] T37 Wireframes - Branch & room management, images, amenities, archive — due Fri 27 Nov
+- [ ] T45 Backend component diagram #2 - Room Catalogue & Search Service — due Tue 01 Dec
+- [ ] T50 Sharding & caching design — due Mon 30 Nov
+- [ ] T55 Report - Data model & search section, trace & Scalability justification — due Wed 02 Dec
+- [ ] T60 Interview Q&A bank & cross-training — due Thu 03 Dec
+
+**M4 – Frontend Lead - Headless Components & UX**
+- [ ] T06 Stand-up #4 (Mon 30 Nov) — due Tue 01 Dec
+- [ ] T17 Peer-review feedback - M4 — due Sun 06 Dec
+- [ ] T25 API contract - Regional events & Premium discount — due Wed 25 Nov
+- [ ] T31 Data model - Discount packages & room policy — due Thu 26 Nov
+- [ ] T35 Design system & headless component inventory — due Wed 25 Nov
+- [ ] T39 Wireframes - Discount packages & room policy — due Fri 27 Nov
+- [ ] T41 Clickable prototype & responsive review — due Sun 29 Nov
+- [ ] T43 Frontend C4 Container diagram — due Sat 28 Nov
+- [ ] T46 Frontend component diagram #1 - Booking Management business component — due Tue 01 Dec
+- [ ] T56 Report - Frontend section & Maintainability + Extensibility justification — due Wed 02 Dec
+- [ ] T59 Interview slide deck — due Thu 03 Dec
+
+**M5 – Integration - Kafka, PMS, Ratings, Events & Squad Liaison**
+- [ ] T07 Stand-up #5 (Thu 3 Dec) — due Fri 04 Dec
+- [ ] T09 Squad retrospective session with Lecturer (date TBA) — due Fri 27 Nov
+- [ ] T12 Publish repos (<=24 h before deadline) & capture GitHub Insights — due Thu 03 Dec
+- [ ] T18 Peer-review feedback - M5 — due Sun 06 Dec
+- [ ] T21 Business rules & design assumptions register — due Wed 25 Nov
+- [ ] T24 API contract - Rating statistics request/response — due Wed 25 Nov
+- [ ] T27 API contract sign-off with Customer Portal & publish — due Thu 26 Nov
+- [ ] T32 Data model - PMS subscription, events, rating-request log — due Thu 26 Nov
+- [ ] T34 Squad data model alignment with CP (shared IDs & references) — due Mon 30 Nov
+- [ ] T40 Wireframes - Rating statistics dashboard & PMS subscription — due Fri 27 Nov
+- [ ] T49 Kafka topic catalogue & integration sequences — due Sun 29 Nov
+- [ ] T51 Squad system design (ecosystem context + CP/PP/PMS) — due Wed 02 Dec
+- [ ] T57 Report - Integration section (ratings, events, PMS, discount) & Performance justification — due Wed 02 Dec
+- [ ] T61 Mock interview rehearsal & file-navigation check — due Thu 03 Dec
+
+## 6. Copy-paste issue bodies
+
+Title format: `[Txx] <task title>`. Paste the block as the issue description, then set the fields on the board.
+
+### E0 Teamwork & PM
+
+<details><summary><b>[T01] Set up GitHub Organization, repos & Project board</b> · M1 → review M2 · due Sun 22 Nov · 2 h</summary>
+
+```markdown
+**ID:** T01  |  **Epic:** E0 Teamwork & PM  |  **Sprint:** Sprint 1
+**Owner:** M1  |  **Reviewer:** M2
+**Start:** 2026-11-22  |  **Due:** 2026-11-22 18:00  |  **Effort:** 2 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-S01, TW-S02
+
+### Description
+Create/confirm the squad GitHub Organization with repos `api-contract`, `provider-portal`, `customer-portal`. Create the Project board with the 8 stage columns and the custom fields described in the README section of the backlog doc. Add issue templates (task, stand-up, bug).
+
+### Definition of Done
+- [ ] Org contains api-contract + both team repos; all 5 members invited
+- [ ] Board columns: Product Backlog, Sprint Backlog, In Progress, Review, Staging, Deployment, Done, Documentation
+- [ ] Custom fields: Reviewer, Start date, Due date, Effort (h), Priority, Sprint, Area
+- [ ] Labels created; `docs/` folder skeleton pushed (report, diagrams, data-model, minutes, adr, ui)
+- [ ] Every member mapped full name -> GitHub username in `provider-portal/README.md`
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T02] Project Charter</b> · M1 → review M3 · due Mon 23 Nov · 3 h</summary>
+
+```markdown
+**ID:** T02  |  **Epic:** E0 Teamwork & PM  |  **Sprint:** Sprint 1
+**Owner:** M1  |  **Reviewer:** M3
+**Start:** 2026-11-22  |  **Due:** 2026-11-23 18:00  |  **Effort:** 3 h  |  **Priority:** P0
+**Requirements / rubric refs:** M1-D02, TW-E04, Penalty P4
+
+### Description
+Complete the course Project Charter template: vision, scope (PP subsystem), objectives, roles, communication plan, meeting cadence, Definition of Done, risk register, conflict escalation (48 h rule from TW-S07).
+
+### Definition of Done
+- [ ] Every member wrote/approved their role & responsibilities section
+- [ ] Team working agreement & DoD included
+- [ ] Risk register incl. partner (CP) dependency risks
+- [ ] Submitted on Canvas **before** Milestone 1 (target Mon 23 Nov)
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T03] Stand-up #1 (Sun 22 Nov) - kickoff</b> · M1 → review M4 · due Mon 23 Nov · 0.5 h</summary>
+
+```markdown
+**ID:** T03  |  **Epic:** E0 Teamwork & PM  |  **Sprint:** Sprint 1
+**Owner:** M1  |  **Reviewer:** M4
+**Start:** 2026-11-22  |  **Due:** 2026-11-23 18:00  |  **Effort:** 0.5 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-S04
+
+### Description
+Kickoff stand-up; agree backlog, owners and dates.
+
+### Definition of Done
+- [ ] Minutes use the template: Did / Doing / Blocks for **every** member
+- [ ] Blocking items linked to their issues (e.g. `Blocked by #12`)
+- [ ] Uploaded to the board (Documentation column) within 24 h of the meeting
+- [ ] Another member checked the minutes for accuracy
+
+### Minutes
+- **Date / time / place:**
+- **Attendees:** M1 M2 M3 M4 M5   **Absent (reason):**
+- **Scribe:**
+
+| Member | Did (completed) | Doing (ongoing) | Blocks (tasks/conditions) |
+|---|---|---|---|
+| M1 |  |  |  |
+| M2 |  |  |  |
+| M3 |  |  |  |
+| M4 |  |  |  |
+| M5 |  |  |  |
+
+**Squad / CP integration blockers:**
+
+**Decisions & action items (link issues):**
+
+```
+</details>
+
+<details><summary><b>[T04] Stand-up #2 (Tue 24 Nov)</b> · M2 → review M5 · due Wed 25 Nov · 0.5 h</summary>
+
+```markdown
+**ID:** T04  |  **Epic:** E0 Teamwork & PM  |  **Sprint:** Sprint 1
+**Owner:** M2  |  **Reviewer:** M5
+**Start:** 2026-11-24  |  **Due:** 2026-11-25 18:00  |  **Effort:** 0.5 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-S04
+
+### Description
+Mid-sprint stand-up (scribe rotates).
+
+### Definition of Done
+- [ ] Minutes use the template: Did / Doing / Blocks for **every** member
+- [ ] Blocking items linked to their issues (e.g. `Blocked by #12`)
+- [ ] Uploaded to the board (Documentation column) within 24 h of the meeting
+- [ ] Another member checked the minutes for accuracy
+
+### Minutes
+- **Date / time / place:**
+- **Attendees:** M1 M2 M3 M4 M5   **Absent (reason):**
+- **Scribe:**
+
+| Member | Did (completed) | Doing (ongoing) | Blocks (tasks/conditions) |
+|---|---|---|---|
+| M1 |  |  |  |
+| M2 |  |  |  |
+| M3 |  |  |  |
+| M4 |  |  |  |
+| M5 |  |  |  |
+
+**Squad / CP integration blockers:**
+
+**Decisions & action items (link issues):**
+
+```
+</details>
+
+<details><summary><b>[T05] Stand-up #3 (Fri 27 Nov)</b> · M3 → review M1 · due Sat 28 Nov · 0.5 h</summary>
+
+```markdown
+**ID:** T05  |  **Epic:** E0 Teamwork & PM  |  **Sprint:** Sprint 1
+**Owner:** M3  |  **Reviewer:** M1
+**Start:** 2026-11-27  |  **Due:** 2026-11-28 18:00  |  **Effort:** 0.5 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-S04
+
+### Description
+Stand-up before Sprint 1 review.
+
+### Definition of Done
+- [ ] Minutes use the template: Did / Doing / Blocks for **every** member
+- [ ] Blocking items linked to their issues (e.g. `Blocked by #12`)
+- [ ] Uploaded to the board (Documentation column) within 24 h of the meeting
+- [ ] Another member checked the minutes for accuracy
+
+### Minutes
+- **Date / time / place:**
+- **Attendees:** M1 M2 M3 M4 M5   **Absent (reason):**
+- **Scribe:**
+
+| Member | Did (completed) | Doing (ongoing) | Blocks (tasks/conditions) |
+|---|---|---|---|
+| M1 |  |  |  |
+| M2 |  |  |  |
+| M3 |  |  |  |
+| M4 |  |  |  |
+| M5 |  |  |  |
+
+**Squad / CP integration blockers:**
+
+**Decisions & action items (link issues):**
+
+```
+</details>
+
+<details><summary><b>[T06] Stand-up #4 (Mon 30 Nov)</b> · M4 → review M2 · due Tue 01 Dec · 0.5 h</summary>
+
+```markdown
+**ID:** T06  |  **Epic:** E0 Teamwork & PM  |  **Sprint:** Sprint 2
+**Owner:** M4  |  **Reviewer:** M2
+**Start:** 2026-11-30  |  **Due:** 2026-12-01 18:00  |  **Effort:** 0.5 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-S04
+
+### Description
+Sprint 2 stand-up.
+
+### Definition of Done
+- [ ] Minutes use the template: Did / Doing / Blocks for **every** member
+- [ ] Blocking items linked to their issues (e.g. `Blocked by #12`)
+- [ ] Uploaded to the board (Documentation column) within 24 h of the meeting
+- [ ] Another member checked the minutes for accuracy
+
+### Minutes
+- **Date / time / place:**
+- **Attendees:** M1 M2 M3 M4 M5   **Absent (reason):**
+- **Scribe:**
+
+| Member | Did (completed) | Doing (ongoing) | Blocks (tasks/conditions) |
+|---|---|---|---|
+| M1 |  |  |  |
+| M2 |  |  |  |
+| M3 |  |  |  |
+| M4 |  |  |  |
+| M5 |  |  |  |
+
+**Squad / CP integration blockers:**
+
+**Decisions & action items (link issues):**
+
+```
+</details>
+
+<details><summary><b>[T07] Stand-up #5 (Thu 3 Dec)</b> · M5 → review M3 · due Fri 04 Dec · 0.5 h</summary>
+
+```markdown
+**ID:** T07  |  **Epic:** E0 Teamwork & PM  |  **Sprint:** Sprint 2
+**Owner:** M5  |  **Reviewer:** M3
+**Start:** 2026-12-03  |  **Due:** 2026-12-04 18:00  |  **Effort:** 0.5 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-S04
+
+### Description
+Pre-submission stand-up.
+
+### Definition of Done
+- [ ] Minutes use the template: Did / Doing / Blocks for **every** member
+- [ ] Blocking items linked to their issues (e.g. `Blocked by #12`)
+- [ ] Uploaded to the board (Documentation column) within 24 h of the meeting
+- [ ] Another member checked the minutes for accuracy
+
+### Minutes
+- **Date / time / place:**
+- **Attendees:** M1 M2 M3 M4 M5   **Absent (reason):**
+- **Scribe:**
+
+| Member | Did (completed) | Doing (ongoing) | Blocks (tasks/conditions) |
+|---|---|---|---|
+| M1 |  |  |  |
+| M2 |  |  |  |
+| M3 |  |  |  |
+| M4 |  |  |  |
+| M5 |  |  |  |
+
+**Squad / CP integration blockers:**
+
+**Decisions & action items (link issues):**
+
+```
+</details>
+
+<details><summary><b>[T08] Sprint 1 Review & Retrospective (Sat 28 Nov)</b> · M1 → review M5 · due Sat 28 Nov · 1 h</summary>
+
+```markdown
+**ID:** T08  |  **Epic:** E0 Teamwork & PM  |  **Sprint:** Sprint 1
+**Owner:** M1  |  **Reviewer:** M5
+**Start:** 2026-11-28  |  **Due:** 2026-11-28 18:00  |  **Effort:** 1 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-S05, TW-U05
+
+### Description
+Demo completed Sprint 1 deliverables (charter, contract, data model, container diagrams, wireframes). Record what went well, barriers, risks, improvements. Plan Sprint 2.
+
+### Definition of Done
+- [ ] Review: each deliverable shown and accepted/rejected
+- [ ] Retro: keep / problems / risks / improvements recorded
+- [ ] Sprint 2 backlog confirmed with owners, dates, effort
+- [ ] Minutes uploaded within 24 h
+- [ ] Minutes use the template: Did / Doing / Blocks for **every** member
+- [ ] Blocking items linked to their issues (e.g. `Blocked by #12`)
+- [ ] Uploaded to the board (Documentation column) within 24 h of the meeting
+- [ ] Another member checked the minutes for accuracy
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T09] Squad retrospective session with Lecturer (date TBA)</b> · M5 → review M1 · due Fri 27 Nov · 1 h</summary>
+
+```markdown
+**ID:** T09  |  **Epic:** E0 Teamwork & PM  |  **Sprint:** Sprint 1
+**Owner:** M5  |  **Reviewer:** M1
+**Start:** 2026-11-27  |  **Due:** 2026-11-27 18:00  |  **Effort:** 1 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-S05, TW-S04
+
+### Description
+Lecturer-arranged session with the whole squad in the week before submission. Bring the integration blockers list from stand-ups. Update the date once announced.
+
+### Definition of Done
+- [ ] Integration status with CP summarised (contract, shared data model)
+- [ ] Blocking tasks/conditions documented from stand-up minutes
+- [ ] Lecturer feedback recorded as new backlog items/issues
+- [ ] Minutes uploaded within 24 h
+- [ ] Minutes use the template: Did / Doing / Blocks for **every** member
+- [ ] Blocking items linked to their issues (e.g. `Blocked by #12`)
+- [ ] Uploaded to the board (Documentation column) within 24 h of the meeting
+- [ ] Another member checked the minutes for accuracy
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T10] Sprint 2 Review & Retrospective (Thu 3 Dec)</b> · M3 → review M4 · due Thu 03 Dec · 1 h</summary>
+
+```markdown
+**ID:** T10  |  **Epic:** E0 Teamwork & PM  |  **Sprint:** Sprint 2
+**Owner:** M3  |  **Reviewer:** M4
+**Start:** 2026-12-03  |  **Due:** 2026-12-03 18:00  |  **Effort:** 1 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-S05, TW-U05
+
+### Description
+Review final report, diagrams, slides; retro on the whole milestone; list lessons for Milestone 2.
+
+### Definition of Done
+- [ ] All Sprint 2 deliverables reviewed against rubric checklist
+- [ ] Retro recorded; Milestone 2 improvements added to Product Backlog
+- [ ] Minutes uploaded within 24 h
+- [ ] Minutes use the template: Did / Doing / Blocks for **every** member
+- [ ] Blocking items linked to their issues (e.g. `Blocked by #12`)
+- [ ] Uploaded to the board (Documentation column) within 24 h of the meeting
+- [ ] Another member checked the minutes for accuracy
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T11] Contribution Declaration incl. GitHub evidence</b> · M2 → review M1 · due Thu 03 Dec · 2 h</summary>
+
+```markdown
+**ID:** T11  |  **Epic:** E0 Teamwork & PM  |  **Sprint:** Sprint 2
+**Owner:** M2  |  **Reviewer:** M1
+**Start:** 2026-12-02  |  **Due:** 2026-12-03 18:00  |  **Effort:** 2 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-S09, TW-E01, Penalty P2
+
+### Description
+Fill the course Contribution Declaration template accurately for all members, using board data (issues owned/reviewed) and GitHub Insights.
+
+### Definition of Done
+- [ ] Every member's contribution to Data Model, Architecture, UX/UI, Report and FE/BE recorded
+- [ ] GitHub contribution screenshots/report attached
+- [ ] Full name stated for any username not containing first AND last name
+- [ ] All 5 members confirmed it is accurate
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T12] Publish repos (<=24 h before deadline) & capture GitHub Insights</b> · M5 → review M1 · due Thu 03 Dec · 1 h</summary>
+
+```markdown
+**ID:** T12  |  **Epic:** E0 Teamwork & PM  |  **Sprint:** Sprint 2
+**Owner:** M5  |  **Reviewer:** M1
+**Start:** 2026-12-03  |  **Due:** 2026-12-03 18:00  |  **Effort:** 1 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-E02, M2-D01
+
+### Description
+Switch repos to public no earlier than Thu 3 Dec 18:00, then capture contributor graphs and commit history for the declaration.
+
+### Definition of Done
+- [ ] Repos made public after Thu 3 Dec 18:00 (not earlier)
+- [ ] Insights > Contributors screenshots saved to `docs/contribution/`
+- [ ] Board screenshots (each column) saved as evidence
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T13] Final ZIP package & Canvas submission</b> · M1 → review M4 · due Fri 04 Dec · 2 h</summary>
+
+```markdown
+**ID:** T13  |  **Epic:** E0 Teamwork & PM  |  **Sprint:** Sprint 2
+**Owner:** M1  |  **Reviewer:** M4
+**Start:** 2026-12-04  |  **Due:** 2026-12-04 18:00  |  **Effort:** 2 h  |  **Priority:** P0
+**Requirements / rubric refs:** Submission instructions, M1-D01, M1-D02, P3
+
+### Description
+Squad representative submits one ZIP with two folders (CP, PP). PP folder: Report (data model, C4 diagrams, justification), squad system design & data model, Contribution Declaration, Project Charter. Target upload 12:00 Fri 4 Dec (6 h buffer).
+
+### Definition of Done
+- [ ] PP folder contains report PDF, diagram source + PNG/SVG, data model, charter, contribution declaration
+- [ ] Squad system design & data model included in PP folder
+- [ ] Final deliverable ZIP also pushed to GitHub (P3)
+- [ ] Uploaded to Canvas by 12:00 Fri 4 Dec; receipt screenshot posted on this issue
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T14] Peer-review feedback - M1</b> · M1 → review M2 · due Sun 06 Dec · 1 h</summary>
+
+```markdown
+**ID:** T14  |  **Epic:** E0 Teamwork & PM  |  **Sprint:** Sprint 2
+**Owner:** M1  |  **Reviewer:** M2
+**Start:** 2026-12-04  |  **Due:** 2026-12-06 18:00  |  **Effort:** 1 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-S08
+
+### Description
+Max one A4 page; rate each teammate 1-5 with justification. Due within 48 h of the deadline (Sun 6 Dec 18:00). Do not share contents - only tick the box when submitted.
+
+### Definition of Done
+- [ ] Every teammate rated 1-5 with justification
+- [ ] Submitted on Canvas by Sun 6 Dec 18:00
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T15] Peer-review feedback - M2</b> · M2 → review M3 · due Sun 06 Dec · 1 h</summary>
+
+```markdown
+**ID:** T15  |  **Epic:** E0 Teamwork & PM  |  **Sprint:** Sprint 2
+**Owner:** M2  |  **Reviewer:** M3
+**Start:** 2026-12-04  |  **Due:** 2026-12-06 18:00  |  **Effort:** 1 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-S08
+
+### Description
+Max one A4 page; rate each teammate 1-5 with justification. Due within 48 h of the deadline (Sun 6 Dec 18:00). Do not share contents - only tick the box when submitted.
+
+### Definition of Done
+- [ ] Every teammate rated 1-5 with justification
+- [ ] Submitted on Canvas by Sun 6 Dec 18:00
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T16] Peer-review feedback - M3</b> · M3 → review M4 · due Sun 06 Dec · 1 h</summary>
+
+```markdown
+**ID:** T16  |  **Epic:** E0 Teamwork & PM  |  **Sprint:** Sprint 2
+**Owner:** M3  |  **Reviewer:** M4
+**Start:** 2026-12-04  |  **Due:** 2026-12-06 18:00  |  **Effort:** 1 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-S08
+
+### Description
+Max one A4 page; rate each teammate 1-5 with justification. Due within 48 h of the deadline (Sun 6 Dec 18:00). Do not share contents - only tick the box when submitted.
+
+### Definition of Done
+- [ ] Every teammate rated 1-5 with justification
+- [ ] Submitted on Canvas by Sun 6 Dec 18:00
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T17] Peer-review feedback - M4</b> · M4 → review M5 · due Sun 06 Dec · 1 h</summary>
+
+```markdown
+**ID:** T17  |  **Epic:** E0 Teamwork & PM  |  **Sprint:** Sprint 2
+**Owner:** M4  |  **Reviewer:** M5
+**Start:** 2026-12-04  |  **Due:** 2026-12-06 18:00  |  **Effort:** 1 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-S08
+
+### Description
+Max one A4 page; rate each teammate 1-5 with justification. Due within 48 h of the deadline (Sun 6 Dec 18:00). Do not share contents - only tick the box when submitted.
+
+### Definition of Done
+- [ ] Every teammate rated 1-5 with justification
+- [ ] Submitted on Canvas by Sun 6 Dec 18:00
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T18] Peer-review feedback - M5</b> · M5 → review M1 · due Sun 06 Dec · 1 h</summary>
+
+```markdown
+**ID:** T18  |  **Epic:** E0 Teamwork & PM  |  **Sprint:** Sprint 2
+**Owner:** M5  |  **Reviewer:** M1
+**Start:** 2026-12-04  |  **Due:** 2026-12-06 18:00  |  **Effort:** 1 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-S08
+
+### Description
+Max one A4 page; rate each teammate 1-5 with justification. Due within 48 h of the deadline (Sun 6 Dec 18:00). Do not share contents - only tick the box when submitted.
+
+### Definition of Done
+- [ ] Every teammate rated 1-5 with justification
+- [ ] Submitted on Canvas by Sun 6 Dec 18:00
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+### E1 Requirements & Decisions
+
+<details><summary><b>[T19] Requirements traceability matrix (PP SRS + Common)</b> · M2 → review M3 · due Tue 24 Nov · 3 h</summary>
+
+```markdown
+**ID:** T19  |  **Epic:** E1 Requirements & Decisions  |  **Sprint:** Sprint 1
+**Owner:** M2  |  **Reviewer:** M3
+**Start:** 2026-11-22  |  **Due:** 2026-11-24 18:00  |  **Effort:** 3 h  |  **Priority:** P0
+**Requirements / rubric refs:** All PP-* and Common IDs
+
+### Description
+Table: Requirement ID -> level (S/M/U) -> chosen implementation (or replacement) -> data model entity -> container/component -> API/topic -> owner. Becomes the report's feature-coverage appendix and the interview cheat sheet.
+
+### Definition of Done
+- [ ] Every PP-* ID listed, incl. replacements (JWS->JWE, direct payment->escrow)
+- [ ] Each row mapped to entity, container/component and API
+- [ ] Gaps/edge cases flagged as new backlog items
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T20] ADR set: architecture levels & technology stack</b> · M1 → review M4 · due Tue 24 Nov · 3 h</summary>
+
+```markdown
+**ID:** T20  |  **Epic:** E1 Requirements & Decisions  |  **Sprint:** Sprint 1
+**Owner:** M1  |  **Reviewer:** M4
+**Start:** 2026-11-22  |  **Due:** 2026-11-24 18:00  |  **Effort:** 3 h  |  **Priority:** P0
+**Requirements / rubric refs:** BE-U01..U09, FE-U01..U02, Sec 1 tech list
+
+### Description
+Architecture Decision Records: ADR-001 Backend = Ultimo microservices (Spring Boot); ADR-002 Frontend = Ultimo headless components (React + Vite + TypeScript, Zustand for global state); ADR-003 Integration = Kafka request/response; ADR-004 DB = PostgreSQL per service (shards) + Redis; ADR-005 Payment sandbox = Stripe (escrow via manual capture + transfer + refund); ADR-006 SSO = Google.
+
+### Definition of Done
+- [ ] Each ADR: context, decision, alternatives considered, consequences
+- [ ] Microservice list with bounded contexts agreed by all members
+- [ ] Linked from report section 2
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T21] Business rules & design assumptions register</b> · M5 → review M2 · due Wed 25 Nov · 2 h</summary>
+
+```markdown
+**ID:** T21  |  **Epic:** E1 Requirements & Decisions  |  **Sprint:** Sprint 1
+**Owner:** M5  |  **Reviewer:** M2
+**Start:** 2026-11-23  |  **Due:** 2026-11-25 18:00  |  **Effort:** 2 h  |  **Priority:** P1
+**Requirements / rubric refs:** Common Sec 1 (document unspecified details)
+
+### Description
+Document every value the SRS leaves to the team: lockout duration & recovery, token lifetimes, image count/size limits & logo standard size, room edit/delete restrictions, discount calculation & timing, statistic denominators, rate-limit thresholds, Kafka retry policy, 2-month notification rule.
+
+### Definition of Done
+- [ ] Each rule has an ID (BR-xx) referenced from data model / diagrams
+- [ ] Agreed with CP where it affects the contract
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+### E2 API Contract
+
+<details><summary><b>[T22] API contract - Room search & listings (Kafka + REST)</b> · M3 → review M5 · due Wed 25 Nov · 3 h</summary>
+
+```markdown
+**ID:** T22  |  **Epic:** E2 API Contract  |  **Sprint:** Sprint 1
+**Owner:** M3  |  **Reviewer:** M5
+**Start:** 2026-11-23  |  **Due:** 2026-11-25 18:00  |  **Effort:** 3 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-S06, TW-M01, TW-U04, PP-SEARCH-*, PP-ROOM-U02
+
+### Description
+Endpoints/topics PP provides to CP: provider search (keyword, city, room category, service filters, FTS, cursor), provider room listings, room details. Include request/response topic names and correlation ID.
+
+### Definition of Done
+- [ ] Endpoint/topic, protocol, description, abstract request/response
+- [ ] Typed JSON fields
+- [ ] Example JSON for request + response + error
+- [ ] Lazy-load paging contract (cursor/limit) defined
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T23] API contract - Booking, escrow payment & cancellation outcomes</b> · M1 → review M3 · due Wed 25 Nov · 3 h</summary>
+
+```markdown
+**ID:** T23  |  **Epic:** E2 API Contract  |  **Sprint:** Sprint 1
+**Owner:** M1  |  **Reviewer:** M3
+**Start:** 2026-11-23  |  **Due:** 2026-11-25 18:00  |  **Effort:** 3 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-S06, TW-M01, TW-U04, PP-BOOK-*, PP-MONEY-U01
+
+### Description
+Booking create (customer, membership, room, dates, quantity, adults/children, captured-held payment reference), booking status events (approved/cancelled/released/refunded incl. failure cause), customer cancellation request, review-eligibility query.
+
+### Definition of Done
+- [ ] Topics/endpoints with send + receive channels
+- [ ] Typed JSON + examples
+- [ ] Status enum and state transitions documented
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T24] API contract - Rating statistics request/response</b> · M5 → review M1 · due Wed 25 Nov · 2 h</summary>
+
+```markdown
+**ID:** T24  |  **Epic:** E2 API Contract  |  **Sprint:** Sprint 1
+**Owner:** M5  |  **Reviewer:** M1
+**Start:** 2026-11-23  |  **Due:** 2026-11-25 18:00  |  **Effort:** 2 h  |  **Priority:** P1
+**Requirements / rubric refs:** TW-S06, TW-U04, PP-RATING-U01..U02
+
+### Description
+PP request topic (providerId, requested scope) and CP response topic (overall + Service/Friendliness/Room, counts, preset-option %). Retry/resend policy.
+
+### Definition of Done
+- [ ] Correlation ID & timeout/resend rule
+- [ ] Typed JSON + examples incl. provider with zero reviews
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T25] API contract - Regional events & Premium discount</b> · M4 → review M5 · due Wed 25 Nov · 2 h</summary>
+
+```markdown
+**ID:** T25  |  **Epic:** E2 API Contract  |  **Sprint:** Sprint 1
+**Owner:** M4  |  **Reviewer:** M5
+**Start:** 2026-11-23  |  **Due:** 2026-11-25 18:00  |  **Effort:** 2 h  |  **Priority:** P1
+**Requirements / rubric refs:** TW-S06, TW-U04, PP-EVENT-U01..U02, PP-DISCOUNT-S02
+
+### Description
+Event favourite message consumed from CP and notification published to CP-created topic (event, location, top-2 providers, city-search link). Discount policy data returned for a room and membership/order info consumed from CP.
+
+### Definition of Done
+- [ ] Topic ownership stated (CP creates, PP publishes)
+- [ ] Typed JSON + examples
+- [ ] Discount calculation rule referenced (BR-xx)
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T26] API contract - PMS operations, partner auth & conventions</b> · M2 → review M1 · due Wed 25 Nov · 2 h</summary>
+
+```markdown
+**ID:** T26  |  **Epic:** E2 API Contract  |  **Sprint:** Sprint 1
+**Owner:** M2  |  **Reviewer:** M1
+**Start:** 2026-11-23  |  **Due:** 2026-11-25 18:00  |  **Effort:** 2 h  |  **Priority:** P1
+**Requirements / rubric refs:** TW-S06, INT-M03, INT-U02..U03, PP-PMS-*
+
+### Description
+Shared conventions: error envelope, correlation-ID header/field, timestamps, IDs, retry policy, partner authentication (client credentials / SASL on Kafka). PMS cross-ecosystem operations and entitlement check.
+
+### Definition of Done
+- [ ] Conventions page at top of contract repo
+- [ ] PMS operations typed + examples
+- [ ] Untrusted-system rejection described
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T27] API contract sign-off with Customer Portal & publish</b> · M5 → review M1 · due Thu 26 Nov · 2 h</summary>
+
+```markdown
+**ID:** T27  |  **Epic:** E2 API Contract  |  **Sprint:** Sprint 1
+**Owner:** M5  |  **Reviewer:** M1
+**Start:** 2026-11-25  |  **Due:** 2026-11-26 18:00  |  **Effort:** 2 h  |  **Priority:** P0
+**Requirements / rubric refs:** TW-S06 (due Fri Week N-2)
+
+### Description
+Joint review with CP team; resolve conflicts; tag release `v1.0` in `api-contract` repo. NOTE: deadline is Friday of Week N-2 - confirm with lecturer whether this was 20 Nov and publish ASAP.
+
+### Definition of Done
+- [ ] Both teams' reps approved the PR
+- [ ] Tagged v1.0 in api-contract repo
+- [ ] CP-provided APIs we consume are listed too
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+### E3 Data Model
+
+<details><summary><b>[T28] Data model - Provider account, identity & sessions</b> · M2 → review M3 · due Thu 26 Nov · 4 h</summary>
+
+```markdown
+**ID:** T28  |  **Epic:** E3 Data Model  |  **Sprint:** Sprint 1
+**Owner:** M2  |  **Reviewer:** M3
+**Start:** 2026-11-24  |  **Due:** 2026-11-26 18:00  |  **Effort:** 4 h  |  **Priority:** P0
+**Requirements / rubric refs:** PP-REG-*, PP-LOGIN-*, PP-PROFILE-*
+
+### Description
+Entities: ProviderAccount, SsoIdentity, Credential, ActivationToken, LoginAttempt/Lockout, RefreshToken, ShardDirectory (email/phone -> shard), ProviderProfile/Logo, PMS link. Choose and justify the account shard key.
+
+### Definition of Done
+- [ ] Attributes with types, PK/FK, uniqueness (email), indexes
+- [ ] Shard key justified + routing for email & phone login + migration on key change
+- [ ] Redis key design (revocation, routing) documented
+- [ ] Feature coverage checked against T19
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T29] Data model - Branch, room listing, images, amenities, archive</b> · M3 → review M2 · due Thu 26 Nov · 4 h</summary>
+
+```markdown
+**ID:** T29  |  **Epic:** E3 Data Model  |  **Sprint:** Sprint 1
+**Owner:** M3  |  **Reviewer:** M2
+**Start:** 2026-11-24  |  **Due:** 2026-11-26 18:00  |  **Effort:** 4 h  |  **Priority:** P0
+**Requirements / rubric refs:** PP-ROOM-*, PP-SEARCH-*
+
+### Description
+Entities: Branch (address, city, country in sub-region), RoomListing (type, quantity, price/night), RoomImage, Amenity, ServiceFilter, ProviderCategory, RoomArchive. Search index fields for FTS.
+
+### Definition of Done
+- [ ] Room shard key (e.g. country/city) justified for shard-aware search
+- [ ] Archive table keeps identity & references
+- [ ] Availability/quantity semantics vs reservations defined
+- [ ] FTS index fields listed
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T30] Data model - Reservation (Primary Resource) & escrow payments</b> · M1 → review M3 · due Thu 26 Nov · 4 h</summary>
+
+```markdown
+**ID:** T30  |  **Epic:** E3 Data Model  |  **Sprint:** Sprint 1
+**Owner:** M1  |  **Reviewer:** M3
+**Start:** 2026-11-24  |  **Due:** 2026-11-26 18:00  |  **Effort:** 4 h  |  **Priority:** P0
+**Requirements / rubric refs:** PP-BOOK-*, PP-MONEY-U01, PP-ROOM-M02
+
+### Description
+Entities: Reservation, ReservationItem/quantity, BookingStatusHistory, EscrowTransaction (authorize/capture/release/refund refs, failure cause), WorkflowArchive, ReviewEligibility view, OutboxEvent.
+
+### Definition of Done
+- [ ] Reservation shard key justified
+- [ ] State machine (PENDING -> APPROVED/CANCELLED, REFUND_PENDING/FAILED/DONE)
+- [ ] Payment references preserved after cancellation
+- [ ] Supports redundant booking-service instances (shared store, idempotency key)
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T31] Data model - Discount packages & room policy</b> · M4 → review M1 · due Thu 26 Nov · 2 h</summary>
+
+```markdown
+**ID:** T31  |  **Epic:** E3 Data Model  |  **Sprint:** Sprint 1
+**Owner:** M4  |  **Reviewer:** M1
+**Start:** 2026-11-24  |  **Due:** 2026-11-26 18:00  |  **Effort:** 2 h  |  **Priority:** P1
+**Requirements / rubric refs:** PP-DISCOUNT-S01..S02
+
+### Description
+Entities: DiscountPackage, RoomDiscountPolicy (one active per room), AppliedDiscountSnapshot on reservation.
+
+### Definition of Done
+- [ ] Cancellation of a programme vs existing bookings modelled
+- [ ] Premium-only eligibility rule referenced
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T32] Data model - PMS subscription, events, rating-request log</b> · M5 → review M4 · due Thu 26 Nov · 3 h</summary>
+
+```markdown
+**ID:** T32  |  **Epic:** E3 Data Model  |  **Sprint:** Sprint 1
+**Owner:** M5  |  **Reviewer:** M4
+**Start:** 2026-11-24  |  **Due:** 2026-11-26 18:00  |  **Effort:** 3 h  |  **Priority:** P1
+**Requirements / rubric refs:** PP-PMS-*, PP-EVENT-*, PP-RATING-U*
+
+### Description
+Entities: PmsSubscription (period, status, payment ref), SharedListing mapping, EventNotificationSchedule (eventId, city, startDate, notifyAt, status), KafkaRequestLog (correlationId, retries), RatingStatsCache.
+
+### Definition of Done
+- [ ] 2-month notify-at rule representable
+- [ ] Correlation & retry state stored
+- [ ] Entitlement check data available
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T33] Integrated ERD, per-service DB ownership & sharding table</b> · M3 → review M5 · due Sat 28 Nov · 3 h</summary>
+
+```markdown
+**ID:** T33  |  **Epic:** E3 Data Model  |  **Sprint:** Sprint 1
+**Owner:** M3  |  **Reviewer:** M5
+**Start:** 2026-11-26  |  **Due:** 2026-11-28 18:00  |  **Effort:** 3 h  |  **Priority:** P0
+**Requirements / rubric refs:** M1-D01, M1-P01, BE-U03, BE-M07
+
+### Description
+Merge T28-T32 into one ERD (dbdiagram.io / draw.io source committed). Group entities by owning microservice database; table of shard keys, shard count and routing per resource.
+
+### Definition of Done
+- [ ] No entity owned by two services
+- [ ] Cross-service references use IDs only
+- [ ] Exported PNG/SVG + source in `docs/data-model/`
+- [ ] Every member's entities reviewed by another member
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T34] Squad data model alignment with CP (shared IDs & references)</b> · M5 → review M3 · due Mon 30 Nov · 2 h</summary>
+
+```markdown
+**ID:** T34  |  **Epic:** E3 Data Model  |  **Sprint:** Sprint 2
+**Owner:** M5  |  **Reviewer:** M3
+**Start:** 2026-11-28  |  **Due:** 2026-11-30 18:00  |  **Effort:** 2 h  |  **Priority:** P0
+**Requirements / rubric refs:** Submission: squad data model
+
+### Description
+Combine CP + PP models at squad level: customerId, providerId, reservationId, reviewId, eventId and PMS identifiers; ownership boundaries.
+
+### Definition of Done
+- [ ] Squad-level ERD agreed with CP
+- [ ] Included in both teams' submissions
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+### E4 UX/UI
+
+<details><summary><b>[T35] Design system & headless component inventory</b> · M4 → review M2 · due Wed 25 Nov · 3 h</summary>
+
+```markdown
+**ID:** T35  |  **Epic:** E4 UX/UI  |  **Sprint:** Sprint 1
+**Owner:** M4  |  **Reviewer:** M2
+**Start:** 2026-11-23  |  **Due:** 2026-11-25 18:00  |  **Effort:** 3 h  |  **Priority:** P0
+**Requirements / rubric refs:** FE-M01, FE-U01
+
+### Description
+Colours, typography, spacing; list of reusable common components (Button, Input, Select, Modal, Tabs, DataTable, ImageUploader, StarRating, Toast). Mark which are headless (min. 2 common + 2 business components).
+
+### Definition of Done
+- [ ] Figma library page
+- [ ] Headless candidates & their behaviour hooks listed
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T36] Wireframes - Registration, SSO prompt, login, lockout, profile & logo</b> · M2 → review M4 · due Fri 27 Nov · 3 h</summary>
+
+```markdown
+**ID:** T36  |  **Epic:** E4 UX/UI  |  **Sprint:** Sprint 1
+**Owner:** M2  |  **Reviewer:** M4
+**Start:** 2026-11-24  |  **Due:** 2026-11-27 18:00  |  **Effort:** 3 h  |  **Priority:** P1
+**Requirements / rubric refs:** PP-REG-*, PP-LOGIN-*, PP-PROFILE-*
+
+### Description
+Screens incl. validation error states, activation pending, lockout message, service-unavailable message, SSO missing-fields form, logo upload preview.
+
+### Definition of Done
+- [ ] Error/edge states drawn
+- [ ] Mobile + desktop frames
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T37] Wireframes - Branch & room management, images, amenities, archive</b> · M3 → review M4 · due Fri 27 Nov · 3 h</summary>
+
+```markdown
+**ID:** T37  |  **Epic:** E4 UX/UI  |  **Sprint:** Sprint 1
+**Owner:** M3  |  **Reviewer:** M4
+**Start:** 2026-11-24  |  **Due:** 2026-11-27 18:00  |  **Effort:** 3 h  |  **Priority:** P1
+**Requirements / rubric refs:** PP-ROOM-*
+
+### Description
+Branch list/create (sub-region validation), room list/create/edit, multi-image upload, amenity toggles, delete-to-archive confirmation and blocked-delete message.
+
+### Definition of Done
+- [ ] Edge states drawn
+- [ ] Mobile + desktop frames
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T38] Wireframes - Booking workflow, approval, cancellation, escrow status</b> · M1 → review M4 · due Fri 27 Nov · 3 h</summary>
+
+```markdown
+**ID:** T38  |  **Epic:** E4 UX/UI  |  **Sprint:** Sprint 1
+**Owner:** M1  |  **Reviewer:** M4
+**Start:** 2026-11-24  |  **Due:** 2026-11-27 18:00  |  **Effort:** 3 h  |  **Priority:** P1
+**Requirements / rubric refs:** PP-ROOM-M02, PP-BOOK-*, PP-MONEY-U01
+
+### Description
+Workflow tabs (Pending newest first / Approved / Cancelled / Archived), booking detail with payment state (held/released/refund pending/failed), approve & cancel dialogs.
+
+### Definition of Done
+- [ ] Edge states drawn
+- [ ] Mobile + desktop frames
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T39] Wireframes - Discount packages & room policy</b> · M4 → review M1 · due Fri 27 Nov · 2 h</summary>
+
+```markdown
+**ID:** T39  |  **Epic:** E4 UX/UI  |  **Sprint:** Sprint 1
+**Owner:** M4  |  **Reviewer:** M1
+**Start:** 2026-11-25  |  **Due:** 2026-11-27 18:00  |  **Effort:** 2 h  |  **Priority:** P2
+**Requirements / rubric refs:** PP-DISCOUNT-*
+
+### Description
+Package list/create/cancel, assign policy to room listing.
+
+### Definition of Done
+- [ ] Edge states drawn
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T40] Wireframes - Rating statistics dashboard & PMS subscription</b> · M5 → review M4 · due Fri 27 Nov · 3 h</summary>
+
+```markdown
+**ID:** T40  |  **Epic:** E4 UX/UI  |  **Sprint:** Sprint 1
+**Owner:** M5  |  **Reviewer:** M4
+**Start:** 2026-11-25  |  **Due:** 2026-11-27 18:00  |  **Effort:** 3 h  |  **Priority:** P1
+**Requirements / rubric refs:** PP-RATING-*, PP-PMS-*
+
+### Description
+Stats view (Overall, Service, Friendliness, Room, counts, preset-option %), 'request failed - retrying' state; PMS checkout & active-period badge on profile.
+
+### Definition of Done
+- [ ] Loading/retry/empty states
+- [ ] Mobile + desktop frames
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T41] Clickable prototype & responsive review</b> · M4 → review M3 · due Sun 29 Nov · 2 h</summary>
+
+```markdown
+**ID:** T41  |  **Epic:** E4 UX/UI  |  **Sprint:** Sprint 2
+**Owner:** M4  |  **Reviewer:** M3
+**Start:** 2026-11-27  |  **Due:** 2026-11-29 18:00  |  **Effort:** 2 h  |  **Priority:** P2
+**Requirements / rubric refs:** M1-P04
+
+### Description
+Link all wireframes into one Figma prototype for the interview; check consistency with design system.
+
+### Definition of Done
+- [ ] All flows clickable
+- [ ] Link + screenshots added to report appendix
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+### E5 Architecture
+
+<details><summary><b>[T42] Backend C4 Container diagram (PP microservices)</b> · M1 → review M5 · due Sat 28 Nov · 5 h</summary>
+
+```markdown
+**ID:** T42  |  **Epic:** E5 Architecture  |  **Sprint:** Sprint 1
+**Owner:** M1  |  **Reviewer:** M5
+**Start:** 2026-11-25  |  **Due:** 2026-11-28 18:00  |  **Effort:** 5 h  |  **Priority:** P0
+**Requirements / rubric refs:** ARCH-D01, ARCH-D05, ARCH-D06, M1-P02, BE-U01..U09
+
+### Description
+Containers: API Gateway (rate limit), Service Discovery (Eureka + credentials), Identity & Profile Svc, Room Catalogue & Search Svc, Booking Svc (primary + redundant), Discount Svc, Rating Insights Svc, Event Publisher Svc, PMS Subscription Svc, Notification/Email Svc; Kafka; Redis (auth, cache); per-service PostgreSQL shards. External: Google SSO, Stripe sandbox, email provider, image storage, CP subsystem, shared PMS.
+
+### Definition of Done
+- [ ] Every container: name, technology, responsibility
+- [ ] Every arrow labelled with protocol (REST/Socket/Kafka) and purpose
+- [ ] Subsystem boundary clear; CP, PMS & externals shown as abstract boxes
+- [ ] Representative feature traces possible (search, booking, rating, event)
+- [ ] Source (Structurizr DSL / draw.io) committed
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T43] Frontend C4 Container diagram</b> · M4 → review M2 · due Sat 28 Nov · 4 h</summary>
+
+```markdown
+**ID:** T43  |  **Epic:** E5 Architecture  |  **Sprint:** Sprint 1
+**Owner:** M4  |  **Reviewer:** M2
+**Start:** 2026-11-25  |  **Due:** 2026-11-28 18:00  |  **Effort:** 4 h  |  **Priority:** P0
+**Requirements / rubric refs:** ARCH-D01, ARCH-D05, FE-L01..L05
+
+### Description
+PP web app (React SPA) with UI / hook / service / state layers, headless component library, shared REST helper, WebSocket/notification client; connections to API Gateway, Google SSO redirect, image CDN.
+
+### Definition of Done
+- [ ] Layers and global-state layer shown
+- [ ] Protocols labelled
+- [ ] Consistent naming with backend container diagram
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T44] Backend component diagram #1 - Booking & Payment Service</b> · M1 → review M3 · due Tue 01 Dec · 4 h</summary>
+
+```markdown
+**ID:** T44  |  **Epic:** E5 Architecture  |  **Sprint:** Sprint 2
+**Owner:** M1  |  **Reviewer:** M3
+**Start:** 2026-11-29  |  **Due:** 2026-12-01 18:00  |  **Effort:** 4 h  |  **Priority:** P0
+**Requirements / rubric refs:** ARCH-D02, ARCH-D04, PP-BOOK-*, PP-MONEY-U01, PP-BOOK-U01
+
+### Description
+Internals: BookingController, BookingKafkaListener (CP requests), BookingService interface/impl, ApprovalService, EscrowPaymentAdapter (Stripe), ReservationRepository (shard router), OutboxPublisher, IdempotencyGuard. Shows interaction with CP (Kafka) and Stripe (external) and redundant instance behind discovery.
+
+### Definition of Done
+- [ ] Internal components communicate with each other
+- [ ] Interaction with partner (CP) AND external system (Stripe) shown
+- [ ] Other containers shown abstractly (no internals)
+- [ ] Responsibilities + tech on every component
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T45] Backend component diagram #2 - Room Catalogue & Search Service</b> · M3 → review M5 · due Tue 01 Dec · 4 h</summary>
+
+```markdown
+**ID:** T45  |  **Epic:** E5 Architecture  |  **Sprint:** Sprint 2
+**Owner:** M3  |  **Reviewer:** M5
+**Start:** 2026-11-29  |  **Due:** 2026-12-01 18:00  |  **Effort:** 4 h  |  **Priority:** P0
+**Requirements / rubric refs:** ARCH-D02, ARCH-D04, PP-ROOM-*, PP-SEARCH-*
+
+### Description
+Internals: RoomController, SearchKafkaListener (CP request -> correlated response), SearchService (FTS + OR filters + cursor), ShardRouter, RoomRepository/ArchiveRepository, ImageStorageAdapter (external), SearchCache (Redis), PmsSyncPublisher.
+
+### Definition of Done
+- [ ] Internal comms + partner (CP) + external (image storage / PMS) shown
+- [ ] Shard-aware path visible
+- [ ] Abstraction level consistent
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T46] Frontend component diagram #1 - Booking Management business component</b> · M4 → review M5 · due Tue 01 Dec · 4 h</summary>
+
+```markdown
+**ID:** T46  |  **Epic:** E5 Architecture  |  **Sprint:** Sprint 2
+**Owner:** M4  |  **Reviewer:** M5
+**Start:** 2026-11-29  |  **Due:** 2026-12-01 18:00  |  **Effort:** 4 h  |  **Priority:** P0
+**Requirements / rubric refs:** ARCH-D03, FE-U01..U02, FE-L02..L05
+
+### Description
+BookingWorkflowPage UI, useBookingWorkflow hook, bookingService (REST helper), bookingStore (state), rendering via headless DataTable & Tabs.
+
+### Definition of Done
+- [ ] UI/hook/service/state boundaries visible
+- [ ] Communication paths + receiving elements shown
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T47] Frontend component diagram #2 - Headless DataTable/List component</b> · M2 → review M4 · due Tue 01 Dec · 3 h</summary>
+
+```markdown
+**ID:** T47  |  **Epic:** E5 Architecture  |  **Sprint:** Sprint 2
+**Owner:** M2  |  **Reviewer:** M4
+**Start:** 2026-11-29  |  **Due:** 2026-12-01 18:00  |  **Effort:** 3 h  |  **Priority:** P0
+**Requirements / rubric refs:** ARCH-D03, FE-U01..U02
+
+### Description
+useDataTable headless hook (sorting, paging/lazy load, selection, archive action), render-prop/slot customisation points used by booking list and room list pages.
+
+### Definition of Done
+- [ ] Behaviour separated from page-specific rendering
+- [ ] Shows the two business components that reuse it
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T48] Infrastructure & resilience design (gateway, discovery, rate limit, circuit breaker, failover)</b> · M2 → review M5 · due Sun 29 Nov · 4 h</summary>
+
+```markdown
+**ID:** T48  |  **Epic:** E5 Architecture  |  **Sprint:** Sprint 1
+**Owner:** M2  |  **Reviewer:** M5
+**Start:** 2026-11-26  |  **Due:** 2026-11-29 18:00  |  **Effort:** 4 h  |  **Priority:** P0
+**Requirements / rubric refs:** BE-U04..U08, PP-LOGIN-U06, PP-BOOK-U01
+
+### Description
+Gateway route table; rate limit (scope per IP/user, e.g. 100 req/min, 429 + Retry-After); Eureka basic-auth; Resilience4j circuit breaker states for Login; booking failover through discovery; controlled 503.
+
+### Definition of Done
+- [ ] Values recorded in BR register
+- [ ] Reflected consistently in container diagram T42
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T49] Kafka topic catalogue & integration sequences</b> · M5 → review M3 · due Sun 29 Nov · 4 h</summary>
+
+```markdown
+**ID:** T49  |  **Epic:** E5 Architecture  |  **Sprint:** Sprint 1
+**Owner:** M5  |  **Reviewer:** M3
+**Start:** 2026-11-26  |  **Due:** 2026-11-29 18:00  |  **Effort:** 4 h  |  **Priority:** P0
+**Requirements / rubric refs:** BE-U02, BE-U09, INT-U01..U03
+
+### Description
+Topic list (name, producer, consumer, key, payload schema, retention), send/receive pairing, correlation, retry/DLQ. Sequence diagrams: CP search, booking+escrow, rating request with resend, event notification timing, PMS operation.
+
+### Definition of Done
+- [ ] Every partner interaction has request + response topic
+- [ ] 5 sequence diagrams committed
+- [ ] Matches API contract names
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T50] Sharding & caching design</b> · M3 → review M2 · due Mon 30 Nov · 3 h</summary>
+
+```markdown
+**ID:** T50  |  **Epic:** E5 Architecture  |  **Sprint:** Sprint 2
+**Owner:** M3  |  **Reviewer:** M2
+**Start:** 2026-11-27  |  **Due:** 2026-11-30 18:00  |  **Effort:** 3 h  |  **Priority:** P1
+**Requirements / rubric refs:** BE-M07, BE-M08, PP-LOGIN-U03..U04, PP-SEARCH-U01
+
+### Description
+Shard layout per resource, router logic, Redis caches (what is cached, key, TTL, invalidation on update), cache-miss path for login routing.
+
+### Definition of Done
+- [ ] Cache table: data, access path, TTL, invalidation
+- [ ] No broadcast queries in any path
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T51] Squad system design (ecosystem context + CP/PP/PMS)</b> · M5 → review M1 · due Wed 02 Dec · 3 h</summary>
+
+```markdown
+**ID:** T51  |  **Epic:** E5 Architecture  |  **Sprint:** Sprint 2
+**Owner:** M5  |  **Reviewer:** M1
+**Start:** 2026-11-30  |  **Due:** 2026-12-02 18:00  |  **Effort:** 3 h  |  **Priority:** P0
+**Requirements / rubric refs:** Submission: squad system design
+
+### Description
+C4 context/ecosystem view showing CP, PP, shared Kafka/Gateway/Discovery, shared PMS, partner squad and external systems; agreed with CP team.
+
+### Definition of Done
+- [ ] Same names as both teams' container diagrams
+- [ ] Approved by CP representative
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+### E6 Technical Report
+
+<details><summary><b>[T52] Report skeleton, template & glossary</b> · M1 → review M2 · due Sun 29 Nov · 1 h</summary>
+
+```markdown
+**ID:** T52  |  **Epic:** E6 Technical Report  |  **Sprint:** Sprint 2
+**Owner:** M1  |  **Reviewer:** M2
+**Start:** 2026-11-28  |  **Due:** 2026-11-29 18:00  |  **Effort:** 1 h  |  **Priority:** P0
+**Requirements / rubric refs:** M1-D01, M1-P04
+
+### Description
+Sections: 1 Intro & scope, 2 Architecture decisions, 3 Data model, 4 Backend architecture & traces, 5 Frontend architecture, 6 Integration & API contract, 7 Quality attributes (6x2 adv + 2 lim), 8 Feature coverage matrix, Appendices.
+
+### Definition of Done
+- [ ] Template committed
+- [ ] Glossary of service/component names fixed
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T53] Report - Booking/escrow section, trace & Resilience justification</b> · M1 → review M3 · due Wed 02 Dec · 4 h</summary>
+
+```markdown
+**ID:** T53  |  **Epic:** E6 Technical Report  |  **Sprint:** Sprint 2
+**Owner:** M1  |  **Reviewer:** M3
+**Start:** 2026-11-30  |  **Due:** 2026-12-02 18:00  |  **Effort:** 4 h  |  **Priority:** P0
+**Requirements / rubric refs:** M1-P02, M1-P03 (Resilience)
+
+### Description
+Trace: CP booking request -> Booking Svc -> Stripe hold -> receptionist approval -> release; cancellation -> refund; primary failure -> redundant instance.
+
+### Definition of Done
+- [ ] Trace references diagram element names
+- [ ] Resilience: 2 advantages + 2 limitations with concrete PP examples
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T54] Report - Identity/security section, trace & Security justification</b> · M2 → review M5 · due Wed 02 Dec · 4 h</summary>
+
+```markdown
+**ID:** T54  |  **Epic:** E6 Technical Report  |  **Sprint:** Sprint 2
+**Owner:** M2  |  **Reviewer:** M5
+**Start:** 2026-11-30  |  **Due:** 2026-12-02 18:00  |  **Effort:** 4 h  |  **Priority:** P0
+**Requirements / rubric refs:** M1-P02, M1-P03 (Security)
+
+### Description
+Trace: phone/email login -> shard routing -> JWE + refresh -> Redis revocation; lockout; circuit breaker; partner authentication.
+
+### Definition of Done
+- [ ] Security: 2 advantages + 2 limitations with concrete examples
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T55] Report - Data model & search section, trace & Scalability justification</b> · M3 → review M2 · due Wed 02 Dec · 4 h</summary>
+
+```markdown
+**ID:** T55  |  **Epic:** E6 Technical Report  |  **Sprint:** Sprint 2
+**Owner:** M3  |  **Reviewer:** M2
+**Start:** 2026-11-30  |  **Due:** 2026-12-02 18:00  |  **Effort:** 4 h  |  **Priority:** P0
+**Requirements / rubric refs:** M1-D01, M1-P01, M1-P03 (Scalability)
+
+### Description
+Explain entities, relationships, shard keys, DB choice; trace CP search via Kafka -> shard-aware FTS -> lazy-loaded response.
+
+### Definition of Done
+- [ ] Entities & relationships explained
+- [ ] Scalability: 2 advantages + 2 limitations
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T56] Report - Frontend section & Maintainability + Extensibility justification</b> · M4 → review M2 · due Wed 02 Dec · 4 h</summary>
+
+```markdown
+**ID:** T56  |  **Epic:** E6 Technical Report  |  **Sprint:** Sprint 2
+**Owner:** M4  |  **Reviewer:** M2
+**Start:** 2026-11-30  |  **Due:** 2026-12-02 18:00  |  **Effort:** 4 h  |  **Priority:** P0
+**Requirements / rubric refs:** M1-P03 (Maintainability, Extensibility)
+
+### Description
+Explain layers, headless components, REST helper; trace receptionist approving a booking through UI -> hook -> service -> gateway.
+
+### Definition of Done
+- [ ] Maintainability: 2 adv + 2 lim
+- [ ] Extensibility: 2 adv + 2 lim
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T57] Report - Integration section (ratings, events, PMS, discount) & Performance justification</b> · M5 → review M4 · due Wed 02 Dec · 4 h</summary>
+
+```markdown
+**ID:** T57  |  **Epic:** E6 Technical Report  |  **Sprint:** Sprint 2
+**Owner:** M5  |  **Reviewer:** M4
+**Start:** 2026-11-30  |  **Due:** 2026-12-02 18:00  |  **Effort:** 4 h  |  **Priority:** P0
+**Requirements / rubric refs:** M1-P02, M1-P03 (Performance)
+
+### Description
+Traces: rating stats Kafka request with resend; event favourite -> top-2 providers -> publish with 2-month rule; PMS entitlement check.
+
+### Definition of Done
+- [ ] Performance: 2 adv + 2 lim (e.g. Redis cache, shard pruning vs Kafka latency)
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T58] Report integration, consistency pass & export</b> · M2 → review M3 · due Thu 03 Dec · 3 h</summary>
+
+```markdown
+**ID:** T58  |  **Epic:** E6 Technical Report  |  **Sprint:** Sprint 2
+**Owner:** M2  |  **Reviewer:** M3
+**Start:** 2026-12-02  |  **Due:** 2026-12-03 18:00  |  **Effort:** 3 h  |  **Priority:** P0
+**Requirements / rubric refs:** ARCH-D06, M1-P04
+
+### Description
+Merge sections, check every name/protocol matches diagrams, data model and contract; attach traceability matrix; export PDF.
+
+### Definition of Done
+- [ ] All 6 qualities x (2 adv + 2 lim) present
+- [ ] All 6 diagrams embedded with captions
+- [ ] PDF exported to submission folder
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+### E7 Presentation
+
+<details><summary><b>[T59] Interview slide deck</b> · M4 → review M1 · due Thu 03 Dec · 4 h</summary>
+
+```markdown
+**ID:** T59  |  **Epic:** E7 Presentation  |  **Sprint:** Sprint 2
+**Owner:** M4  |  **Reviewer:** M1
+**Start:** 2026-12-01  |  **Due:** 2026-12-03 18:00  |  **Effort:** 4 h  |  **Priority:** P0
+**Requirements / rubric refs:** M1-P04, Presentation rubric
+
+### Description
+Short deck: architecture rationale, feature traces, data model rationale, quality trade-offs; one slide per diagram.
+
+### Definition of Done
+- [ ] Each member's slides authored by that member
+- [ ] Consistent terminology with report
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T60] Interview Q&A bank & cross-training</b> · M3 → review M5 · due Thu 03 Dec · 2 h</summary>
+
+```markdown
+**ID:** T60  |  **Epic:** E7 Presentation  |  **Sprint:** Sprint 2
+**Owner:** M3  |  **Reviewer:** M5
+**Start:** 2026-12-01  |  **Due:** 2026-12-03 18:00  |  **Effort:** 2 h  |  **Priority:** P0
+**Requirements / rubric refs:** Presentation rubric note on technical questions
+
+### Description
+Likely lecturer questions per diagram/entity/quality with model answers; each member must be able to explain ALL diagrams, not only their own.
+
+### Definition of Done
+- [ ] 30+ questions with answers
+- [ ] Each member answered 5 questions outside their area in rehearsal
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+<details><summary><b>[T61] Mock interview rehearsal & file-navigation check</b> · M5 → review M1 · due Thu 03 Dec · 2 h</summary>
+
+```markdown
+**ID:** T61  |  **Epic:** E7 Presentation  |  **Sprint:** Sprint 2
+**Owner:** M5  |  **Reviewer:** M1
+**Start:** 2026-12-03  |  **Due:** 2026-12-03 18:00  |  **Effort:** 2 h  |  **Priority:** P0
+**Requirements / rubric refs:** M1-P04
+
+### Description
+Timed rehearsal; practise opening every file (diagrams, ERD, report, board) quickly.
+
+### Definition of Done
+- [ ] Every member presented their part
+- [ ] Gaps logged as issues and fixed before submission
+- [ ] Assignee, reviewer, start date, due date and effort set on the board before moving to In Progress
+- [ ] Work committed on a branch; PR opened that links this issue (`Closes #<n>`)
+- [ ] Moved to **Review**; reviewer left written feedback on the PR/issue
+- [ ] Review log below filled in (each comment -> how it was addressed -> commit link)
+- [ ] Reviewer approved the PR
+- [ ] **Staging**: merged to `main` and checked for consistency with the other diagrams, data model, API contract and report terminology
+- [ ] Deployment stage: N/A for Milestone 1 (exempt)
+
+### Review log (TW-M02)
+| # | Reviewer feedback | How the owner addressed it | Commit / PR link |
+|---|---|---|---|
+| 1 |  |  |  |
+
+```
+</details>
+
+## 7. Templates
+
+**Bug / defect found in review** (keeps the backlog honest — log issues found by reviewers as `bug`):
+
+```markdown
+**Found in:** #<task>  **Severity:** low/med/high
+**Problem:** (e.g. Booking Svc uses REST to CP in component diagram but contract says Kafka)
+**Fix:**
+- [ ] Corrected in source
+- [ ] Reviewer re-checked
+- [ ] Merged to main (Staging)
+```
+
+**Stand-up minutes:**
+
+```markdown
+### Minutes
+- **Date / time / place:**
+- **Attendees:** M1 M2 M3 M4 M5   **Absent (reason):**
+- **Scribe:**
+
+| Member | Did (completed) | Doing (ongoing) | Blocks (tasks/conditions) |
+|---|---|---|---|
+| M1 |  |  |  |
+| M2 |  |  |  |
+| M3 |  |  |  |
+| M4 |  |  |  |
+| M5 |  |  |  |
+
+**Squad / CP integration blockers:**
+
+**Decisions & action items (link issues):**
+```
+
+## 8. Final rubric self-check (run on Thu 3 Dec)
+
+- [ ] Exactly 1 BE container, 1 FE container, 2 BE component, 2 FE component diagrams (ARCH-D01–D03)
+- [ ] Both BE component diagrams show internal comms + CP + an external system
+- [ ] Every arrow has protocol (REST/Socket/Kafka); every box has tech + responsibility
+- [ ] Ultimo features visible: gateway, discovery w/ credentials, rate limit, circuit breaker, Kafka req/resp + correlation + resend, DB per service, shards, Redis, booking redundancy, escrow, PMS via Kafka, headless components
+- [ ] Complete data model incl. archive tables, shard keys, per-service ownership + squad data model
+- [ ] 6 qualities × (2 advantages + 2 limitations) with concrete PP examples
+- [ ] API contract in squad org repo: endpoint, protocol, description, typed JSON, example JSON
+- [ ] ≥2 stand-ups per week with Did/Doing/Blocks, uploaded within 24 h
+- [ ] Sprint Review & Retro records for both sprints + squad session
+- [ ] <10% invalid Done tasks; every task has assignee, reviewer, dates, effort, DoD ticked, review log
+- [ ] Charter submitted; contribution declaration with GitHub evidence and full names
+- [ ] Every member can explain every diagram (rehearsed)
