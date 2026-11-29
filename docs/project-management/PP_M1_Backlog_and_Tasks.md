@@ -111,9 +111,9 @@ Issue title format: `[PB-xx] <title>` · label `feature` · Sprint = *Milestone 
 - Row in traceability matrix (T19)
 
 ### Definition of Done
-- [ ] **Completion** — Verify the Milestone 1 design coverage. For Milestone 2 development, pass the feature's acceptance tests and verify the feature in the required Docker deployment. Link the evidence.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Trace local registration, activation, SSO missing fields and account shard selection in the Milestone 1 design. For Milestone 2, link the tests against the acceptance criteria and verify the feature in the required Docker deployment.
+- [ ] **Review** Check the registration fields, uniqueness and activation rules against the Provider SRS, including incomplete SSO registration. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match captured identity fields and error states across the registration screens, identity model and auth service. Record the result.
 ```
 </details>
 
@@ -138,9 +138,9 @@ Issue title format: `[PB-xx] <title>` · label `feature` · Sprint = *Milestone 
 - Row in traceability matrix (T19)
 
 ### Definition of Done
-- [ ] **Completion** — Verify the Milestone 1 design coverage. For Milestone 2 development, pass the feature's acceptance tests and verify the feature in the required Docker deployment. Link the evidence.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Trace email, phone and SSO login, short-lived JWE access, refresh, lockout, revocation and service recovery in the design. For Milestone 2, link the tests against the acceptance criteria and verify the feature in the required Docker deployment.
+- [ ] **Review** Walk through mixed email and phone failures, a routing-cache miss, token expiry and an unavailable login service. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, check that frontend auth states use the same session, Redis and gateway rules as the identity service design. Record the result.
 ```
 </details>
 
@@ -162,9 +162,9 @@ Issue title format: `[PB-xx] <title>` · label `feature` · Sprint = *Milestone 
 - Row in traceability matrix (T19)
 
 ### Definition of Done
-- [ ] **Completion** — Verify the Milestone 1 design coverage. For Milestone 2 development, pass the feature's acceptance tests and verify the feature in the required Docker deployment. Link the evidence.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Trace permitted profile edits, logo processing and migration when the account shard key changes in the design. For Milestone 2, link the tests against the acceptance criteria and verify the feature in the required Docker deployment.
+- [ ] **Review** Check that profile and logo data remain accessible after a shard move and that login still resolves the right account. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, compare the editable fields and logo reference across the screens, identity and profile models and public provider summary. Record the result.
 ```
 </details>
 
@@ -189,9 +189,9 @@ Issue title format: `[PB-xx] <title>` · label `feature` · Sprint = *Milestone 
 - Row in traceability matrix (T19)
 
 ### Definition of Done
-- [ ] **Completion** — Verify the Milestone 1 design coverage. For Milestone 2 development, pass the feature's acceptance tests and verify the feature in the required Docker deployment. Link the evidence.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Trace branch and room creation, images, categories, amenities and the room archive in the design. For Milestone 2, link the tests against the acceptance criteria and verify the feature in the required Docker deployment.
+- [ ] **Review** Check the approved locations and categories, multiple images and the blocked archive case. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, verify that a room edit or archive is represented correctly in the Provider model and Customer Portal search response. Record the result.
 ```
 </details>
 
@@ -212,9 +212,9 @@ Issue title format: `[PB-xx] <title>` · label `feature` · Sprint = *Milestone 
 - Row in traceability matrix (T19)
 
 ### Definition of Done
-- [ ] **Completion** — Verify the Milestone 1 design coverage. For Milestone 2 development, pass the feature's acceptance tests and verify the feature in the required Docker deployment. Link the evidence.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, match the Provider booking workflow's shared states to the Customer Portal booking flow and API contract. Link the results and resolve any mismatches.
+- [ ] **Completion** Trace the booking workflow lists with newest pending records first and show how selected records enter the workflow archive. For Milestone 2, link the tests against the acceptance criteria and verify the feature in the required Docker deployment.
+- [ ] **Review** Check pending order, allowed archive actions and how cancellation and archive affect different states. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match shared booking states with Customer Portal and verify that Provider workflow archive leaves the booking history intact. Record the result.
 ```
 </details>
 
@@ -240,9 +240,9 @@ Issue title format: `[PB-xx] <title>` · label `feature` · Sprint = *Milestone 
 - Row in traceability matrix (T19)
 
 ### Definition of Done
-- [ ] **Completion** — Verify the Milestone 1 design coverage. For Milestone 2 development, pass the feature's acceptance tests and verify the feature in the required Docker deployment. Link the evidence.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, verify that Customer Portal room search uses the agreed Provider request and response contract. Link the results and resolve any mismatches.
+- [ ] **Completion** Trace city and keyword search, amenity filters, cursor pagination and relevant-shard retrieval in the design. For Milestone 2, link the tests against the acceptance criteria and verify the feature in the required Docker deployment.
+- [ ] **Review** Walk through combined filters, a second result page and an unavailable room. Check shared fields against the Provider SRS. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, validate a Customer Portal search and listing example against the agreed Kafka topics, payloads and correlation rules. Record the result.
 ```
 </details>
 
@@ -266,9 +266,9 @@ Issue title format: `[PB-xx] <title>` · label `feature` · Sprint = *Milestone 
 - Row in traceability matrix (T19)
 
 ### Definition of Done
-- [ ] **Completion** — Verify the Milestone 1 design coverage. For Milestone 2 development, pass the feature's acceptance tests and verify the feature in the required Docker deployment. Link the evidence.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, walk through the Provider approval and Customer Portal booking flow using the shared identifiers, transitions and outcomes. Link the results and resolve any mismatches.
+- [ ] **Completion** Trace booking creation and receptionist approval, quantity and role checks, cancellation and review eligibility in the design. For Milestone 2, link the tests against the acceptance criteria and verify the feature in the required Docker deployment.
+- [ ] **Review** Walk through pending inventory, approval and cancellation. Check that the reservation stores the agreed customer and membership data. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, compare the reservation ID, shared outcomes and eligibility information with Customer Portal using the contract examples. Record the result.
 ```
 </details>
 
@@ -291,9 +291,9 @@ Issue title format: `[PB-xx] <title>` · label `feature` · Sprint = *Milestone 
 - Row in traceability matrix (T19)
 
 ### Definition of Done
-- [ ] **Completion** — Verify the Milestone 1 design coverage. For Milestone 2 development, pass the feature's acceptance tests and verify the feature in the required Docker deployment. Link the evidence.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, compare the payment and cancellation outcomes seen by both portals against the shared escrow contract. Link the results and resolve any mismatches.
+- [ ] **Completion** Trace capture before review, release after approval and the actual cancellation refund outcome in the escrow design. For Milestone 2, link the tests against the acceptance criteria and verify the feature in the required Docker deployment.
+- [ ] **Review** Check separate payment, transfer and refund references and review the failed capture, release and refund paths. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, walk the Customer Portal payer and Provider beneficiary paths together. Confirm each event, payment state and owner in the contract. Record the result.
 ```
 </details>
 
@@ -314,9 +314,9 @@ Issue title format: `[PB-xx] <title>` · label `feature` · Sprint = *Milestone 
 - Row in traceability matrix (T19)
 
 ### Definition of Done
-- [ ] **Completion** — Verify the Milestone 1 design coverage. For Milestone 2 development, pass the feature's acceptance tests and verify the feature in the required Docker deployment. Link the evidence.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, verify that Provider booking failover preserves the Customer Portal request contract and avoids duplicate bookings. Link the results and resolve any mismatches.
+- [ ] **Completion** Show a primary and redundant Booking instance with compatible requests and access to the required booking data. For Milestone 2, link the tests against the acceptance criteria and verify the feature in the required Docker deployment.
+- [ ] **Review** Walk both entry points during primary failure and verify the fallback route, state consistency and replay protection. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, check the planned failover path for both Provider frontend REST and Customer Portal Kafka requests. Record the result.
 ```
 </details>
 
@@ -338,9 +338,9 @@ Issue title format: `[PB-xx] <title>` · label `feature` · Sprint = *Milestone 
 - Row in traceability matrix (T19)
 
 ### Definition of Done
-- [ ] **Completion** — Verify the Milestone 1 design coverage. For Milestone 2 development, pass the feature's acceptance tests and verify the feature in the required Docker deployment. Link the evidence.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, verify the rating exchange between Provider Portal and Customer Portal against the shared contract. Link the results and resolve any mismatches.
+- [ ] **Completion** Trace a provider rating request, separate correlated reply and resend rule. Show the required categories, counts and preset-option percentages in the dashboard. For Milestone 2, link the tests against the acceptance criteria and verify the feature in the required Docker deployment.
+- [ ] **Review** Check zero-review results, delayed or failed requests and the difference between an authoritative result and an unavailable one. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, validate the Provider display against sample Customer Portal responses and confirm the topics, provider ID and calculation ownership. Record the result.
 ```
 </details>
 
@@ -362,9 +362,9 @@ Issue title format: `[PB-xx] <title>` · label `feature` · Sprint = *Milestone 
 - Row in traceability matrix (T19)
 
 ### Definition of Done
-- [ ] **Completion** — Verify the Milestone 1 design coverage. For Milestone 2 development, pass the feature's acceptance tests and verify the feature in the required Docker deployment. Link the evidence.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, verify shared discount fields against the pricing flow and contract where applicable. Link the results and resolve any mismatches.
+- [ ] **Completion** Trace how a receptionist assigns a Premium discount package to a room. Show the eligibility check and how cancellation affects new quotes and existing bookings. For Milestone 2, link the tests against the acceptance criteria and verify the feature in the required Docker deployment.
+- [ ] **Review** Check one eligible price example and one canceled-policy case against the agreed rules. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, compare the quoted prices, membership check and applied discount snapshot with the Customer Portal contract and booking model. Record the result.
 ```
 </details>
 
@@ -386,9 +386,9 @@ Issue title format: `[PB-xx] <title>` · label `feature` · Sprint = *Milestone 
 - Row in traceability matrix (T19)
 
 ### Definition of Done
-- [ ] **Completion** — Verify the Milestone 1 design coverage. For Milestone 2 development, pass the feature's acceptance tests and verify the feature in the required Docker deployment. Link the evidence.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, verify the entitlement and room exchanges between Provider Portal, PMS and Customer Portal against the shared contract. Link the results and resolve any mismatches.
+- [ ] **Completion** Trace the annual PMS subscription payment and active period, entitlement check and shared room operations in the design. For Milestone 2, link the tests against the acceptance criteria and verify the feature in the required Docker deployment.
+- [ ] **Review** Check the USD 200 subscription, payment outcomes, expiry and unentitled access. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, compare the entitlement and room flows with Customer Portal and the partner squad's agreed PMS contract or record the outstanding decisions.
 ```
 </details>
 
@@ -410,9 +410,9 @@ Issue title format: `[PB-xx] <title>` · label `feature` · Sprint = *Milestone 
 - Row in traceability matrix (T19)
 
 ### Definition of Done
-- [ ] **Completion** — Verify the Milestone 1 design coverage. For Milestone 2 development, pass the feature's acceptance tests and verify the feature in the required Docker deployment. Link the evidence.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, verify the regional event message against the contract and the Customer Portal consumer. Link the results and resolve any mismatches.
+- [ ] **Completion** Trace publication to the Customer Portal topic with event location and two top-rated providers. Cover immediate and scheduled notifications. For Milestone 2, link the tests against the acceptance criteria and verify the feature in the required Docker deployment.
+- [ ] **Review** Check recent and early favorites, required provider fields and the two-month rule against the agreed timing. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, confirm topic ownership, payload and eligible delivery with Customer Portal. Record the result.
 ```
 </details>
 
@@ -435,9 +435,9 @@ Issue title format: `[PB-xx] <title>` · label `feature` · Sprint = *Milestone 
 - Row in traceability matrix (T19)
 
 ### Definition of Done
-- [ ] **Completion** — Verify the Milestone 1 design coverage. For Milestone 2 development, pass the feature's acceptance tests and verify the feature in the required Docker deployment. Link the evidence.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, verify affected gateway, discovery and message paths, including those used by the partner subsystem. Link the results and resolve any mismatches.
+- [ ] **Completion** Draw bounded microservices, their owned databases, Kafka, gateway and credentialed discovery. Record the rate limit, unavailable-instance response and login circuit recovery. For Milestone 2, link the tests against the acceptance criteria and verify the feature in the required Docker deployment.
+- [ ] **Review** Walk one routed request, a rate-limit rejection and service failure through the diagram and documented rules. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match the gateway and Kafka boundaries with the squad architecture and trace an affected partner request. Record the result.
 ```
 </details>
 
@@ -460,9 +460,9 @@ Issue title format: `[PB-xx] <title>` · label `feature` · Sprint = *Milestone 
 - Row in traceability matrix (T19)
 
 ### Definition of Done
-- [ ] **Completion** — Verify the Milestone 1 design coverage. For Milestone 2 development, pass the feature's acceptance tests and verify the feature in the required Docker deployment. Link the evidence.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, walk through the affected Provider business screens with the shared headless components and verify the related API interactions. Link the results and resolve any mismatches.
+- [ ] **Completion** Show UI, hook, service and separate global state, the shared REST helper, and headless reuse for two common UI elements and two business components. For Milestone 2, link the tests against the acceptance criteria and verify the feature in the required Docker deployment.
+- [ ] **Review** Walk through two contrasting renderings of shared behavior and check layer boundaries and the supported HTTP methods. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, confirm the Provider screens use the same component names and service calls as the diagrams. Check the shared API outcomes they display. Record the result.
 ```
 </details>
 
@@ -483,9 +483,9 @@ Issue title format: `[PB-xx] <title>` · label `feature` · Sprint = *Milestone 
 - Row in traceability matrix (T19)
 
 ### Definition of Done
-- [ ] **Completion** — Verify the Milestone 1 design coverage. For Milestone 2 development, pass the feature's acceptance tests and verify the feature in the required Docker deployment. Link the evidence.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, verify the Provider Portal, Customer Portal and PMS interactions against the agreed interfaces and partner restrictions. Link the results and resolve any mismatches.
+- [ ] **Completion** Trace Provider and Customer Portal exchanges with separate Kafka request and reply channels, correlation, resend and trusted caller rules. Show the PMS boundary. For Milestone 2, link the tests against the acceptance criteria and verify the feature in the required Docker deployment.
+- [ ] **Review** Walk a successful request, a timeout and resend, and a request from an untrusted system. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, compare topic names and payloads with Customer Portal, plus the affected PMS exchanges with the partner squad. Record the result.
 ```
 </details>
 
@@ -506,9 +506,9 @@ Issue title format: `[PB-xx] <title>` · label `feature` · Sprint = *Milestone 
 - Row in traceability matrix (T19)
 
 ### Definition of Done
-- [ ] **Completion** — In Milestone 2, verify the Docker deployment and smoke-test the required services in the five-machine environment. Link the results.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, verify that both portals can use shared Kafka and PMS in the target deployment. Link the results and resolve any mismatches.
+- [ ] **Completion** For Milestone 2, deploy using the five-machine allocation and verify the Dockerized frontend, backend, stores, Kafka, gateway, discovery and PMS in their target environment.
+- [ ] **Review** Check the machine layout and smoke-test logs against DEP-U01 through DEP-U05. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, verify the deployed portals can reach the shared Kafka and PMS services and record the end-to-end results.
 ```
 </details>
 
@@ -775,9 +775,9 @@ Create/confirm the squad GitHub Organization with repos `api-contract`, `provide
 - Every member mapped full name -> GitHub username in `provider-portal/README.md`
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Link the squad organization, both portal repos and the API contract repo. Verify the board stages, task fields, member access and contributor names.
+- [ ] **Review** Check repository access and that a sample sprint card has an owner, reviewer, due date and effort. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, open the same organization, repos and contract links with the Customer Portal team and confirm they reach the shared resources. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -804,9 +804,9 @@ Complete the course Project Charter template: vision, scope (PP subsystem), obje
 - Submitted on Canvas **before** Milestone 1 (target Mon 23 Nov)
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Finish the Charter with member roles, the working agreement, the DoD and the risk register. Record Canvas submission before Milestone 1.
+- [ ] **Review** Confirm each member approved their role and check that the risk register covers partner dependencies. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, compare the Charter's scope and shared dependencies with the Customer Portal team's plan. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -849,9 +849,9 @@ Kickoff stand-up; agree backlog, owners and dates.
 **Decisions & action items (link issues):**
 
 ### Definition of Done
-- [ ] **Completion** — Record the meeting and decisions. Check the minutes against the issue's acceptance criteria and link the record.
-- [ ] **Review** — Have the assigned reviewer confirm the minutes are accurate. Record feedback, corrections and approval.
-- [ ] **Integration** — Link the follow-up issues. Verify shared decisions and blockers with Customer Portal when applicable and record the outcome or absence of a partner dependency.
+- [ ] **Completion** Post kickoff minutes in this issue within 24 hours. Record each member's Did, Doing and Blocks, plus the Sprint 1 owners and deadlines agreed at kickoff.
+- [ ] **Review** Check the notes against the agreed task split and correct any missing owner or blocker. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match kickoff actions to the sprint cards and link any Customer Portal dependency to its tracking issue.
 ```
 </details>
 
@@ -889,9 +889,9 @@ Mid-sprint stand-up (scribe rotates).
 **Decisions & action items (link issues):**
 
 ### Definition of Done
-- [ ] **Completion** — Record the meeting and decisions. Check the minutes against the issue's acceptance criteria and link the record.
-- [ ] **Review** — Have the assigned reviewer confirm the minutes are accurate. Record feedback, corrections and approval.
-- [ ] **Integration** — Link the follow-up issues. Verify shared decisions and blockers with Customer Portal when applicable and record the outcome or absence of a partner dependency.
+- [ ] **Completion** Post the 24 Nov stand-up minutes in this issue within 24 hours. Record Did, Doing and Blocks for each member, including anyone absent.
+- [ ] **Review** Check the task links and confirm the minutes accurately describe the state of contract review. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, link pending Customer Portal approval and the data-model follow-ups to their tracking issues.
 ```
 </details>
 
@@ -929,9 +929,9 @@ Stand-up before Sprint 1 review.
 **Decisions & action items (link issues):**
 
 ### Definition of Done
-- [ ] **Completion** — Record the meeting and decisions. Check the minutes against the issue's acceptance criteria and link the record.
-- [ ] **Review** — Have the assigned reviewer confirm the minutes are accurate. Record feedback, corrections and approval.
-- [ ] **Integration** — Link the follow-up issues. Verify shared decisions and blockers with Customer Portal when applicable and record the outcome or absence of a partner dependency.
+- [ ] **Completion** Post the 27 Nov stand-up minutes in this issue within 24 hours. Record each member's Did, Doing and Blocks and link any design handoffs.
+- [ ] **Review** Check that the recorded design progress, blockers and owners match what the team reported. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match any contract, data-model or architecture dependencies to their paired Customer Portal or Provider issues. Record the result.
 ```
 </details>
 
@@ -969,9 +969,9 @@ Sprint 2 stand-up.
 **Decisions & action items (link issues):**
 
 ### Definition of Done
-- [ ] **Completion** — Record the meeting and decisions. Check the minutes against the issue's acceptance criteria and link the record.
-- [ ] **Review** — Have the assigned reviewer confirm the minutes are accurate. Record feedback, corrections and approval.
-- [ ] **Integration** — Link the follow-up issues. Verify shared decisions and blockers with Customer Portal when applicable and record the outcome or absence of a partner dependency.
+- [ ] **Completion** Post the 30 Nov stand-up minutes in this issue within 24 hours. Include each member's Did, Doing and Blocks and the next Sprint 2 actions.
+- [ ] **Review** Check the notes for missing updates, owners and deadlines. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, link unresolved squad dependencies to the contract, shared ERD or architecture issue that tracks them.
 ```
 </details>
 
@@ -1009,9 +1009,9 @@ Pre-submission stand-up.
 **Decisions & action items (link issues):**
 
 ### Definition of Done
-- [ ] **Completion** — Record the meeting and decisions. Check the minutes against the issue's acceptance criteria and link the record.
-- [ ] **Review** — Have the assigned reviewer confirm the minutes are accurate. Record feedback, corrections and approval.
-- [ ] **Integration** — Link the follow-up issues. Verify shared decisions and blockers with Customer Portal when applicable and record the outcome or absence of a partner dependency.
+- [ ] **Completion** Post the 3 Dec stand-up minutes in this issue within 24 hours. Include Did, Doing and Blocks for each member and the remaining submission actions.
+- [ ] **Review** Check that the notes identify who owns each outstanding handoff before submission. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, compare the outstanding submission items against the report and package tasks. Link any files still needed from Customer Portal.
 ```
 </details>
 
@@ -1036,9 +1036,9 @@ Demo completed Sprint 1 deliverables (charter, contract, data model, container d
 - Uploaded to the board (Documentation column) within 24 h of the meeting
 
 ### Definition of Done
-- [ ] **Completion** — Record the meeting and decisions. Check the minutes against the issue's acceptance criteria and link the record.
-- [ ] **Review** — Have the assigned reviewer confirm the minutes are accurate. Record feedback, corrections and approval.
-- [ ] **Integration** — Link the follow-up issues. Verify shared decisions and blockers with Customer Portal when applicable and record the outcome or absence of a partner dependency.
+- [ ] **Completion** Record the Sprint 1 demo outcomes and the retrospective's practices, problems, risks and improvements. Post the minutes within 24 hours.
+- [ ] **Review** Check which deliverables were accepted, who owns the follow-ups and when they are due. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match the agreed Sprint 2 actions to the board and link any contract or shared data-model blockers.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1068,9 +1068,9 @@ Lecturer-arranged session with the whole squad in the week before submission. Br
 - Uploaded to the board (Documentation column) within 24 h of the meeting
 
 ### Definition of Done
-- [ ] **Completion** — Record the meeting and decisions. Check the minutes against the issue's acceptance criteria and link the record.
-- [ ] **Review** — Have the assigned reviewer confirm the minutes are accurate. Record feedback, corrections and approval.
-- [ ] **Integration** — Link the follow-up issues. Verify shared decisions and blockers with Customer Portal when applicable and record the outcome or absence of a partner dependency.
+- [ ] **Completion** Record what the lecturer and squad discussed about the API contract, shared data model and integration blockers. Post the minutes within 24 hours.
+- [ ] **Review** Check the recorded lecturer feedback and identify the team and owner responsible for each action. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, confirm Provider Portal and Customer Portal follow-ups with both teams and link their tracking issues.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1099,9 +1099,9 @@ Review final report, diagrams, slides; retro on the whole milestone; list lesson
 - Uploaded to the board (Documentation column) within 24 h of the meeting
 
 ### Definition of Done
-- [ ] **Completion** — Record the meeting and decisions. Check the minutes against the issue's acceptance criteria and link the record.
-- [ ] **Review** — Have the assigned reviewer confirm the minutes are accurate. Record feedback, corrections and approval.
-- [ ] **Integration** — Link the follow-up issues. Verify shared decisions and blockers with Customer Portal when applicable and record the outcome or absence of a partner dependency.
+- [ ] **Completion** Record the Sprint 2 deliverable review against the rubric and the retrospective actions. Post the minutes within 24 hours.
+- [ ] **Review** Check that the minutes distinguish accepted work, open submission gaps and Milestone 2 improvements. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match the accepted evidence to the final package and add agreed follow-up actions to the appropriate backlog. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1128,9 +1128,9 @@ Fill the course Contribution Declaration template accurately for all members, us
 - All 5 members confirmed it is accurate
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Complete the declaration with actual evidence for each member's data model, architecture, UX/UI, report and frontend or backend work. Include GitHub evidence and full-name mappings where required.
+- [ ] **Review** Have the team check the evidence and scope of each member's contribution and resolve discrepancies. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, check the final declaration against the Charter and contributor evidence. Put the approved copy in the Provider submission package. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1156,9 +1156,9 @@ Switch repos to public no earlier than Thu 3 Dec 18:00, then capture contributor
 - Board screenshots (each column) saved as evidence
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Within 24 hours before the deadline, publish the agreed repositories and capture GitHub contributor and board evidence for the declaration.
+- [ ] **Review** Check the publication timing and verify that the screenshots cover the correct repos, contributors and board stages. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match the evidence with the contribution declaration and make the relevant squad links accessible to the submission team. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1185,9 +1185,9 @@ Squad representative submits one ZIP with two folders (CP, PP). PP folder: Repor
 - Uploaded to Canvas by 12:00 Fri 4 Dec; receipt screenshot posted on this issue
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Build and open the final ZIP. Check that it contains the report, all six diagrams, data model, Charter, contribution declaration and required squad files. Record GitHub and Canvas submission evidence.
+- [ ] **Review** Have the reviewer open the ZIP and sample the files against the milestone checklist before submission. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, compare the shared system design and data-model copies with the squad versions and record the final ZIP revision and submission receipt.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1212,9 +1212,9 @@ Max one A4 page; rate each teammate 1-5 with justification. Due within 48 h of t
 - Submitted on Canvas by Sun 6 Dec 18:00
 
 ### Definition of Done
-- [ ] **Completion** — Self-check the feedback against the submission criteria, submit privately on Canvas by the deadline, and record submission status here.
-- [ ] **Review** — Have the assigned reviewer confirm the submission status and checklist. Record and resolve any process feedback while keeping individual evaluations confidential.
-- [ ] **Integration** — Verify that the submission status is reflected in the Provider team's milestone records. Record that there is no Customer Portal dependency.
+- [ ] **Completion** For member M1, rate each teammate from 1 to 5 with a reason, keep to one A4 page and submit privately on Canvas within 48 hours of the deadline.
+- [ ] **Review** Confirm the submission status and deadline with the reviewer. Keep the ratings and comments private. Log any process feedback and how it was addressed.
+- [ ] **Integration** In Staging, record completion in the team's milestone records. This individual submission has no Customer Portal dependency.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1239,9 +1239,9 @@ Max one A4 page; rate each teammate 1-5 with justification. Due within 48 h of t
 - Submitted on Canvas by Sun 6 Dec 18:00
 
 ### Definition of Done
-- [ ] **Completion** — Self-check the feedback against the submission criteria, submit privately on Canvas by the deadline, and record submission status here.
-- [ ] **Review** — Have the assigned reviewer confirm the submission status and checklist. Record and resolve any process feedback while keeping individual evaluations confidential.
-- [ ] **Integration** — Verify that the submission status is reflected in the Provider team's milestone records. Record that there is no Customer Portal dependency.
+- [ ] **Completion** For member M2, rate each teammate from 1 to 5 with a reason, keep to one A4 page and submit privately on Canvas within 48 hours of the deadline.
+- [ ] **Review** Confirm the submission status and deadline with the reviewer. Keep the ratings and comments private. Log any process feedback and how it was addressed.
+- [ ] **Integration** In Staging, record completion in the team's milestone records. This individual submission has no Customer Portal dependency.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1266,9 +1266,9 @@ Max one A4 page; rate each teammate 1-5 with justification. Due within 48 h of t
 - Submitted on Canvas by Sun 6 Dec 18:00
 
 ### Definition of Done
-- [ ] **Completion** — Self-check the feedback against the submission criteria, submit privately on Canvas by the deadline, and record submission status here.
-- [ ] **Review** — Have the assigned reviewer confirm the submission status and checklist. Record and resolve any process feedback while keeping individual evaluations confidential.
-- [ ] **Integration** — Verify that the submission status is reflected in the Provider team's milestone records. Record that there is no Customer Portal dependency.
+- [ ] **Completion** For member M3, rate each teammate from 1 to 5 with a reason, keep to one A4 page and submit privately on Canvas within 48 hours of the deadline.
+- [ ] **Review** Confirm the submission status and deadline with the reviewer. Keep the ratings and comments private. Log any process feedback and how it was addressed.
+- [ ] **Integration** In Staging, record completion in the team's milestone records. This individual submission has no Customer Portal dependency.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1293,9 +1293,9 @@ Max one A4 page; rate each teammate 1-5 with justification. Due within 48 h of t
 - Submitted on Canvas by Sun 6 Dec 18:00
 
 ### Definition of Done
-- [ ] **Completion** — Self-check the feedback against the submission criteria, submit privately on Canvas by the deadline, and record submission status here.
-- [ ] **Review** — Have the assigned reviewer confirm the submission status and checklist. Record and resolve any process feedback while keeping individual evaluations confidential.
-- [ ] **Integration** — Verify that the submission status is reflected in the Provider team's milestone records. Record that there is no Customer Portal dependency.
+- [ ] **Completion** For member M4, rate each teammate from 1 to 5 with a reason, keep to one A4 page and submit privately on Canvas within 48 hours of the deadline.
+- [ ] **Review** Confirm the submission status and deadline with the reviewer. Keep the ratings and comments private. Log any process feedback and how it was addressed.
+- [ ] **Integration** In Staging, record completion in the team's milestone records. This individual submission has no Customer Portal dependency.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1320,9 +1320,9 @@ Max one A4 page; rate each teammate 1-5 with justification. Due within 48 h of t
 - Submitted on Canvas by Sun 6 Dec 18:00
 
 ### Definition of Done
-- [ ] **Completion** — Self-check the feedback against the submission criteria, submit privately on Canvas by the deadline, and record submission status here.
-- [ ] **Review** — Have the assigned reviewer confirm the submission status and checklist. Record and resolve any process feedback while keeping individual evaluations confidential.
-- [ ] **Integration** — Verify that the submission status is reflected in the Provider team's milestone records. Record that there is no Customer Portal dependency.
+- [ ] **Completion** For member M5, rate each teammate from 1 to 5 with a reason, keep to one A4 page and submit privately on Canvas within 48 hours of the deadline.
+- [ ] **Review** Confirm the submission status and deadline with the reviewer. Keep the ratings and comments private. Log any process feedback and how it was addressed.
+- [ ] **Integration** In Staging, record completion in the team's milestone records. This individual submission has no Customer Portal dependency.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1350,9 +1350,9 @@ Table: Requirement ID -> level (S/M/U) -> chosen implementation (or replacement)
 - Gaps/edge cases flagged as new backlog items
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Map the applicable Provider SRS and Common Requirements to entities, diagrams and interfaces. Identify tier replacements and open design gaps.
+- [ ] **Review** Spot-check one flow from each major domain and follow its requirement ID to the named evidence. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, check partner-facing rows against the current API contract and shared ERD. Link the matrix from the report.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1378,9 +1378,9 @@ Architecture Decision Records: ADR-001 Backend = Ultimo microservices (Spring Bo
 - Linked from report section 2
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Link the ADRs. For each choice, record context, alternatives and consequences. Verify the agreed service boundaries and the report's architecture references.
+- [ ] **Review** Check that the backend and frontend choices meet their respective Ultimo rules and that alternatives and trade-offs are visible. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, compare the ADRs with the diagram, ERD and contract terminology and resolve conflicting technology or ownership decisions. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1405,9 +1405,9 @@ Document every value the SRS leaves to the team: lockout duration & recovery, to
 - Agreed with CP where it affects the contract
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, compare rules shared with Customer Portal against the squad decisions and API contract. Link the check and resolve any mismatches.
+- [ ] **Completion** Give each business rule an ID and record its assumptions, edge cases and source. Flag any rule awaiting a decision.
+- [ ] **Review** Check the booking, availability, pricing and timing assumptions against the SRS and the agreed design decisions. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, get Customer Portal agreement for rules that affect the contract and reuse those IDs in the data model, diagrams and report. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1436,9 +1436,9 @@ Endpoints/topics PP provides to CP: provider search (keyword, city, room categor
 - Lazy-load paging contract (cursor/limit) defined
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, compare both portals' search filters, response fields, REST routes and Kafka messages against the same contract revision. Link the check and resolve any mismatches.
+- [ ] **Completion** Write the room-search and listing operations with endpoint or topic, transport, typed JSON and success and error examples. Include search filters, shard routing and cursor paging.
+- [ ] **Review** Validate the examples and check OR filter behavior, response fields and cursor continuation against the SRS. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, run one search and listing walkthrough with Customer Portal against the same Kafka request and response schemas, including the correlation ID. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1464,9 +1464,9 @@ Booking create (customer, membership, room, dates, quantity, adults/children, ca
 - Status enum and state transitions documented
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, walk through booking, escrow and cancellation examples with the Customer Portal flow and reconcile IDs and outcomes in the contract. Link the check and resolve any mismatches.
+- [ ] **Completion** Document booking, cancellation and escrow outcomes with typed JSON, examples, state transitions and request and reply channels.
+- [ ] **Review** Walk through a pending booking, cancellation or refund failure and replay of the same request. Check identifiers and payment ownership. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, compare quote, booking and payment IDs and state transitions with the Customer Portal flow and document any contract differences. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1491,9 +1491,9 @@ PP request topic (providerId, requested scope) and CP response topic (overall + 
 - Typed JSON + examples incl. provider with zero reviews
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, match rating request and response fields, topic names and error examples against the Customer Portal design. Link the check and resolve any mismatches.
+- [ ] **Completion** Document the provider rating request and the correlated reply with typed JSON. Include zero-review and unavailable examples and the resend rule.
+- [ ] **Review** Validate category names, counts and denominators against the Customer Portal service. Check that zero reviews and an outage are distinct. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, have Customer Portal verify the topics, provider identifier and example payloads against its rating service. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1519,9 +1519,9 @@ Event favourite message consumed from CP and notification published to CP-create
 - Discount calculation rule referenced (BR-xx)
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check event and discount notifications against the Customer Portal consumers and the shared Kafka contract. Link the check and resolve any mismatches.
+- [ ] **Completion** Document regional-event payloads and examples, the two-month notification rule and the Premium discount calculation. State who creates each topic and who publishes.
+- [ ] **Review** Check examples for early and late favorites, eligibility and discount calculation against the agreed rules. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, confirm topic ownership, notify timing and the discount fields with Customer Portal consumers. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1547,9 +1547,9 @@ Shared conventions: error envelope, correlation-ID header/field, timestamps, IDs
 - Untrusted-system rejection described
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, match PMS operations, caller authorization and schemas with the shared contract and PMS/Customer Portal consumers. Link the check and resolve any mismatches.
+- [ ] **Completion** Write the shared conventions and proposed PMS operations with typed examples, partner authentication and rejection behavior.
+- [ ] **Review** Check the endpoint or topic, caller permissions, correlation and error behavior for each operation. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, reconcile the Provider and Customer Portal consumers with the shared conventions. Record any PMS points that need partner-squad sign-off.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1575,9 +1575,9 @@ Joint review with CP team; resolve conflicts; tag release `v1.0` in `api-contrac
 - CP-provided APIs we consume are listed too
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, compare the published contract revision used by both portals and link their sign-off. Link the check and resolve any mismatches.
+- [ ] **Completion** List the services each portal supplies and link the exact contract revision from the API-contract repo. Publish the agreed revision after sign-off.
+- [ ] **Review** Get both teams' representatives to review the same revision and record their feedback, fixes and approval on the PR or issue. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, trace one request in each direction using the agreed revision. Link both teams' sign-off and the published revision here.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1606,9 +1606,9 @@ Entities: ProviderAccount, SsoIdentity, Credential, ActivationToken, LoginAttemp
 - Feature coverage checked against T19
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Model the provider account, SSO identity, profile and sessions with typed fields, constraints and keys. Document email and phone routing, shard migration and Redis revocation.
+- [ ] **Review** Walk through local login, SSO and an email-change migration. Check constraints and the Redis miss path without scanning other shards. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, merge the identity entities into the Provider ERD. Check account, profile and session identifiers against the frontend and identity service designs. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1635,9 +1635,9 @@ Entities: Branch (address, city, country in sub-region), RoomListing (type, quan
 - FTS index fields listed
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, fit the branch, room and archive design into the Provider ERD and match search-facing IDs and fields to the Customer Portal contract. Link the check and resolve any mismatches.
+- [ ] **Completion** Model branches, rooms, images, amenities and archival with keys and ownership. Document the room shard key, FTS fields and availability for a date range.
+- [ ] **Review** Check room deletion, preserved references and a search with reservations and active quote holds against the agreed rules. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, merge the entities into the ERD and compare room IDs, filters and date-based availability with the Customer Portal search contract. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1664,9 +1664,9 @@ Entities: Reservation, ReservationItem/quantity, BookingStatusHistory, EscrowTra
 - Supports redundant booking-service instances (shared store, idempotency key)
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, fit the reservation and escrow model into the Provider ERD and match the shared IDs and status transitions to the Customer Portal contract. Link the check and resolve any mismatches.
+- [ ] **Completion** Model the reservation, status history and escrow as the Primary Resource flow. Show shard routing, stable payment references and idempotency for both booking instances.
+- [ ] **Review** Walk through approval, cancellation, refund failure and replay against the booking state model. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, compare reservation IDs, states and payment references with Customer Portal and the shared contract before merging the model. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1691,9 +1691,9 @@ Entities: DiscountPackage, RoomDiscountPolicy (one active per room), AppliedDisc
 - Premium-only eligibility rule referenced
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Model Premium discount packages, the policy per room and the applied discount snapshot. Show how canceling a package affects new quotes and existing bookings.
+- [ ] **Review** Check one eligible quote and one policy cancellation against the pricing and membership rules. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, merge the model into the room and booking ERD, matching eligibility and price fields to the Customer Portal contract. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1719,9 +1719,9 @@ Entities: PmsSubscription (period, status, payment ref), SharedListing mapping, 
 - Entitlement check data available
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, fit the model into the Provider ERD and verify shared PMS, event and rating references against the partner contract. Link the check and resolve any mismatches.
+- [ ] **Completion** Model PMS subscription periods, event notification jobs and rating requests. Include the entitlement, notification date and request correlation and retry fields.
+- [ ] **Review** Walk through expired entitlement, delayed notification and a rating timeout against the entities. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, merge the model into the Provider ERD and verify identifiers and outcomes with the Customer Portal and PMS contracts. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1748,9 +1748,9 @@ Merge T28-T32 into one ERD (dbdiagram.io / draw.io source committed). Group enti
 - Every member's entities reviewed by another member
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, merge the entities into the Provider ERD and verify shared IDs and ownership against the squad ERD and API contract. Link the check and resolve any mismatches.
+- [ ] **Completion** Merge the entities into one Provider ERD and export its editable source and diagram. Document the database owner, connection boundary, shard key and routing for each service.
+- [ ] **Review** Check that ownership is unique, cross-service references use IDs and each member's entities have been reviewed. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, reconcile shared IDs and relationships against the squad ERD and API contract. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1775,9 +1775,9 @@ Combine CP + PP models at squad level: customerId, providerId, reservationId, re
 - Included in both teams' submissions
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, compare both portals' identifiers, references and ownership against the agreed squad ERD and contract. Link the check and resolve any mismatches.
+- [ ] **Completion** Document shared customer, provider, reservation, review, event and PMS identifiers in the squad ERD. Show which subsystem owns each one.
+- [ ] **Review** Review the identifier types, relationships and ownership with the Customer Portal reviewer and record disagreements and fixes. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, link the agreed squad ERD revision from both teams' submissions and compare its identifiers with the API contract.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1804,9 +1804,9 @@ Colours, typography, spacing; list of reusable common components (Button, Input,
 - Headless candidates & their behaviour hooks listed
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Link the design library and list two common headless UI elements and two business components. For each, show the shared behavior and what each page can render differently.
+- [ ] **Review** Check that the proposed hook, UI and service packages keep their responsibilities separate. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match the inventory to the Booking and Room Catalogue wireframes and frontend diagrams. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1831,9 +1831,9 @@ Screens incl. validation error states, activation pending, lockout message, serv
 - Mobile + desktop frames
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Draw desktop and mobile registration, SSO missing fields, login, lockout, profile and logo screens. Include validation, unavailable-service and upload states.
+- [ ] **Review** Walk through an incomplete SSO registration and distinguish invalid credentials, lockout and an outage. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, connect the screens in the Provider prototype and compare identity fields and error states with the authentication design. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1858,9 +1858,9 @@ Branch list/create (sub-region validation), room list/create/edit, multi-image u
 - Mobile + desktop frames
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, cross-check the Provider room management screens against the room model and any changes visible through Customer Portal search. Link the check and resolve any mismatches.
+- [ ] **Completion** Draw desktop and mobile branch and room flows with images, amenities, edit and archive states.
+- [ ] **Review** Walk through room creation with multiple images and a blocked archive with an active booking. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, connect the frames in the Provider prototype and check that room fields and archive behavior agree with the model and Customer Portal search. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1885,9 +1885,9 @@ Workflow tabs (Pending newest first / Approved / Cancelled / Archived), booking 
 - Mobile + desktop frames
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, trace booking and escrow statuses from the Provider screens to the Customer Portal flow and shared contract. Link the check and resolve any mismatches.
+- [ ] **Completion** Draw desktop and mobile booking screens, including workflow tabs, details, approval, cancellation and escrow status.
+- [ ] **Review** Walk through pending, approved, cancelled and failed-payment outcomes against the agreed state model. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match the wireframes to booking and payment statuses in the contract and include the reviewed flow in the prototype. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1911,9 +1911,9 @@ Package list/create/cancel, assign policy to room listing.
 - Edge states drawn
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Draw the discount package and room policy screens. Include assignment, cancellation and the relevant empty, validation and error states.
+- [ ] **Review** Check that the UI communicates Premium eligibility and the effect of changes on new quotes. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, connect the screens in the prototype and verify policy and price fields against the room model and pricing contract. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1938,9 +1938,9 @@ Stats view (Overall, Service, Friendliness, Room, counts, preset-option %), 'req
 - Mobile + desktop frames
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, compare rating and PMS screen states with the contract responses and match the wireframes to the Provider prototype. Link the check and resolve any mismatches.
+- [ ] **Completion** Draw desktop and mobile rating dashboard and PMS checkout frames with loading, empty, retry and subscription-status states.
+- [ ] **Review** Check zero reviews versus a rating timeout and verify active and expired PMS states. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, add the frames to the prototype and match status, counts and entitlement fields to the shared API responses. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1965,9 +1965,9 @@ Link all wireframes into one Figma prototype for the interview; check consistenc
 - Link + screenshots added to report appendix
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Link the clickable prototype and add screenshots to the report appendix. Walk each required Provider flow on desktop and mobile.
+- [ ] **Review** Have the reviewer follow representative flows and record broken links, missing states or layout issues. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, check the prototype against the final wireframes and agreed API outcomes for any shared flows. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -1997,9 +1997,9 @@ Containers: API Gateway (rate limit), Service Discovery (Eureka + credentials), 
 - Source (Structurizr DSL / draw.io) committed
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, compare the Provider container diagram's Customer Portal and PMS connections to the squad diagram and shared contract. Link the check and resolve any mismatches.
+- [ ] **Completion** Link one backend C4 container diagram. Label responsibilities, technologies and protocols for the gateway, service discovery, Kafka, service databases and partner and external boundaries.
+- [ ] **Review** Trace search, booking, ratings and events. Check that REST gateway routing and Kafka service calls are distinct and that the containers use the agreed boundaries. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match Customer Portal and PMS paths to the squad diagram and contract, and match service ownership to the ERD. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2025,9 +2025,9 @@ PP web app (React SPA) with UI / hook / service / state layers, headless compone
 - Consistent naming with backend container diagram
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, match frontend connections to the Provider gateway design and cross-check the shared booking and search interfaces with the API contract. Link the check and resolve any mismatches.
+- [ ] **Completion** Link one frontend C4 container diagram. Show the UI, hook, service and separate state layers, headless library and labelled gateway, SSO, CDN and notification paths.
+- [ ] **Review** Trace a user action through its hook and service to the gateway. Check which component receives each call and where shared state lives. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match gateway, auth and notification names and protocols to the backend container diagram and check any shared response the frontend displays. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2054,9 +2054,9 @@ Internals: BookingController, BookingKafkaListener (CP requests), BookingService
 - Responsibilities + tech on every component
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, trace booking and escrow messages from the Provider component diagram to the Customer Portal design and shared contract. Link the check and resolve any mismatches.
+- [ ] **Completion** Draw the Booking & Payment component diagram with named responsibilities, technology and internal calls. Label the Customer Portal Kafka and Stripe paths and keep surrounding containers at container level.
+- [ ] **Review** Trace approval, release and cancellation. Check the receiving components, the redundant instance and owned data stores. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match booking messages and payment ownership across the Customer Portal contract and Stripe flow. Link the same scenario in the report.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2082,9 +2082,9 @@ Internals: RoomController, SearchKafkaListener (CP request -> correlated respons
 - Abstraction level consistent
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, trace catalogue search and PMS messages from the Provider component diagram to the Customer Portal design and shared contract. Link the check and resolve any mismatches.
+- [ ] **Completion** Draw the Room Catalogue & Search component diagram with internal calls, the relevant shard path, the Customer Portal Kafka exchange and the image storage or PMS connection.
+- [ ] **Review** Trace a search and a room archive. Check that receiving components and external boundaries are clear. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match topic names, shared IDs and room data with the Customer Portal contract and the catalogue ERD. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2109,9 +2109,9 @@ BookingWorkflowPage UI, useBookingWorkflow hook, bookingService (REST helper), b
 - Communication paths + receiving elements shown
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, walk the Provider booking UI through the headless controls and check the booking states against the shared contract. Link the check and resolve any mismatches.
+- [ ] **Completion** Draw the Booking Management component's rendering, hook, service and state responsibilities. Label receiving elements and show how the business hook is reused in different presentations.
+- [ ] **Review** Trace approval and a failed request from the screen through the hook and service. Check the headless DataTable and Tabs boundaries. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, align component names with the frontend C4 diagram and displayed booking outcomes with the booking contract. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2136,9 +2136,9 @@ useDataTable headless hook (sorting, paging/lazy load, selection, archive action
 - Shows the two business components that reuse it
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, verify that both the Provider booking and room lists reuse the headless behavior with their own rendering and match the relevant API responses. Link the check and resolve any mismatches.
+- [ ] **Completion** Show how the headless DataTable handles sorting, cursor pagination and selection. Label how Booking supplies columns and actions and Room Catalogue supplies its card template.
+- [ ] **Review** Walk both list views and check that changing the sort resets pagination and that selection uses stable row IDs. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, compare the sort and cursor inputs with the relevant list APIs. Use the same component names as the Booking Management diagram. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2163,9 +2163,9 @@ Gateway route table; rate limit (scope per IP/user, e.g. 100 req/min, 429 + Retr
 - Reflected consistently in container diagram T42
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, walk through gateway and failover paths and check any partner-facing errors or timeouts against the shared contract. Link the check and resolve any mismatches.
+- [ ] **Completion** Document gateway routes, rate-limit scope and response, authenticated discovery, no-instance behavior, booking failover and the login circuit breaker's recovery.
+- [ ] **Review** Walk through a rate-limit response, an unavailable login service and a booking instance failure. Check the documented thresholds and routes. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match the failure and recovery paths to the backend container diagram and the statuses seen by Provider Portal and Customer Portal. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2191,9 +2191,9 @@ Topic list (name, producer, consumer, key, payload schema, retention), send/rece
 - Matches API contract names
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, trace each shared Kafka exchange end to end across the participating systems and reconcile topics, payloads, correlation and retry behavior. Link the check and resolve any mismatches.
+- [ ] **Completion** Link the Kafka catalogue and five sequence diagrams for search, booking, ratings, events and PMS. Include producers, consumers, schemas, correlation and resend rules.
+- [ ] **Review** Walk the sequences against the topic catalogue. Check which operations use a correlated reply and which publish an event. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, compare both teams' topic names, payloads and error paths with the agreed contract revision. Check the PMS path with the partner squad where applicable. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2218,9 +2218,9 @@ Shard layout per resource, router logic, Redis caches (what is cached, key, TTL,
 - No broadcast queries in any path
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** List shard keys and routing decisions for account, search and booking. Document each Redis cache's data, access path, TTL and invalidation trigger.
+- [ ] **Review** Walk through a cache miss and stale-cache case. Confirm each query targets only the relevant shards. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match the cache and shard assumptions to the ERD and backend design, including Customer Portal search behavior as applicable. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2245,9 +2245,9 @@ C4 context/ecosystem view showing CP, PP, shared Kafka/Gateway/Discovery, shared
 - Approved by CP representative
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, compare the squad diagram with the Customer Portal and Provider Portal views and walk through their shared PMS and Kafka interfaces. Link the check and resolve any mismatches.
+- [ ] **Completion** Link the squad system diagram showing Provider Portal, Customer Portal, Kafka and PMS, with clear owners and labelled boundaries.
+- [ ] **Review** Have a Customer Portal representative review the connections and record any mismatches with either portal's container diagram. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, check that both teams use the same diagram revision and can trace the shared booking and PMS paths against the agreed contract. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2274,9 +2274,9 @@ Sections: 1 Intro & scope, 2 Architecture decisions, 3 Data model, 4 Backend arc
 - Glossary of service/component names fixed
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Commit the report template and glossary. Include places for the six diagrams, feature traces, ERD and all six quality attributes.
+- [ ] **Review** Check with section owners that the outline covers the rubric and that service and component names match the diagrams. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, use the glossary in the report sections and compare names for shared topics and systems against the squad contract. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2301,9 +2301,9 @@ Trace: CP booking request -> Booking Svc -> Stripe hold -> receptionist approval
 - Resilience: 2 advantages + 2 limitations with concrete PP examples
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, match the report's booking and escrow trace to the Provider diagrams and the shared Customer Portal contract. Link the check and resolve any mismatches.
+- [ ] **Completion** Write the booking and escrow feature trace with diagram references. Give two resilience advantages and two limitations, each tied to a Provider design decision.
+- [ ] **Review** Check the failover and payment examples against the architecture and verify the two-by-two coverage. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match booking states, message names and payment ownership to the diagrams and Customer Portal contract. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2327,9 +2327,9 @@ Trace: phone/email login -> shard routing -> JWE + refresh -> Redis revocation; 
 - Security: 2 advantages + 2 limitations with concrete examples
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Write the identity and login trace and give two security advantages and two limitations grounded in the design.
+- [ ] **Review** Check the JWE, lockout, shard routing and revocation examples for accuracy and justify the security trade-offs. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, use the same session, shard and error names as the identity ERD, frontend diagram and backend container diagram. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2354,9 +2354,9 @@ Explain entities, relationships, shard keys, DB choice; trace CP search via Kafk
 - Scalability: 2 advantages + 2 limitations
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, match the report's search and data-model trace to the Provider diagrams and the shared Customer Portal contract. Link the check and resolve any mismatches.
+- [ ] **Completion** Explain the key entities and relationships and trace a shard-aware search. Give two scalability advantages and two limitations grounded in the design.
+- [ ] **Review** Check that the search example identifies the relevant shard and that each trade-off follows from an actual design choice. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, compare search filters, availability and results with the Customer Portal contract and the reviewed Provider ERD. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2381,9 +2381,9 @@ Explain layers, headless components, REST helper; trace receptionist approving a
 - Extensibility: 2 adv + 2 lim
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Describe the frontend layers and trace a booking approval through them. Give two advantages and two limitations each for maintainability and extensibility.
+- [ ] **Review** Check the headless examples against FE-U01 and verify that each trade-off cites a specific component or dependency. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match the report labels, state boundaries and booking outcomes to the three frontend diagrams and backend interface. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2407,9 +2407,9 @@ Traces: rating stats Kafka request with resend; event favourite -> top-2 provide
 - Performance: 2 adv + 2 lim (e.g. Redis cache, shard pruning vs Kafka latency)
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, compare the report's rating, event, discount and PMS traces against the diagrams and shared contract. Link the check and resolve any mismatches.
+- [ ] **Completion** Trace ratings, events, PMS and discounts through the responsible systems. Give two performance advantages and two limitations grounded in the design.
+- [ ] **Review** Check figures and claims against the diagrams, including cache behavior, shard pruning and messaging costs where used. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, match the traces to the latest contract, topic catalogue and squad architecture. Flag assumptions still pending with the PMS partner. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2435,9 +2435,9 @@ Merge sections, check every name/protocol matches diagrams, data model and contr
 - PDF exported to submission folder
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, compare the assembled Provider report and diagrams against the current shared contract and squad artifacts. Link the check and resolve any mismatches.
+- [ ] **Completion** Assemble the report PDF with all six diagrams, the ERD, traceability matrix and two advantages and two limitations for each quality attribute. Open the export and verify legibility.
+- [ ] **Review** Review the final PDF against M1-P03 and M1-P04, with particular attention to diagram captions, references and consistency. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, compare service, topic and entity names with the submitted diagrams, current API contract and squad evidence. Link the verified PDF to the package.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2464,9 +2464,9 @@ Short deck: architecture rationale, feature traces, data model rationale, qualit
 - Consistent terminology with report
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Link the slide deck, with an authored section from each member and clear paths to the relevant diagrams and tables.
+- [ ] **Review** Run through the slides for readability, timing and consistent terminology with the report. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, verify that the deck opens the final report, diagrams and data model and locates shared artifacts quickly. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2491,9 +2491,9 @@ Likely lecturer questions per diagram/entity/quality with model answers; each me
 - Each member answered 5 questions outside their area in rehearsal
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Write at least 30 interview questions with answers and record five questions answered by each member outside their own area.
+- [ ] **Review** Check the sample answers against the actual diagrams and requirements and resolve inaccurate answers. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, use the final report and design files during cross-training, including the Customer Portal and PMS paths where relevant. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
@@ -2518,9 +2518,9 @@ Timed rehearsal; practise opening every file (diagrams, ERD, report, board) quic
 - Gaps logged as issues and fixed before submission
 
 ### Definition of Done
-- [ ] **Completion** — Finish the deliverable. Verify the acceptance criteria with a test or design/document check, and link the result and required documentation.
-- [ ] **Review** — Get approval from the assigned reviewer in Review. Record their feedback and how the owner addressed it on the issue or PR.
-- [ ] **Integration** — In Staging, check the result in the Provider Portal deliverable and against any affected Customer Portal artifact or shared interface. Link the check and resolve any mismatches. Record if there is no partner dependency.
+- [ ] **Completion** Run the timed mock interview with every member presenting. Check that each diagram, ERD, report and board view can be opened quickly.
+- [ ] **Review** Record feedback on unclear answers and missing files, and check that the owners resolved the gaps before submission. Record the assigned reviewer's approval and how the owner addressed feedback.
+- [ ] **Integration** In Staging, rehearse opening the final Provider and shared squad materials from the same submission references. Record the result.
 
 ### Review log (TW-M02)
 | # | Reviewer feedback | How the owner addressed it | Commit / PR link |
