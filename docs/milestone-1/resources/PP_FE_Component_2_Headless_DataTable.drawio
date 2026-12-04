@@ -1,0 +1,138 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="PP_FE_Component_2_Headless_DataTable" name="PP FE Component 2 - Headless DataTable">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1730" pageHeight="900" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title1" parent="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontFamily=Helvetica;strokeColor=none;fillColor=none;" value="&lt;b style=&quot;font-size:17px;color:#1F2A44&quot;&gt;PP FRONTEND COMPONENT DIAGRAM 2 — HEADLESS DATATABLE (headless component)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#555&quot;&gt;C4 Level 3 · src/headless/data-table/ · the headless component used by Diagram 1&#39;s Booking module and reused by Room, Branch and Discount · FE-U01, FE-U02&lt;/span&gt;" vertex="1">
+          <mxGeometry height="46" width="1400" x="20" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="bkB" parent="1" style="rounded=1;arcSize=3;absoluteArcSize=0;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4;fillColor=#F7FAF4;strokeColor=#9AAB8C;strokeWidth=1.3;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;spacingBottom=6;fontFamily=Helvetica;container=1;collapsible=0;recursiveResize=0;" value="&lt;b style=&quot;font-size:12px;color:#5F7A54&quot;&gt;BOOKING MODULE&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:9px;color:#5F7A54&quot;&gt;src/modules/booking/ · see Diagram 1&lt;/span&gt;" vertex="1">
+          <mxGeometry height="290" width="400" x="20" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="bkUi" parent="bkB" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#EDF2FC;strokeColor=#9DB1E0;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:12px;color:#1F2A44&quot;&gt;BookingBoard&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:9px;color:#666666&quot;&gt;[UI component · React]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#222222&quot;&gt;Booking rows per status tab; checkbox selection for archiving.&lt;/span&gt;" vertex="1">
+          <mxGeometry height="90" width="350" x="25" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="bkHook" parent="bkB" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#EDF2FC;strokeColor=#9DB1E0;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:12px;color:#1F2A44&quot;&gt;useBookingWorkflow&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:9px;color:#666666&quot;&gt;[Feature hook · React]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#222222&quot;&gt;Loads bookings; owns selectedIds, drawer and approve / cancel / archive actions.&lt;br&gt;&lt;span style=&#39;font-size:8px;color:#5B7BC0&#39;&gt;PP-ROOM-M02 · PP-BOOK-S02&lt;/span&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="95" width="350" x="25" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="bkUi" style="edgeStyle=none;rounded=1;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#6F8266;strokeWidth=1.3;fontFamily=Helvetica;fontSize=9;fontColor=#444444;labelBackgroundColor=#FFFFFF;exitX=0.5000;exitY=1.0000;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryPerimeter=0;" target="bkHook" value="Uses hook">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rmB" parent="1" style="rounded=1;arcSize=3;absoluteArcSize=0;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4;fillColor=#F7FAF4;strokeColor=#9AAB8C;strokeWidth=1.3;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;spacingBottom=6;fontFamily=Helvetica;container=1;collapsible=0;recursiveResize=0;" value="&lt;b style=&quot;font-size:12px;color:#5F7A54&quot;&gt;ROOM MODULE&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:9px;color:#5F7A54&quot;&gt;src/modules/rooms/&lt;/span&gt;" vertex="1">
+          <mxGeometry height="290" width="400" x="20" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="rmUi" parent="rmB" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#EDF2FC;strokeColor=#9DB1E0;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:12px;color:#1F2A44&quot;&gt;RoomList&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:9px;color:#666666&quot;&gt;[UI component · React]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#222222&quot;&gt;Room cards: name, thumbnail, price per night, quantity, amenities.&lt;/span&gt;" vertex="1">
+          <mxGeometry height="90" width="350" x="25" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="rmHook" parent="rmB" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#EDF2FC;strokeColor=#9DB1E0;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:12px;color:#1F2A44&quot;&gt;useRoomCatalogue&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:9px;color:#666666&quot;&gt;[Feature hook · React]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#222222&quot;&gt;Loads rooms of the active branch; edit and delete-to-archive.&lt;br&gt;&lt;span style=&#39;font-size:8px;color:#5B7BC0&#39;&gt;PP-ROOM-S02–S06&lt;/span&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="95" width="350" x="25" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="rmUi" style="edgeStyle=none;rounded=1;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#6F8266;strokeWidth=1.3;fontFamily=Helvetica;fontSize=9;fontColor=#444444;labelBackgroundColor=#FFFFFF;exitX=0.5000;exitY=1.0000;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryPerimeter=0;" target="rmHook" value="Uses hook">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="brB" parent="1" style="rounded=1;arcSize=3;absoluteArcSize=0;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4;fillColor=#F7FAF4;strokeColor=#9AAB8C;strokeWidth=1.3;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;spacingBottom=6;fontFamily=Helvetica;container=1;collapsible=0;recursiveResize=0;" value="&lt;b style=&quot;font-size:12px;color:#5F7A54&quot;&gt;BRANCH MODULE&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:9px;color:#5F7A54&quot;&gt;src/modules/branches/&lt;/span&gt;" vertex="1">
+          <mxGeometry height="290" width="400" x="1300" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="brUi" parent="brB" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#EDF2FC;strokeColor=#9DB1E0;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:12px;color:#1F2A44&quot;&gt;BranchList&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:9px;color:#666666&quot;&gt;[UI component · React]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#222222&quot;&gt;Branch name, address, city and country (VN / SG).&lt;/span&gt;" vertex="1">
+          <mxGeometry height="90" width="350" x="25" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="brHook" parent="brB" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#EDF2FC;strokeColor=#9DB1E0;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:12px;color:#1F2A44&quot;&gt;useBranchManagement&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:9px;color:#666666&quot;&gt;[Feature hook · React]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#222222&quot;&gt;Loads branches; create and edit.&lt;br&gt;&lt;span style=&#39;font-size:8px;color:#5B7BC0&#39;&gt;PP-ROOM-S01&lt;/span&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="95" width="350" x="25" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="brUi" style="edgeStyle=none;rounded=1;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#6F8266;strokeWidth=1.3;fontFamily=Helvetica;fontSize=9;fontColor=#444444;labelBackgroundColor=#FFFFFF;exitX=0.5000;exitY=1.0000;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryPerimeter=0;" target="brHook" value="Uses hook">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dsB" parent="1" style="rounded=1;arcSize=3;absoluteArcSize=0;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4;fillColor=#F7FAF4;strokeColor=#9AAB8C;strokeWidth=1.3;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;spacingBottom=6;fontFamily=Helvetica;container=1;collapsible=0;recursiveResize=0;" value="&lt;b style=&quot;font-size:12px;color:#5F7A54&quot;&gt;DISCOUNT MODULE&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:9px;color:#5F7A54&quot;&gt;src/modules/discounts/&lt;/span&gt;" vertex="1">
+          <mxGeometry height="290" width="400" x="1300" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="dsUi" parent="dsB" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#EDF2FC;strokeColor=#9DB1E0;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:12px;color:#1F2A44&quot;&gt;DiscountList / PolicyAssignment&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:9px;color:#666666&quot;&gt;[UI component · React]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#222222&quot;&gt;Premium packages and room-policy assignments.&lt;/span&gt;" vertex="1">
+          <mxGeometry height="90" width="350" x="25" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="dsHook" parent="dsB" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#EDF2FC;strokeColor=#9DB1E0;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:12px;color:#1F2A44&quot;&gt;useDiscountManagement&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:9px;color:#666666&quot;&gt;[Feature hook · React]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#222222&quot;&gt;Loads packages; create, edit, assign to rooms, cancel programme.&lt;br&gt;&lt;span style=&#39;font-size:8px;color:#5B7BC0&#39;&gt;PP-DISCOUNT-S01&lt;/span&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="95" width="350" x="25" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="dsUi" style="edgeStyle=none;rounded=1;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#6F8266;strokeWidth=1.3;fontFamily=Helvetica;fontSize=9;fontColor=#444444;labelBackgroundColor=#FFFFFF;exitX=0.5000;exitY=1.0000;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryPerimeter=0;" target="dsHook" value="Uses hook">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dtB" parent="1" style="rounded=1;arcSize=3;absoluteArcSize=0;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4;fillColor=#FFFAF2;strokeColor=#F0C48A;strokeWidth=1.3;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;spacingBottom=6;fontFamily=Helvetica;container=1;collapsible=0;recursiveResize=0;" value="&lt;b style=&quot;font-size:12px;color:#C27E2C&quot;&gt;HEADLESS DATATABLE&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:9px;color:#C27E2C&quot;&gt;src/headless/data-table/ · no business logic, no service or backend calls&lt;/span&gt;" vertex="1">
+          <mxGeometry height="410" width="440" x="640" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="dtUi" parent="dtB" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FCEFE2;strokeColor=#DDAA72;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size: 12px; color: rgb(31, 42, 68);&quot;&gt;DataTable&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 9px; color: rgb(102, 102, 102);&quot;&gt;[Default UI adapter · React]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 10px; color: rgb(34, 34, 34);&quot;&gt;Header with sort indicators (aria-sort), rows, optional checkbox column, empty state. Uses cellTemplate, rowTemplate and emptyTemplate when the module supplies them.&lt;/span&gt;" vertex="1">
+          <mxGeometry height="125" width="340" x="50" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="dtHook" parent="dtB" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FCEFE2;strokeColor=#DDAA72;strokeWidth=1.2;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size: 12px; color: rgb(31, 42, 68);&quot;&gt;useDataTable&amp;lt;T&amp;gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 9px; color: rgb(102, 102, 102);&quot;&gt;[Headless hook · React]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 10px; color: rgb(34, 34, 34);&quot;&gt;Sort toggling, local pagination, selection helpers (isSelected, toggleRow). Calls onRowClick and onSelect supplied by the module.&lt;/span&gt;" vertex="1">
+          <mxGeometry height="135" width="340" x="50" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="dtUi" style="edgeStyle=none;rounded=1;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#6F8266;strokeWidth=1.3;fontFamily=Helvetica;fontSize=9;fontColor=#444444;labelBackgroundColor=#FFFFFF;exitX=0.5000;exitY=1.0000;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryPerimeter=0;" target="dtHook" value="Uses hook">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="bkUi" style="edgeStyle=none;rounded=1;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#6F8266;strokeWidth=1.3;fontFamily=Helvetica;fontSize=9;fontColor=#444444;labelBackgroundColor=#FFFFFF;exitX=1.0000;exitY=0.5000;exitPerimeter=0;entryX=0.0000;entryY=0.2800;entryPerimeter=0;" target="dtUi" value="Passes rows, columns, onRowClick&lt;br&gt;initialSort (newest pending first),&lt;br&gt;isSelectable, selectedIds, onSelect">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="rmUi" style="edgeStyle=none;rounded=1;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#6F8266;strokeWidth=1.3;fontFamily=Helvetica;fontSize=9;fontColor=#444444;labelBackgroundColor=#FFFFFF;exitX=1.0000;exitY=0.5000;exitPerimeter=0;entryX=0.0000;entryY=0.7200;entryPerimeter=0;" target="dtUi" value="Passes rows, columns, rowTemplate (room cards),&lt;div&gt;onRowClick&lt;/div&gt;">
+          <mxGeometry relative="1" x="-0.62" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="615" y="505" />
+              <mxPoint x="615" y="220" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="brUi" style="edgeStyle=none;rounded=1;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#6F8266;strokeWidth=1.3;fontFamily=Helvetica;fontSize=9;fontColor=#444444;labelBackgroundColor=#FFFFFF;exitX=0.0000;exitY=0.5000;exitPerimeter=0;entryX=1.0000;entryY=0.2800;entryPerimeter=0;" target="dtUi" value="Passes rows, columns">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="dsUi" style="edgeStyle=none;rounded=1;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#6F8266;strokeWidth=1.3;fontFamily=Helvetica;fontSize=9;fontColor=#444444;labelBackgroundColor=#FFFFFF;exitX=0.0000;exitY=0.5000;exitPerimeter=0;entryX=1.0000;entryY=0.7200;entryPerimeter=0;" target="dtUi" value="Passes rows, columns, cellTemplate&lt;br&gt;(package dropdown for selection), onRowClick">
+          <mxGeometry relative="1" x="-0.6034" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1105" y="505" />
+              <mxPoint x="1105" y="220" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="dtHook" style="edgeStyle=none;rounded=1;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#8A63C7;strokeWidth=1.3;dashed=1;dashPattern=6 4;fontFamily=Helvetica;fontSize=9;fontColor=#444444;labelBackgroundColor=#FFFFFF;exitX=0.0000;exitY=0.2963;exitPerimeter=0;entryX=1.0000;entryY=0.5053;entryPerimeter=0;" target="bkHook" value="onRowClick → openBookingDrawer(id)&lt;br&gt;onSelect → toggleSelect(id)&lt;div&gt;&lt;br/&gt;&lt;/div&gt;">
+          <mxGeometry relative="1" x="0.1527" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="520" y="350" />
+              <mxPoint x="520" y="298" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="dtHook" style="edgeStyle=none;rounded=1;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#8A63C7;strokeWidth=1.3;dashed=1;dashPattern=6 4;fontFamily=Helvetica;fontSize=9;fontColor=#444444;labelBackgroundColor=#FFFFFF;exitX=0.0000;exitY=0.8148;exitPerimeter=0;entryX=1.0000;entryY=0.4737;entryPerimeter=0;" target="rmHook" value="onRowClick → openRoomEdit(id)&lt;div&gt;&lt;br/&gt;&lt;/div&gt;">
+          <mxGeometry relative="1" x="0.6667" y="5" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="560" y="420" />
+              <mxPoint x="560" y="635" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="dtHook" style="edgeStyle=none;rounded=1;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#8A63C7;strokeWidth=1.3;dashed=1;dashPattern=6 4;fontFamily=Helvetica;fontSize=9;fontColor=#444444;labelBackgroundColor=#FFFFFF;exitX=1.0000;exitY=0.8148;exitPerimeter=0;entryX=0.0000;entryY=0.4737;entryPerimeter=0;" target="dsHook" value="onRowClick → openPackage(id)">
+          <mxGeometry relative="1" x="0.68" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1160" y="420" />
+              <mxPoint x="1160" y="635" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
