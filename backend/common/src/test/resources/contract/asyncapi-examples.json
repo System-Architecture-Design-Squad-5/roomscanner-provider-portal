@@ -1,0 +1,2975 @@
+[
+  {
+    "message": "SearchRequest",
+    "example": "searchProviders",
+    "topic": "rs.search.request.v1",
+    "kind": "REQUEST",
+    "envelope": {
+      "messageId": "e1a2b3c4-0000-4000-8000-000000000001",
+      "correlationId": "c0ffee00-0000-4000-8000-000000000001",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "SEARCH_PROVIDERS",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "replyTo": "rs.search.response.v1",
+      "attempt": 1,
+      "deadline": "2026-12-01T03:00:12Z",
+      "timestamp": "2026-12-01T03:00:00Z",
+      "payload": {
+        "city": "Hoi An",
+        "country": "VN",
+        "q": "Single Bed Free WiFi Homestay",
+        "limit": 10
+      }
+    }
+  },
+  {
+    "message": "SearchRequest",
+    "example": "getBranch",
+    "topic": "rs.search.request.v1",
+    "kind": "REQUEST",
+    "envelope": {
+      "messageId": "e1a2b3c4-0000-4000-8000-00000000b100",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b100",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_BRANCH",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "replyTo": "rs.search.response.v1",
+      "attempt": 1,
+      "deadline": "2026-12-01T03:00:12Z",
+      "timestamp": "2026-12-01T03:00:00Z",
+      "payload": {
+        "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+        "checkInDate": "2027-04-10",
+        "checkOutDate": "2027-04-13"
+      }
+    }
+  },
+  {
+    "message": "SearchRequest",
+    "example": "listRooms",
+    "topic": "rs.search.request.v1",
+    "kind": "REQUEST",
+    "envelope": {
+      "messageId": "e1a2b3c4-0000-4000-8000-00000000b101",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b101",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "LIST_ROOMS",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "replyTo": "rs.search.response.v1",
+      "attempt": 1,
+      "deadline": "2026-12-01T03:00:12Z",
+      "timestamp": "2026-12-01T03:00:00Z",
+      "payload": {
+        "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+        "checkInDate": "2027-04-10",
+        "checkOutDate": "2027-04-13",
+        "rooms": 2,
+        "membershipTier": "PREMIUM",
+        "limit": 10
+      }
+    }
+  },
+  {
+    "message": "SearchRequest",
+    "example": "getRoom",
+    "topic": "rs.search.request.v1",
+    "kind": "REQUEST",
+    "envelope": {
+      "messageId": "e1a2b3c4-0000-4000-8000-00000000b102",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b102",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_ROOM",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "replyTo": "rs.search.response.v1",
+      "attempt": 1,
+      "deadline": "2026-12-01T03:00:12Z",
+      "timestamp": "2026-12-01T03:00:00Z",
+      "payload": {
+        "roomId": "3f2e1d0c-0000-4000-8000-000000000301",
+        "checkInDate": "2027-04-10",
+        "checkOutDate": "2027-04-13",
+        "membershipTier": "PREMIUM"
+      }
+    }
+  },
+  {
+    "message": "SearchResponse",
+    "example": "searchProvidersResult",
+    "topic": "rs.search.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000a101",
+      "correlationId": "c0ffee00-0000-4000-8000-000000000001",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "SEARCH_PROVIDERS_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "OK",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000001",
+      "payload": {
+        "items": [
+          {
+            "providerId": "5b1c2d3e-0000-4000-8000-000000000150",
+            "providerName": "Thu Bon Family Stays",
+            "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+            "branchName": "Riverside Homestay Hoi An",
+            "category": "HOMESTAY",
+            "logoUrl": "https://cdn.roomscanner.local/logos/thubon_256.webp",
+            "location": {
+              "addressLine": "21 Nguyen Phuc Chu",
+              "city": "Hoi An",
+              "country": "VN",
+              "timeZone": "Asia/Ho_Chi_Minh"
+            },
+            "roomTypesOffered": [
+              "SINGLE_TWIN_BED",
+              "DOUBLE_BED"
+            ],
+            "amenities": [
+              "FREE_WIFI",
+              "KITCHEN",
+              "WASHING_MACHINE"
+            ],
+            "availableRoomCount": 4,
+            "lowestPricePerNight": {
+              "amountMinor": 2500,
+              "currency": "USD"
+            },
+            "matchedFields": [
+              "category",
+              "roomType",
+              "amenities"
+            ],
+            "relevanceScore": 0.97
+          }
+        ],
+        "pageInfo": {
+          "limit": 10,
+          "nextCursor": "eyJzIjowLjk3LCJpZCI6IjI1MCJ9",
+          "hasMore": true
+        },
+        "appliedFilters": {
+          "city": "Hoi An",
+          "q": "Single Bed Free WiFi Homestay",
+          "matchMode": "ANY",
+          "recognised": {
+            "category": [
+              "HOMESTAY"
+            ],
+            "roomType": [
+              "SINGLE_TWIN_BED"
+            ],
+            "amenities": [
+              "FREE_WIFI"
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "message": "SearchResponse",
+    "example": "getBranchResult",
+    "topic": "rs.search.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b103",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b100",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_BRANCH_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "OK",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b100",
+      "payload": {
+        "branch": {
+          "providerId": "5b1c2d3e-0000-4000-8000-000000000150",
+          "providerName": "Thu Bon Family Stays",
+          "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+          "branchName": "Riverside Homestay Hoi An",
+          "category": "HOMESTAY",
+          "logoUrl": "https://cdn.roomscanner.local/logos/thubon_256.webp",
+          "location": {
+            "addressLine": "21 Nguyen Phuc Chu",
+            "city": "Hoi An",
+            "country": "VN",
+            "timeZone": "Asia/Ho_Chi_Minh"
+          },
+          "roomTypesOffered": [
+            "SINGLE_TWIN_BED",
+            "DOUBLE_BED"
+          ],
+          "amenities": [
+            "FREE_WIFI",
+            "KITCHEN",
+            "WASHING_MACHINE"
+          ],
+          "availableRoomCount": 4,
+          "lowestPricePerNight": {
+            "amountMinor": 2500,
+            "currency": "USD"
+          }
+        },
+        "description": "Family-run homestay on the Thu Bon river, 5 minutes' walk to the Ancient Town.",
+        "imageUrls": [
+          "https://cdn.roomscanner.local/branches/250/1.webp"
+        ],
+        "checkInTime": "14:00",
+        "checkOutTime": "12:00"
+      }
+    }
+  },
+  {
+    "message": "SearchResponse",
+    "example": "listRoomsResult",
+    "topic": "rs.search.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b104",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b101",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "LIST_ROOMS_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "OK",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b101",
+      "payload": {
+        "items": [
+          {
+            "roomId": "3f2e1d0c-0000-4000-8000-000000000301",
+            "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+            "name": "Garden Single Room",
+            "roomType": "SINGLE_TWIN_BED",
+            "maxOccupancy": 2,
+            "totalQuantity": 3,
+            "availableQuantity": 2,
+            "pricePerNight": {
+              "amountMinor": 2500,
+              "currency": "USD"
+            },
+            "premiumPricePerNight": {
+              "amountMinor": 2125,
+              "currency": "USD"
+            },
+            "amenities": [
+              "FREE_WIFI",
+              "KITCHEN"
+            ],
+            "thumbnailUrl": "https://cdn.roomscanner.local/rooms/301/1_thumb.webp",
+            "imageUrls": [
+              "https://cdn.roomscanner.local/rooms/301/1.webp",
+              "https://cdn.roomscanner.local/rooms/301/2.webp"
+            ]
+          }
+        ],
+        "pageInfo": {
+          "limit": 10,
+          "hasMore": false
+        }
+      }
+    }
+  },
+  {
+    "message": "SearchResponse",
+    "example": "getRoomResult",
+    "topic": "rs.search.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b105",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b102",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_ROOM_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "OK",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b102",
+      "payload": {
+        "roomId": "3f2e1d0c-0000-4000-8000-000000000301",
+        "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+        "name": "Garden Single Room",
+        "roomType": "SINGLE_TWIN_BED",
+        "maxOccupancy": 2,
+        "totalQuantity": 3,
+        "availableQuantity": 2,
+        "pricePerNight": {
+          "amountMinor": 2500,
+          "currency": "USD"
+        },
+        "premiumPricePerNight": {
+          "amountMinor": 2125,
+          "currency": "USD"
+        },
+        "amenities": [
+          "FREE_WIFI",
+          "KITCHEN"
+        ],
+        "thumbnailUrl": "https://cdn.roomscanner.local/rooms/301/1_thumb.webp",
+        "imageUrls": [
+          "https://cdn.roomscanner.local/rooms/301/1.webp",
+          "https://cdn.roomscanner.local/rooms/301/2.webp"
+        ],
+        "bedCount": 1,
+        "sizeSqm": 18,
+        "description": "Quiet single room facing the garden, shared kitchen access.",
+        "checkInTime": "14:00",
+        "checkOutTime": "12:00",
+        "discountPolicy": {
+          "discountPackageId": "d15c0a7e-0000-4000-8000-000000000015",
+          "name": "Premium 15% Off",
+          "type": "PERCENTAGE",
+          "value": 15,
+          "eligibleTier": "PREMIUM",
+          "active": true
+        },
+        "provider": {
+          "providerId": "5b1c2d3e-0000-4000-8000-000000000150",
+          "providerName": "Thu Bon Family Stays",
+          "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+          "branchName": "Riverside Homestay Hoi An",
+          "category": "HOMESTAY",
+          "logoUrl": "https://cdn.roomscanner.local/logos/thubon_256.webp",
+          "location": {
+            "addressLine": "21 Nguyen Phuc Chu",
+            "city": "Hoi An",
+            "country": "VN",
+            "timeZone": "Asia/Ho_Chi_Minh"
+          },
+          "roomTypesOffered": [
+            "SINGLE_TWIN_BED",
+            "DOUBLE_BED"
+          ],
+          "amenities": [
+            "FREE_WIFI",
+            "KITCHEN",
+            "WASHING_MACHINE"
+          ],
+          "availableRoomCount": 4,
+          "lowestPricePerNight": {
+            "amountMinor": 2500,
+            "currency": "USD"
+          }
+        }
+      }
+    }
+  },
+  {
+    "message": "SearchResponse",
+    "example": "cityOutsideSubregion",
+    "topic": "rs.search.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b110",
+      "correlationId": "c0ffee00-0000-4000-8000-000000000001",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "SEARCH_PROVIDERS_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000001",
+      "payload": {
+        "error": {
+          "code": "CITY_OUTSIDE_SUBREGION",
+          "httpStatus": 400,
+          "message": "Paris is not served by this squad.",
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000001",
+          "timestamp": "2026-12-01T03:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "SearchResponse",
+    "example": "invalidCursor",
+    "topic": "rs.search.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b111",
+      "correlationId": "c0ffee00-0000-4000-8000-000000000001",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "SEARCH_PROVIDERS_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000001",
+      "payload": {
+        "error": {
+          "code": "INVALID_CURSOR",
+          "httpStatus": 400,
+          "message": "The cursor is invalid or has expired. Restart the search.",
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000001",
+          "timestamp": "2026-12-01T03:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "SearchResponse",
+    "example": "searchUnavailable",
+    "topic": "rs.search.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b112",
+      "correlationId": "c0ffee00-0000-4000-8000-000000000001",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "SEARCH_PROVIDERS_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000001",
+      "payload": {
+        "error": {
+          "code": "SERVICE_UNAVAILABLE",
+          "httpStatus": 503,
+          "message": "The search shard is temporarily unavailable.",
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000001",
+          "timestamp": "2026-12-01T03:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "SearchResponse",
+    "example": "branchNotFound",
+    "topic": "rs.search.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b113",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b100",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_BRANCH_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b100",
+      "payload": {
+        "error": {
+          "code": "RESOURCE_NOT_FOUND",
+          "httpStatus": 404,
+          "message": "The branch does not exist or has been archived.",
+          "requestId": "e1a2b3c4-0000-4000-8000-00000000b100",
+          "timestamp": "2026-12-01T03:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "SearchResponse",
+    "example": "listRoomsValidation",
+    "topic": "rs.search.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b114",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b101",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "LIST_ROOMS_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b101",
+      "payload": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "httpStatus": 400,
+          "message": "The request contains invalid fields.",
+          "details": [
+            {
+              "field": "rooms",
+              "issue": "must be at least 1"
+            }
+          ],
+          "requestId": "e1a2b3c4-0000-4000-8000-00000000b101",
+          "timestamp": "2026-12-01T03:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "SearchResponse",
+    "example": "roomNotFound",
+    "topic": "rs.search.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b115",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b102",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_ROOM_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b102",
+      "payload": {
+        "error": {
+          "code": "RESOURCE_NOT_FOUND",
+          "httpStatus": 404,
+          "message": "The room does not exist or has been archived.",
+          "requestId": "e1a2b3c4-0000-4000-8000-00000000b102",
+          "timestamp": "2026-12-01T03:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingRequest",
+    "example": "createBooking",
+    "topic": "rs.booking.request.v1",
+    "kind": "REQUEST",
+    "envelope": {
+      "messageId": "e1a2b3c4-0000-4000-8000-000000000003",
+      "correlationId": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_BOOKING",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "replyTo": "rs.booking.response.v1",
+      "attempt": 1,
+      "deadline": "2026-12-01T03:02:56Z",
+      "idempotencyKey": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "timestamp": "2026-12-01T03:02:11Z",
+      "payload": {
+        "quoteId": "1a2b3c4d-0000-4000-8000-000000000501",
+        "customer": {
+          "customerId": "7d1e2f30-0000-4000-8000-000000000901",
+          "email": "tim.nguyen@example.com",
+          "phone": "+84901234567",
+          "countryOfResidence": "VN"
+        },
+        "membership": {
+          "tier": "PREMIUM",
+          "status": "ACTIVE",
+          "validUntil": "2027-08-01T00:00:00Z"
+        },
+        "roomId": "3f2e1d0c-0000-4000-8000-000000000301",
+        "checkInDate": "2027-04-10",
+        "checkOutDate": "2027-04-13",
+        "quantity": 2,
+        "adults": 3,
+        "children": 1,
+        "payment": {
+          "mode": "ESCROW",
+          "gateway": "STRIPE_SANDBOX",
+          "orderId": "55aa66bb-0000-4000-8000-000000000701",
+          "paymentReference": "pi_3QAbCdTEST0001",
+          "chargeReference": "ch_3QAbCdTEST0001",
+          "state": "CAPTURED_HELD",
+          "amount": {
+            "amountMinor": 12750,
+            "currency": "USD"
+          },
+          "paidAt": "2026-12-01T03:02:10Z"
+        },
+        "specialRequest": "Late arrival around 22:00"
+      }
+    }
+  },
+  {
+    "message": "BookingRequest",
+    "example": "createQuote",
+    "topic": "rs.booking.request.v1",
+    "kind": "REQUEST",
+    "envelope": {
+      "messageId": "e1a2b3c4-0000-4000-8000-00000000b106",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b106",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_QUOTE",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "replyTo": "rs.booking.response.v1",
+      "attempt": 1,
+      "deadline": "2026-12-01T03:00:45Z",
+      "idempotencyKey": "c0ffee00-0000-4000-8000-00000000b106",
+      "timestamp": "2026-12-01T03:00:00Z",
+      "payload": {
+        "customerId": "7d1e2f30-0000-4000-8000-000000000901",
+        "membership": {
+          "tier": "PREMIUM",
+          "status": "ACTIVE",
+          "validUntil": "2027-08-01T00:00:00Z"
+        },
+        "roomId": "3f2e1d0c-0000-4000-8000-000000000301",
+        "checkInDate": "2027-04-10",
+        "checkOutDate": "2027-04-13",
+        "quantity": 2,
+        "adults": 3,
+        "children": 1,
+        "paymentMode": "ESCROW"
+      }
+    }
+  },
+  {
+    "message": "BookingRequest",
+    "example": "getBooking",
+    "topic": "rs.booking.request.v1",
+    "kind": "REQUEST",
+    "envelope": {
+      "messageId": "e1a2b3c4-0000-4000-8000-00000000b107",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b107",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_BOOKING",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "replyTo": "rs.booking.response.v1",
+      "attempt": 1,
+      "deadline": "2026-12-01T03:00:12Z",
+      "timestamp": "2026-12-01T03:00:00Z",
+      "payload": {
+        "bookingId": "8c9d0e1f-0000-4000-8000-000000000801",
+        "customerId": "7d1e2f30-0000-4000-8000-000000000901"
+      }
+    }
+  },
+  {
+    "message": "BookingRequest",
+    "example": "listBookings",
+    "topic": "rs.booking.request.v1",
+    "kind": "REQUEST",
+    "envelope": {
+      "messageId": "e1a2b3c4-0000-4000-8000-00000000b108",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b108",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "LIST_BOOKINGS",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "replyTo": "rs.booking.response.v1",
+      "attempt": 1,
+      "deadline": "2026-12-01T03:00:12Z",
+      "timestamp": "2026-12-01T03:00:00Z",
+      "payload": {
+        "customerId": "7d1e2f30-0000-4000-8000-000000000901",
+        "status": [
+          "PENDING_APPROVAL",
+          "CONFIRMED",
+          "COMPLETED"
+        ],
+        "sort": "CHECK_IN_DESC",
+        "limit": 10
+      }
+    }
+  },
+  {
+    "message": "BookingRequest",
+    "example": "cancelBooking",
+    "topic": "rs.booking.request.v1",
+    "kind": "REQUEST",
+    "envelope": {
+      "messageId": "e1a2b3c4-0000-4000-8000-00000000b109",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b109",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CANCEL_BOOKING",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "replyTo": "rs.booking.response.v1",
+      "attempt": 1,
+      "deadline": "2026-12-01T03:00:45Z",
+      "idempotencyKey": "c0ffee00-0000-4000-8000-00000000b109",
+      "timestamp": "2026-12-01T03:00:00Z",
+      "payload": {
+        "bookingId": "8c9d0e1f-0000-4000-8000-000000000801",
+        "customerId": "7d1e2f30-0000-4000-8000-000000000901",
+        "reason": "Change of travel plans"
+      }
+    }
+  },
+  {
+    "message": "BookingRequest",
+    "example": "getEligibility",
+    "topic": "rs.booking.request.v1",
+    "kind": "REQUEST",
+    "envelope": {
+      "messageId": "e1a2b3c4-0000-4000-8000-00000000b10a",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b10a",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_ELIGIBILITY",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "replyTo": "rs.booking.response.v1",
+      "attempt": 1,
+      "deadline": "2026-12-01T03:00:12Z",
+      "timestamp": "2026-12-01T03:00:00Z",
+      "payload": {
+        "bookingId": "8c9d0e1f-0000-4000-8000-000000000801",
+        "customerId": "7d1e2f30-0000-4000-8000-000000000901"
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "createBookingResult",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000a102",
+      "correlationId": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:02:12Z",
+      "status": "OK",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000003",
+      "payload": {
+        "bookingId": "8c9d0e1f-0000-4000-8000-000000000801",
+        "bookingCode": "RS-VN-24F7Q",
+        "status": "PENDING_APPROVAL",
+        "customerId": "7d1e2f30-0000-4000-8000-000000000901",
+        "providerId": "5b1c2d3e-0000-4000-8000-000000000150",
+        "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+        "roomId": "3f2e1d0c-0000-4000-8000-000000000301",
+        "providerName": "Thu Bon Family Stays",
+        "branchName": "Riverside Homestay Hoi An",
+        "roomName": "Garden Single Room",
+        "checkInDate": "2027-04-10",
+        "checkOutDate": "2027-04-13",
+        "quantity": 2,
+        "adults": 3,
+        "children": 1,
+        "priceBreakdown": {
+          "nights": 3,
+          "quantity": 2,
+          "unitPricePerNight": {
+            "amountMinor": 2500,
+            "currency": "USD"
+          },
+          "subtotal": {
+            "amountMinor": 15000,
+            "currency": "USD"
+          },
+          "discount": {
+            "discountPackageId": "d15c0a7e-0000-4000-8000-000000000015",
+            "name": "Premium 15% Off",
+            "type": "PERCENTAGE",
+            "value": 15,
+            "amount": {
+              "amountMinor": 2250,
+              "currency": "USD"
+            }
+          },
+          "total": {
+            "amountMinor": 12750,
+            "currency": "USD"
+          }
+        },
+        "payment": {
+          "mode": "ESCROW",
+          "orderId": "55aa66bb-0000-4000-8000-000000000701",
+          "originalPaymentReference": "pi_3QAbCdTEST0001",
+          "escrowStatus": "HELD",
+          "returnPaymentStatus": "NOT_REQUIRED"
+        },
+        "createdAt": "2026-12-01T03:02:12Z",
+        "updatedAt": "2026-12-01T03:02:12Z",
+        "reviewableFrom": "2027-04-10",
+        "receptionistContact": {
+          "branchName": "Riverside Homestay Hoi An",
+          "branchPhone": "+842353861234"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "quoteExpired",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000a103",
+      "correlationId": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:02:12Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000003",
+      "payload": {
+        "error": {
+          "code": "QUOTE_EXPIRED",
+          "httpStatus": 409,
+          "message": "The price quote has expired. Request a new quote.",
+          "refundRequiredByPayer": true,
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000003",
+          "timestamp": "2026-12-01T03:02:12Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "createQuoteResult",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b10b",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b106",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_QUOTE_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "OK",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b106",
+      "payload": {
+        "quoteId": "1a2b3c4d-0000-4000-8000-000000000501",
+        "roomId": "3f2e1d0c-0000-4000-8000-000000000301",
+        "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+        "providerId": "5b1c2d3e-0000-4000-8000-000000000150",
+        "checkInDate": "2027-04-10",
+        "checkOutDate": "2027-04-13",
+        "quantity": 2,
+        "adults": 3,
+        "children": 1,
+        "priceBreakdown": {
+          "nights": 3,
+          "quantity": 2,
+          "unitPricePerNight": {
+            "amountMinor": 2500,
+            "currency": "USD"
+          },
+          "subtotal": {
+            "amountMinor": 15000,
+            "currency": "USD"
+          },
+          "discount": {
+            "discountPackageId": "d15c0a7e-0000-4000-8000-000000000015",
+            "name": "Premium 15% Off",
+            "type": "PERCENTAGE",
+            "value": 15,
+            "amount": {
+              "amountMinor": 2250,
+              "currency": "USD"
+            }
+          },
+          "total": {
+            "amountMinor": 12750,
+            "currency": "USD"
+          }
+        },
+        "membershipVerified": true,
+        "payee": {
+          "gateway": "STRIPE_SANDBOX",
+          "payeeAccountId": "acct_1PxThuBonTEST",
+          "payeeDisplayName": "Thu Bon Family Stays"
+        },
+        "holdExpiresAt": "2026-12-01T03:15:00Z",
+        "createdAt": "2026-12-01T03:00:00Z"
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "getBookingResult",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b10c",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b107",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "OK",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b107",
+      "payload": {
+        "bookingId": "8c9d0e1f-0000-4000-8000-000000000801",
+        "bookingCode": "RS-VN-24F7Q",
+        "status": "PENDING_APPROVAL",
+        "customerId": "7d1e2f30-0000-4000-8000-000000000901",
+        "providerId": "5b1c2d3e-0000-4000-8000-000000000150",
+        "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+        "roomId": "3f2e1d0c-0000-4000-8000-000000000301",
+        "providerName": "Thu Bon Family Stays",
+        "branchName": "Riverside Homestay Hoi An",
+        "roomName": "Garden Single Room",
+        "checkInDate": "2027-04-10",
+        "checkOutDate": "2027-04-13",
+        "quantity": 2,
+        "adults": 3,
+        "children": 1,
+        "priceBreakdown": {
+          "nights": 3,
+          "quantity": 2,
+          "unitPricePerNight": {
+            "amountMinor": 2500,
+            "currency": "USD"
+          },
+          "subtotal": {
+            "amountMinor": 15000,
+            "currency": "USD"
+          },
+          "discount": {
+            "discountPackageId": "d15c0a7e-0000-4000-8000-000000000015",
+            "name": "Premium 15% Off",
+            "type": "PERCENTAGE",
+            "value": 15,
+            "amount": {
+              "amountMinor": 2250,
+              "currency": "USD"
+            }
+          },
+          "total": {
+            "amountMinor": 12750,
+            "currency": "USD"
+          }
+        },
+        "payment": {
+          "mode": "ESCROW",
+          "orderId": "55aa66bb-0000-4000-8000-000000000701",
+          "originalPaymentReference": "pi_3QAbCdTEST0001",
+          "escrowStatus": "HELD",
+          "returnPaymentStatus": "NOT_REQUIRED"
+        },
+        "createdAt": "2026-12-01T03:02:12Z",
+        "updatedAt": "2026-12-01T03:02:12Z"
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "listBookingsResult",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b10d",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b108",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "LIST_BOOKINGS_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "OK",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b108",
+      "payload": {
+        "items": [
+          {
+            "bookingId": "8c9d0e1f-0000-4000-8000-000000000801",
+            "bookingCode": "RS-VN-24F7Q",
+            "status": "CONFIRMED",
+            "customerId": "7d1e2f30-0000-4000-8000-000000000901",
+            "providerId": "5b1c2d3e-0000-4000-8000-000000000150",
+            "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+            "roomId": "3f2e1d0c-0000-4000-8000-000000000301",
+            "providerName": "Thu Bon Family Stays",
+            "branchName": "Riverside Homestay Hoi An",
+            "roomName": "Garden Single Room",
+            "checkInDate": "2027-04-10",
+            "checkOutDate": "2027-04-13",
+            "quantity": 2,
+            "adults": 3,
+            "children": 1,
+            "priceBreakdown": {
+              "nights": 3,
+              "quantity": 2,
+              "unitPricePerNight": {
+                "amountMinor": 2500,
+                "currency": "USD"
+              },
+              "subtotal": {
+                "amountMinor": 15000,
+                "currency": "USD"
+              },
+              "discount": {
+                "discountPackageId": "d15c0a7e-0000-4000-8000-000000000015",
+                "name": "Premium 15% Off",
+                "type": "PERCENTAGE",
+                "value": 15,
+                "amount": {
+                  "amountMinor": 2250,
+                  "currency": "USD"
+                }
+              },
+              "total": {
+                "amountMinor": 12750,
+                "currency": "USD"
+              }
+            },
+            "payment": {
+              "mode": "ESCROW",
+              "orderId": "55aa66bb-0000-4000-8000-000000000701",
+              "originalPaymentReference": "pi_3QAbCdTEST0001",
+              "escrowStatus": "RELEASED",
+              "releaseReference": "tr_1QXyzTEST0001",
+              "returnPaymentStatus": "NOT_REQUIRED"
+            },
+            "createdAt": "2026-12-01T03:02:12Z",
+            "updatedAt": "2026-12-01T09:15:40Z"
+          }
+        ],
+        "pageInfo": {
+          "limit": 10,
+          "hasMore": false
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "cancelBookingResult",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b10e",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b109",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CANCEL_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "OK",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b109",
+      "payload": {
+        "bookingId": "8c9d0e1f-0000-4000-8000-000000000801",
+        "bookingCode": "RS-VN-24F7Q",
+        "status": "CANCELLED",
+        "customerId": "7d1e2f30-0000-4000-8000-000000000901",
+        "providerId": "5b1c2d3e-0000-4000-8000-000000000150",
+        "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+        "roomId": "3f2e1d0c-0000-4000-8000-000000000301",
+        "providerName": "Thu Bon Family Stays",
+        "branchName": "Riverside Homestay Hoi An",
+        "roomName": "Garden Single Room",
+        "checkInDate": "2027-04-10",
+        "checkOutDate": "2027-04-13",
+        "quantity": 2,
+        "adults": 3,
+        "children": 1,
+        "priceBreakdown": {
+          "nights": 3,
+          "quantity": 2,
+          "unitPricePerNight": {
+            "amountMinor": 2500,
+            "currency": "USD"
+          },
+          "subtotal": {
+            "amountMinor": 15000,
+            "currency": "USD"
+          },
+          "discount": {
+            "discountPackageId": "d15c0a7e-0000-4000-8000-000000000015",
+            "name": "Premium 15% Off",
+            "type": "PERCENTAGE",
+            "value": 15,
+            "amount": {
+              "amountMinor": 2250,
+              "currency": "USD"
+            }
+          },
+          "total": {
+            "amountMinor": 12750,
+            "currency": "USD"
+          }
+        },
+        "payment": {
+          "mode": "ESCROW",
+          "originalPaymentReference": "pi_3QAbCdTEST0001",
+          "escrowStatus": "HELD",
+          "returnPaymentStatus": "PENDING"
+        },
+        "createdAt": "2026-12-01T03:02:12Z",
+        "updatedAt": "2026-12-03T05:00:00Z",
+        "cancellation": {
+          "cancelledBy": "CUSTOMER",
+          "reason": "Change of travel plans",
+          "cancelledAt": "2026-12-03T05:00:00Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "getEligibilityResult",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b10f",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b10a",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_ELIGIBILITY_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "OK",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b10a",
+      "payload": {
+        "bookingId": "8c9d0e1f-0000-4000-8000-000000000801",
+        "customerId": "7d1e2f30-0000-4000-8000-000000000901",
+        "providerId": "5b1c2d3e-0000-4000-8000-000000000150",
+        "providerName": "Thu Bon Family Stays",
+        "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+        "branchName": "Riverside Homestay Hoi An",
+        "stayStartDate": "2027-04-10",
+        "stayEndDate": "2027-04-13",
+        "reviewableFrom": "2027-04-10",
+        "bookingStatus": "CONFIRMED",
+        "eligible": false,
+        "reason": "BEFORE_STAY_START",
+        "evaluatedAt": "2027-04-09T10:00:00Z"
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "quoteInsufficient",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b116",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b106",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_QUOTE_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b106",
+      "payload": {
+        "error": {
+          "code": "INSUFFICIENT_AVAILABILITY",
+          "httpStatus": 409,
+          "message": "Only 1 room is available for these dates.",
+          "availableQuantity": 1,
+          "requestId": "e1a2b3c4-0000-4000-8000-00000000b106",
+          "timestamp": "2026-12-01T03:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "quoteIdempotencyConflict",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b117",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b106",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_QUOTE_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b106",
+      "payload": {
+        "error": {
+          "code": "IDEMPOTENCY_CONFLICT",
+          "httpStatus": 409,
+          "message": "This idempotencyKey was already used with a different payload.",
+          "requestId": "e1a2b3c4-0000-4000-8000-00000000b106",
+          "timestamp": "2026-12-01T03:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "quoteQuantity",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b118",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b106",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_QUOTE_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b106",
+      "payload": {
+        "error": {
+          "code": "BOOKING_QUANTITY_EXCEEDS_GUESTS",
+          "httpStatus": 422,
+          "message": "Requested room quantity (4) must not exceed adults + children (3).",
+          "details": [
+            {
+              "field": "quantity",
+              "issue": "must be <= adults + children"
+            }
+          ],
+          "requestId": "e1a2b3c4-0000-4000-8000-00000000b106",
+          "timestamp": "2026-12-01T03:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "quoteOccupancy",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b119",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b106",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_QUOTE_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b106",
+      "payload": {
+        "error": {
+          "code": "OCCUPANCY_EXCEEDED",
+          "httpStatus": 422,
+          "message": "5 guests exceed the capacity of 2 rooms x 2 guests.",
+          "requestId": "e1a2b3c4-0000-4000-8000-00000000b106",
+          "timestamp": "2026-12-01T03:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "quoteMembershipUnavailable",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b11a",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b106",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_QUOTE_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b106",
+      "payload": {
+        "error": {
+          "code": "MEMBERSHIP_VERIFICATION_UNAVAILABLE",
+          "httpStatus": 503,
+          "message": "Premium membership could not be verified. Retry or quote as Standard.",
+          "requestId": "e1a2b3c4-0000-4000-8000-00000000b106",
+          "timestamp": "2026-12-01T03:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "eligibilityChanged",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b11b",
+      "correlationId": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:02:12Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000003",
+      "payload": {
+        "error": {
+          "code": "MEMBERSHIP_ELIGIBILITY_CHANGED",
+          "httpStatus": 409,
+          "message": "Premium eligibility changed before booking creation. Request a new quote.",
+          "refundRequiredByPayer": true,
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000003",
+          "timestamp": "2026-12-01T03:02:12Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "mediumRefundedByProvider",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b11c",
+      "correlationId": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:02:12Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000003",
+      "payload": {
+        "error": {
+          "code": "QUOTE_EXPIRED",
+          "httpStatus": 409,
+          "message": "The price quote has expired. Your PayPal payment has been refunded by the provider. Request a new quote.",
+          "refundRequiredByPayer": false,
+          "refundIssuedByBeneficiary": true,
+          "returnPaymentReference": "PAYPAL-REFUND-TEST",
+          "returnPaymentStatus": "SUCCEEDED",
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000003",
+          "timestamp": "2026-12-01T03:02:12Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "quoteMismatch",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b11d",
+      "correlationId": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:02:12Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000003",
+      "payload": {
+        "error": {
+          "code": "QUOTE_MISMATCH",
+          "httpStatus": 409,
+          "message": "The booking dates do not match the quote. Request a new quote.",
+          "refundRequiredByPayer": true,
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000003",
+          "timestamp": "2026-12-01T03:02:12Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "bookingInsufficient",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b11e",
+      "correlationId": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:02:12Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000003",
+      "payload": {
+        "error": {
+          "code": "INSUFFICIENT_AVAILABILITY",
+          "httpStatus": 409,
+          "message": "The held rooms are no longer available.",
+          "refundRequiredByPayer": true,
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000003",
+          "timestamp": "2026-12-01T03:02:12Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "paymentBound",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b11f",
+      "correlationId": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:02:12Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000003",
+      "payload": {
+        "error": {
+          "code": "PAYMENT_ALREADY_BOUND",
+          "httpStatus": 409,
+          "message": "The payment is already bound to a booking. Reconcile the CP order; do not refund it automatically.",
+          "refundRequiredByPayer": false,
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000003",
+          "timestamp": "2026-12-01T03:02:12Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "orderBound",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b120",
+      "correlationId": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:02:12Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000003",
+      "payload": {
+        "error": {
+          "code": "ORDER_ALREADY_BOUND",
+          "httpStatus": 409,
+          "message": "This CP order is already bound to a booking. Reconcile it with PP-OP-08 (orderId).",
+          "refundRequiredByPayer": false,
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000003",
+          "timestamp": "2026-12-01T03:02:12Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "quoteConsumed",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b121",
+      "correlationId": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:02:12Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000003",
+      "payload": {
+        "error": {
+          "code": "QUOTE_ALREADY_CONSUMED",
+          "httpStatus": 409,
+          "message": "This quote was already used by another booking.",
+          "refundRequiredByPayer": false,
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000003",
+          "timestamp": "2026-12-01T03:02:12Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "bookingIdempotencyConflict",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b122",
+      "correlationId": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:02:12Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000003",
+      "payload": {
+        "error": {
+          "code": "IDEMPOTENCY_CONFLICT",
+          "httpStatus": 409,
+          "message": "This idempotencyKey was used with a different payload.",
+          "refundRequiredByPayer": false,
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000003",
+          "timestamp": "2026-12-01T03:02:12Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "bookingQuantity",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b123",
+      "correlationId": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:02:12Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000003",
+      "payload": {
+        "error": {
+          "code": "BOOKING_QUANTITY_EXCEEDS_GUESTS",
+          "httpStatus": 422,
+          "message": "Requested room quantity (4) must not exceed adults + children (3).",
+          "details": [
+            {
+              "field": "quantity",
+              "issue": "must be <= adults + children"
+            }
+          ],
+          "refundRequiredByPayer": true,
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000003",
+          "timestamp": "2026-12-01T03:02:12Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "bookingOccupancy",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b124",
+      "correlationId": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:02:12Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000003",
+      "payload": {
+        "error": {
+          "code": "OCCUPANCY_EXCEEDED",
+          "httpStatus": 422,
+          "message": "5 guests exceed the capacity of 2 rooms x 2 guests.",
+          "refundRequiredByPayer": true,
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000003",
+          "timestamp": "2026-12-01T03:02:12Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "paymentNotCaptured",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b125",
+      "correlationId": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:02:12Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000003",
+      "payload": {
+        "error": {
+          "code": "PAYMENT_NOT_CAPTURED",
+          "httpStatus": 422,
+          "message": "PaymentIntent pi_3QAbCdTEST0001 has no successful capture to return.",
+          "refundRequiredByPayer": false,
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000003",
+          "timestamp": "2026-12-01T03:02:12Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "paymentReferenceMismatch",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b126",
+      "correlationId": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:02:12Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000003",
+      "payload": {
+        "error": {
+          "code": "PAYMENT_REFERENCE_MISMATCH",
+          "httpStatus": 422,
+          "message": "chargeReference does not belong to the submitted PaymentIntent.",
+          "refundRequiredByPayer": false,
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000003",
+          "timestamp": "2026-12-01T03:02:12Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "paymentAmountMismatch",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b127",
+      "correlationId": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:02:12Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000003",
+      "payload": {
+        "error": {
+          "code": "PAYMENT_AMOUNT_MISMATCH",
+          "httpStatus": 422,
+          "message": "Paid amount 12000 does not equal the quote total 12750.",
+          "refundRequiredByPayer": true,
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000003",
+          "timestamp": "2026-12-01T03:02:12Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "bookingUnavailable",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b128",
+      "correlationId": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:02:12Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000003",
+      "payload": {
+        "error": {
+          "code": "SERVICE_UNAVAILABLE",
+          "httpStatus": 503,
+          "message": "The booking service is temporarily unavailable. Resend with the same idempotencyKey.",
+          "refundRequiredByPayer": false,
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000003",
+          "timestamp": "2026-12-01T03:02:12Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "bookingMembershipUnavailable",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b129",
+      "correlationId": "a3f1b2c4-5d6e-4f70-8192-a3b4c5d6e7f8",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CREATE_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:02:12Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000003",
+      "payload": {
+        "error": {
+          "code": "MEMBERSHIP_VERIFICATION_UNAVAILABLE",
+          "httpStatus": 503,
+          "message": "Premium membership could not be verified. Resend with the same idempotencyKey.",
+          "refundRequiredByPayer": false,
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000003",
+          "timestamp": "2026-12-01T03:02:12Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "bookingNotFound",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b12a",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b107",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b107",
+      "payload": {
+        "error": {
+          "code": "RESOURCE_NOT_FOUND",
+          "httpStatus": 404,
+          "message": "The booking does not exist.",
+          "requestId": "e1a2b3c4-0000-4000-8000-00000000b107",
+          "timestamp": "2026-12-01T03:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "listInvalidCursor",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b12b",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b108",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "LIST_BOOKINGS_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b108",
+      "payload": {
+        "error": {
+          "code": "INVALID_CURSOR",
+          "httpStatus": 400,
+          "message": "The cursor is invalid or has expired. Restart the list.",
+          "requestId": "e1a2b3c4-0000-4000-8000-00000000b108",
+          "timestamp": "2026-12-01T03:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "cancelStateConflict",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b12c",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b109",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CANCEL_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b109",
+      "payload": {
+        "error": {
+          "code": "STATE_CONFLICT",
+          "httpStatus": 409,
+          "message": "The booking is already CANCELLED.",
+          "requestId": "e1a2b3c4-0000-4000-8000-00000000b109",
+          "timestamp": "2026-12-01T03:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "cancelWindowClosed",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b12d",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b109",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CANCEL_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b109",
+      "payload": {
+        "error": {
+          "code": "CANCELLATION_WINDOW_CLOSED",
+          "httpStatus": 409,
+          "message": "Customers can cancel only before the check-in date.",
+          "requestId": "e1a2b3c4-0000-4000-8000-00000000b109",
+          "timestamp": "2026-12-01T03:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "cancelIdempotencyConflict",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b12e",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b109",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "CANCEL_BOOKING_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b109",
+      "payload": {
+        "error": {
+          "code": "IDEMPOTENCY_CONFLICT",
+          "httpStatus": 409,
+          "message": "This idempotencyKey was already used with a different payload.",
+          "requestId": "e1a2b3c4-0000-4000-8000-00000000b109",
+          "timestamp": "2026-12-01T03:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingResponse",
+    "example": "eligibilityNotFound",
+    "topic": "rs.booking.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b12f",
+      "correlationId": "c0ffee00-0000-4000-8000-00000000b10a",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_ELIGIBILITY_RESULT",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-00000000b10a",
+      "payload": {
+        "error": {
+          "code": "RESOURCE_NOT_FOUND",
+          "httpStatus": 404,
+          "message": "The booking does not exist.",
+          "requestId": "e1a2b3c4-0000-4000-8000-00000000b10a",
+          "timestamp": "2026-12-01T03:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingStatusEvent",
+    "example": "confirmed",
+    "topic": "rs.booking.events.v1",
+    "kind": "EVENT",
+    "envelope": {
+      "messageId": "11112222-0000-4000-8000-0000000000e1",
+      "correlationId": "8c9d0e1f-0000-4000-8000-000000000801",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "BOOKING_CONFIRMED",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T09:15:40Z",
+      "payload": {
+        "eventId": "11112222-0000-4000-8000-000000000001",
+        "eventType": "BOOKING_CONFIRMED",
+        "occurredAt": "2026-12-01T09:15:40Z",
+        "sequence": 2,
+        "booking": {
+          "bookingId": "8c9d0e1f-0000-4000-8000-000000000801",
+          "bookingCode": "RS-VN-24F7Q",
+          "status": "CONFIRMED",
+          "customerId": "7d1e2f30-0000-4000-8000-000000000901",
+          "providerId": "5b1c2d3e-0000-4000-8000-000000000150",
+          "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+          "roomId": "3f2e1d0c-0000-4000-8000-000000000301",
+          "providerName": "Thu Bon Family Stays",
+          "branchName": "Riverside Homestay Hoi An",
+          "roomName": "Garden Single Room",
+          "checkInDate": "2027-04-10",
+          "checkOutDate": "2027-04-13",
+          "quantity": 2,
+          "adults": 3,
+          "children": 1,
+          "priceBreakdown": {
+            "nights": 3,
+            "quantity": 2,
+            "unitPricePerNight": {
+              "amountMinor": 2500,
+              "currency": "USD"
+            },
+            "subtotal": {
+              "amountMinor": 15000,
+              "currency": "USD"
+            },
+            "discount": {
+              "discountPackageId": "d15c0a7e-0000-4000-8000-000000000015",
+              "name": "Premium 15% Off",
+              "type": "PERCENTAGE",
+              "value": 15,
+              "amount": {
+                "amountMinor": 2250,
+                "currency": "USD"
+              }
+            },
+            "total": {
+              "amountMinor": 12750,
+              "currency": "USD"
+            }
+          },
+          "payment": {
+            "mode": "ESCROW",
+            "orderId": "55aa66bb-0000-4000-8000-000000000701",
+            "originalPaymentReference": "pi_3QAbCdTEST0001",
+            "escrowStatus": "RELEASED",
+            "releaseReference": "tr_1QXyzTEST0001",
+            "returnPaymentStatus": "NOT_REQUIRED"
+          },
+          "createdAt": "2026-12-01T03:02:12Z",
+          "updatedAt": "2026-12-01T09:15:40Z"
+        },
+        "emailData": {
+          "bookingCode": "RS-VN-24F7Q",
+          "providerName": "Thu Bon Family Stays",
+          "branchName": "Riverside Homestay Hoi An",
+          "branchAddress": "21 Nguyen Phuc Chu, Hoi An, VN",
+          "branchPhone": "+842353861234",
+          "roomName": "Garden Single Room",
+          "checkInDate": "2027-04-10",
+          "checkOutDate": "2027-04-13",
+          "checkInTime": "14:00",
+          "quantity": 2,
+          "adults": 3,
+          "children": 1,
+          "total": {
+            "amountMinor": 12750,
+            "currency": "USD"
+          }
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingStatusEvent",
+    "example": "cancelledRefundPending",
+    "topic": "rs.booking.events.v1",
+    "kind": "EVENT",
+    "envelope": {
+      "messageId": "11112222-0000-4000-8000-0000000000e4",
+      "correlationId": "8c9d0e1f-0000-4000-8000-000000000801",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "BOOKING_CANCELLED",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-03T05:00:00Z",
+      "payload": {
+        "eventId": "11112222-0000-4000-8000-000000000004",
+        "eventType": "BOOKING_CANCELLED",
+        "occurredAt": "2026-12-03T05:00:00Z",
+        "sequence": 3,
+        "booking": {
+          "bookingId": "8c9d0e1f-0000-4000-8000-000000000801",
+          "bookingCode": "RS-VN-24F7Q",
+          "status": "CANCELLED",
+          "customerId": "7d1e2f30-0000-4000-8000-000000000901",
+          "providerId": "5b1c2d3e-0000-4000-8000-000000000150",
+          "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+          "roomId": "3f2e1d0c-0000-4000-8000-000000000301",
+          "providerName": "Thu Bon Family Stays",
+          "branchName": "Riverside Homestay Hoi An",
+          "roomName": "Garden Single Room",
+          "checkInDate": "2027-04-10",
+          "checkOutDate": "2027-04-13",
+          "quantity": 2,
+          "adults": 3,
+          "children": 1,
+          "priceBreakdown": {
+            "nights": 3,
+            "quantity": 2,
+            "unitPricePerNight": {
+              "amountMinor": 2500,
+              "currency": "USD"
+            },
+            "subtotal": {
+              "amountMinor": 15000,
+              "currency": "USD"
+            },
+            "discount": {
+              "discountPackageId": "d15c0a7e-0000-4000-8000-000000000015",
+              "name": "Premium 15% Off",
+              "type": "PERCENTAGE",
+              "value": 15,
+              "amount": {
+                "amountMinor": 2250,
+                "currency": "USD"
+              }
+            },
+            "total": {
+              "amountMinor": 12750,
+              "currency": "USD"
+            }
+          },
+          "payment": {
+            "mode": "ESCROW",
+            "originalPaymentReference": "pi_3QAbCdTEST0001",
+            "escrowStatus": "HELD",
+            "returnPaymentStatus": "PENDING"
+          },
+          "createdAt": "2026-12-01T03:02:12Z",
+          "updatedAt": "2026-12-03T05:00:00Z",
+          "cancellation": {
+            "cancelledBy": "CUSTOMER",
+            "reason": "Change of travel plans",
+            "cancelledAt": "2026-12-03T05:00:00Z"
+          }
+        },
+        "emailData": {
+          "bookingCode": "RS-VN-24F7Q",
+          "providerName": "Thu Bon Family Stays",
+          "branchName": "Riverside Homestay Hoi An",
+          "branchAddress": "21 Nguyen Phuc Chu, Hoi An, VN",
+          "branchPhone": "+842353861234",
+          "roomName": "Garden Single Room",
+          "checkInDate": "2027-04-10",
+          "checkOutDate": "2027-04-13",
+          "checkInTime": "14:00",
+          "quantity": 2,
+          "adults": 3,
+          "children": 1,
+          "total": {
+            "amountMinor": 12750,
+            "currency": "USD"
+          }
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingStatusEvent",
+    "example": "refundSucceeded",
+    "topic": "rs.booking.events.v1",
+    "kind": "EVENT",
+    "envelope": {
+      "messageId": "11112222-0000-4000-8000-0000000000e5",
+      "correlationId": "8c9d0e1f-0000-4000-8000-000000000801",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "RETURN_PAYMENT_UPDATED",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-03T05:00:20Z",
+      "payload": {
+        "eventId": "11112222-0000-4000-8000-000000000005",
+        "eventType": "RETURN_PAYMENT_UPDATED",
+        "occurredAt": "2026-12-03T05:00:20Z",
+        "sequence": 4,
+        "booking": {
+          "bookingId": "8c9d0e1f-0000-4000-8000-000000000801",
+          "bookingCode": "RS-VN-24F7Q",
+          "status": "CANCELLED",
+          "customerId": "7d1e2f30-0000-4000-8000-000000000901",
+          "providerId": "5b1c2d3e-0000-4000-8000-000000000150",
+          "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+          "roomId": "3f2e1d0c-0000-4000-8000-000000000301",
+          "providerName": "Thu Bon Family Stays",
+          "branchName": "Riverside Homestay Hoi An",
+          "roomName": "Garden Single Room",
+          "checkInDate": "2027-04-10",
+          "checkOutDate": "2027-04-13",
+          "quantity": 2,
+          "adults": 3,
+          "children": 1,
+          "priceBreakdown": {
+            "nights": 3,
+            "quantity": 2,
+            "unitPricePerNight": {
+              "amountMinor": 2500,
+              "currency": "USD"
+            },
+            "subtotal": {
+              "amountMinor": 15000,
+              "currency": "USD"
+            },
+            "discount": {
+              "discountPackageId": "d15c0a7e-0000-4000-8000-000000000015",
+              "name": "Premium 15% Off",
+              "type": "PERCENTAGE",
+              "value": 15,
+              "amount": {
+                "amountMinor": 2250,
+                "currency": "USD"
+              }
+            },
+            "total": {
+              "amountMinor": 12750,
+              "currency": "USD"
+            }
+          },
+          "payment": {
+            "mode": "ESCROW",
+            "originalPaymentReference": "pi_3QAbCdTEST0001",
+            "escrowStatus": "REFUNDED",
+            "returnPaymentStatus": "SUCCEEDED",
+            "returnPaymentReference": "re_3QAbCdTEST0001"
+          },
+          "createdAt": "2026-12-01T03:02:12Z",
+          "updatedAt": "2026-12-03T05:00:00Z",
+          "cancellation": {
+            "cancelledBy": "CUSTOMER",
+            "reason": "Change of travel plans",
+            "cancelledAt": "2026-12-03T05:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingStatusEvent",
+    "example": "escrowReleased",
+    "topic": "rs.booking.events.v1",
+    "kind": "EVENT",
+    "envelope": {
+      "messageId": "11112222-0000-4000-8000-0000000000e6",
+      "correlationId": "8c9d0e1f-0000-4000-8000-000000000801",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "ESCROW_RELEASE_UPDATED",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T09:15:45Z",
+      "payload": {
+        "eventId": "11112222-0000-4000-8000-000000000006",
+        "eventType": "ESCROW_RELEASE_UPDATED",
+        "occurredAt": "2026-12-01T09:15:45Z",
+        "sequence": 3,
+        "booking": {
+          "bookingId": "8c9d0e1f-0000-4000-8000-000000000801",
+          "bookingCode": "RS-VN-24F7Q",
+          "status": "CONFIRMED",
+          "customerId": "7d1e2f30-0000-4000-8000-000000000901",
+          "providerId": "5b1c2d3e-0000-4000-8000-000000000150",
+          "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+          "roomId": "3f2e1d0c-0000-4000-8000-000000000301",
+          "providerName": "Thu Bon Family Stays",
+          "branchName": "Riverside Homestay Hoi An",
+          "roomName": "Garden Single Room",
+          "checkInDate": "2027-04-10",
+          "checkOutDate": "2027-04-13",
+          "quantity": 2,
+          "adults": 3,
+          "children": 1,
+          "priceBreakdown": {
+            "nights": 3,
+            "quantity": 2,
+            "unitPricePerNight": {
+              "amountMinor": 2500,
+              "currency": "USD"
+            },
+            "subtotal": {
+              "amountMinor": 15000,
+              "currency": "USD"
+            },
+            "discount": {
+              "discountPackageId": "d15c0a7e-0000-4000-8000-000000000015",
+              "name": "Premium 15% Off",
+              "type": "PERCENTAGE",
+              "value": 15,
+              "amount": {
+                "amountMinor": 2250,
+                "currency": "USD"
+              }
+            },
+            "total": {
+              "amountMinor": 12750,
+              "currency": "USD"
+            }
+          },
+          "payment": {
+            "mode": "ESCROW",
+            "orderId": "55aa66bb-0000-4000-8000-000000000701",
+            "originalPaymentReference": "pi_3QAbCdTEST0001",
+            "escrowStatus": "RELEASED",
+            "releaseReference": "tr_1QXyzTEST0001",
+            "returnPaymentStatus": "NOT_REQUIRED"
+          },
+          "createdAt": "2026-12-01T03:02:12Z",
+          "updatedAt": "2026-12-01T09:15:45Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingStatusEvent",
+    "example": "escrowReleaseFailedAlternative",
+    "topic": "rs.booking.events.v1",
+    "kind": "EVENT",
+    "envelope": {
+      "messageId": "11112222-0000-4000-8000-0000000000e9",
+      "correlationId": "8c9d0e1f-0000-4000-8000-000000000801",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "ESCROW_RELEASE_UPDATED",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-01T09:15:45Z",
+      "payload": {
+        "eventId": "11112222-0000-4000-8000-000000000009",
+        "eventType": "ESCROW_RELEASE_UPDATED",
+        "occurredAt": "2026-12-01T09:15:45Z",
+        "sequence": 3,
+        "booking": {
+          "bookingId": "8c9d0e1f-0000-4000-8000-000000000801",
+          "bookingCode": "RS-VN-24F7Q",
+          "status": "CONFIRMED",
+          "customerId": "7d1e2f30-0000-4000-8000-000000000901",
+          "providerId": "5b1c2d3e-0000-4000-8000-000000000150",
+          "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+          "roomId": "3f2e1d0c-0000-4000-8000-000000000301",
+          "providerName": "Thu Bon Family Stays",
+          "branchName": "Riverside Homestay Hoi An",
+          "roomName": "Garden Single Room",
+          "checkInDate": "2027-04-10",
+          "checkOutDate": "2027-04-13",
+          "quantity": 2,
+          "adults": 3,
+          "children": 1,
+          "priceBreakdown": {
+            "nights": 3,
+            "quantity": 2,
+            "unitPricePerNight": {
+              "amountMinor": 2500,
+              "currency": "USD"
+            },
+            "subtotal": {
+              "amountMinor": 15000,
+              "currency": "USD"
+            },
+            "discount": {
+              "discountPackageId": "d15c0a7e-0000-4000-8000-000000000015",
+              "name": "Premium 15% Off",
+              "type": "PERCENTAGE",
+              "value": 15,
+              "amount": {
+                "amountMinor": 2250,
+                "currency": "USD"
+              }
+            },
+            "total": {
+              "amountMinor": 12750,
+              "currency": "USD"
+            }
+          },
+          "payment": {
+            "mode": "ESCROW",
+            "orderId": "55aa66bb-0000-4000-8000-000000000701",
+            "originalPaymentReference": "pi_3QAbCdTEST0001",
+            "escrowStatus": "RELEASE_FAILED",
+            "returnPaymentStatus": "NOT_REQUIRED",
+            "failureCause": "The connected account cannot receive transfers."
+          },
+          "createdAt": "2026-12-01T03:02:12Z",
+          "updatedAt": "2026-12-01T09:15:45Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingStatusEvent",
+    "example": "completed",
+    "topic": "rs.booking.events.v1",
+    "kind": "EVENT",
+    "envelope": {
+      "messageId": "11112222-0000-4000-8000-0000000000e7",
+      "correlationId": "8c9d0e1f-0000-4000-8000-000000000801",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "BOOKING_COMPLETED",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2027-04-13T19:00:00Z",
+      "payload": {
+        "eventId": "11112222-0000-4000-8000-000000000007",
+        "eventType": "BOOKING_COMPLETED",
+        "occurredAt": "2027-04-13T19:00:00Z",
+        "sequence": 4,
+        "booking": {
+          "bookingId": "8c9d0e1f-0000-4000-8000-000000000801",
+          "bookingCode": "RS-VN-24F7Q",
+          "status": "COMPLETED",
+          "customerId": "7d1e2f30-0000-4000-8000-000000000901",
+          "providerId": "5b1c2d3e-0000-4000-8000-000000000150",
+          "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+          "roomId": "3f2e1d0c-0000-4000-8000-000000000301",
+          "providerName": "Thu Bon Family Stays",
+          "branchName": "Riverside Homestay Hoi An",
+          "roomName": "Garden Single Room",
+          "checkInDate": "2027-04-10",
+          "checkOutDate": "2027-04-13",
+          "quantity": 2,
+          "adults": 3,
+          "children": 1,
+          "priceBreakdown": {
+            "nights": 3,
+            "quantity": 2,
+            "unitPricePerNight": {
+              "amountMinor": 2500,
+              "currency": "USD"
+            },
+            "subtotal": {
+              "amountMinor": 15000,
+              "currency": "USD"
+            },
+            "discount": {
+              "discountPackageId": "d15c0a7e-0000-4000-8000-000000000015",
+              "name": "Premium 15% Off",
+              "type": "PERCENTAGE",
+              "value": 15,
+              "amount": {
+                "amountMinor": 2250,
+                "currency": "USD"
+              }
+            },
+            "total": {
+              "amountMinor": 12750,
+              "currency": "USD"
+            }
+          },
+          "payment": {
+            "mode": "ESCROW",
+            "orderId": "55aa66bb-0000-4000-8000-000000000701",
+            "originalPaymentReference": "pi_3QAbCdTEST0001",
+            "escrowStatus": "RELEASED",
+            "releaseReference": "tr_1QXyzTEST0001",
+            "returnPaymentStatus": "NOT_REQUIRED"
+          },
+          "createdAt": "2026-12-01T03:02:12Z",
+          "updatedAt": "2027-04-13T19:00:00Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "BookingStatusEvent",
+    "example": "refundAfterTransferReversal",
+    "topic": "rs.booking.events.v1",
+    "kind": "EVENT",
+    "envelope": {
+      "messageId": "11112222-0000-4000-8000-0000000000e8",
+      "correlationId": "8c9d0e1f-0000-4000-8000-000000000801",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "RETURN_PAYMENT_UPDATED",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2026-12-03T05:01:00Z",
+      "payload": {
+        "eventId": "11112222-0000-4000-8000-000000000008",
+        "eventType": "RETURN_PAYMENT_UPDATED",
+        "occurredAt": "2026-12-03T05:01:00Z",
+        "sequence": 5,
+        "booking": {
+          "bookingId": "8c9d0e1f-0000-4000-8000-000000000801",
+          "bookingCode": "RS-VN-24F7Q",
+          "status": "CANCELLED",
+          "customerId": "7d1e2f30-0000-4000-8000-000000000901",
+          "providerId": "5b1c2d3e-0000-4000-8000-000000000150",
+          "branchId": "9a8b7c6d-0000-4000-8000-000000000250",
+          "roomId": "3f2e1d0c-0000-4000-8000-000000000301",
+          "providerName": "Thu Bon Family Stays",
+          "branchName": "Riverside Homestay Hoi An",
+          "roomName": "Garden Single Room",
+          "checkInDate": "2027-04-10",
+          "checkOutDate": "2027-04-13",
+          "quantity": 2,
+          "adults": 3,
+          "children": 1,
+          "priceBreakdown": {
+            "nights": 3,
+            "quantity": 2,
+            "unitPricePerNight": {
+              "amountMinor": 2500,
+              "currency": "USD"
+            },
+            "subtotal": {
+              "amountMinor": 15000,
+              "currency": "USD"
+            },
+            "discount": {
+              "discountPackageId": "d15c0a7e-0000-4000-8000-000000000015",
+              "name": "Premium 15% Off",
+              "type": "PERCENTAGE",
+              "value": 15,
+              "amount": {
+                "amountMinor": 2250,
+                "currency": "USD"
+              }
+            },
+            "total": {
+              "amountMinor": 12750,
+              "currency": "USD"
+            }
+          },
+          "payment": {
+            "mode": "ESCROW",
+            "orderId": "55aa66bb-0000-4000-8000-000000000701",
+            "originalPaymentReference": "pi_3QAbCdTEST0001",
+            "escrowStatus": "REFUNDED",
+            "releaseReference": "tr_1QXyzTEST0001",
+            "transferReversalStatus": "SUCCEEDED",
+            "transferReversalReference": "trr_1QXyzTEST0001",
+            "returnPaymentStatus": "SUCCEEDED",
+            "returnPaymentReference": "re_3QAbCdTEST0001"
+          },
+          "createdAt": "2026-12-01T03:02:12Z",
+          "updatedAt": "2026-12-03T05:01:00Z",
+          "cancellation": {
+            "cancelledBy": "CUSTOMER",
+            "reason": "Change of travel plans",
+            "cancelledAt": "2026-12-03T05:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  {
+    "message": "RatingStatisticsRequest",
+    "example": "request",
+    "topic": "rs.rating-stats.request.v1",
+    "kind": "REQUEST",
+    "envelope": {
+      "messageId": "0c4a7d22-0000-4000-8000-00000000c001",
+      "correlationId": "0c4a7d22-0000-4000-8000-00000000c0aa",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_RATING_STATISTICS",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "replyTo": "rs.rating-stats.response.v1",
+      "attempt": 1,
+      "deadline": "2026-12-01T04:00:20Z",
+      "timestamp": "2026-12-01T04:00:00Z",
+      "payload": {
+        "providerId": "5b1c2d3e-0000-4000-8000-000000000150",
+        "include": [
+          "OVERALL",
+          "SUBCATEGORIES",
+          "PRESET_OPTIONS",
+          "COMMENTS"
+        ],
+        "commentsLimit": 10
+      }
+    }
+  },
+  {
+    "message": "RatingStatisticsResponse",
+    "example": "result",
+    "topic": "rs.rating-stats.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "0c4a7d22-0000-4000-8000-00000000c002",
+      "correlationId": "0c4a7d22-0000-4000-8000-00000000c0aa",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_RATING_STATISTICS_RESULT",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "timestamp": "2026-12-01T04:00:01Z",
+      "status": "OK",
+      "causationId": "0c4a7d22-0000-4000-8000-00000000c001",
+      "payload": {
+        "providerId": "5b1c2d3e-0000-4000-8000-000000000150",
+        "asOf": "2026-12-01T04:00:01Z",
+        "totalReviews": 5,
+        "overall": {
+          "average": 4.4,
+          "count": 5,
+          "distribution": {
+            "1": 0,
+            "2": 0,
+            "3": 1,
+            "4": 1,
+            "5": 3
+          }
+        },
+        "subcategories": [
+          {
+            "subcategory": "SERVICE",
+            "average": 4.2,
+            "count": 5,
+            "distribution": {
+              "1": 0,
+              "2": 0,
+              "3": 1,
+              "4": 2,
+              "5": 2
+            },
+            "presetOptions": [
+              {
+                "optionId": "SRV-45-A",
+                "starGroup": "FOUR_TO_FIVE",
+                "label": "The food is delicious",
+                "selectedCount": 3,
+                "denominator": 4,
+                "percentage": 75.0
+              },
+              {
+                "optionId": "SRV-45-B",
+                "starGroup": "FOUR_TO_FIVE",
+                "label": "The services are highly convenient and efficient",
+                "selectedCount": 2,
+                "denominator": 4,
+                "percentage": 50.0
+              },
+              {
+                "optionId": "SRV-3-A",
+                "starGroup": "THREE",
+                "label": "Service was acceptable",
+                "selectedCount": 0,
+                "denominator": 1,
+                "percentage": 0.0
+              },
+              {
+                "optionId": "SRV-3-B",
+                "starGroup": "THREE",
+                "label": "Staff were slow at peak times",
+                "selectedCount": 1,
+                "denominator": 1,
+                "percentage": 100.0
+              },
+              {
+                "optionId": "SRV-12-A",
+                "starGroup": "ONE_TO_TWO",
+                "label": "Requests were ignored",
+                "selectedCount": 0,
+                "denominator": 0,
+                "percentage": 0.0
+              },
+              {
+                "optionId": "SRV-12-B",
+                "starGroup": "ONE_TO_TWO",
+                "label": "Food quality was poor",
+                "selectedCount": 0,
+                "denominator": 0,
+                "percentage": 0.0
+              }
+            ]
+          },
+          {
+            "subcategory": "FRIENDLINESS",
+            "average": 4.2,
+            "count": 5,
+            "distribution": {
+              "1": 0,
+              "2": 0,
+              "3": 1,
+              "4": 2,
+              "5": 2
+            },
+            "presetOptions": [
+              {
+                "optionId": "FRD-45-A",
+                "starGroup": "FOUR_TO_FIVE",
+                "label": "Staff were warm and welcoming",
+                "selectedCount": 3,
+                "denominator": 4,
+                "percentage": 75.0
+              },
+              {
+                "optionId": "FRD-45-B",
+                "starGroup": "FOUR_TO_FIVE",
+                "label": "Hosts went above and beyond to help",
+                "selectedCount": 2,
+                "denominator": 4,
+                "percentage": 50.0
+              },
+              {
+                "optionId": "FRD-3-A",
+                "starGroup": "THREE",
+                "label": "Staff were polite but distant",
+                "selectedCount": 0,
+                "denominator": 1,
+                "percentage": 0.0
+              },
+              {
+                "optionId": "FRD-3-B",
+                "starGroup": "THREE",
+                "label": "Check-in greeting was average",
+                "selectedCount": 1,
+                "denominator": 1,
+                "percentage": 100.0
+              },
+              {
+                "optionId": "FRD-12-A",
+                "starGroup": "ONE_TO_TWO",
+                "label": "Staff attitude was rude or unhelpful",
+                "selectedCount": 0,
+                "denominator": 0,
+                "percentage": 0.0
+              },
+              {
+                "optionId": "FRD-12-B",
+                "starGroup": "ONE_TO_TWO",
+                "label": "Communication with reception was difficult",
+                "selectedCount": 0,
+                "denominator": 0,
+                "percentage": 0.0
+              }
+            ]
+          },
+          {
+            "subcategory": "ROOM",
+            "average": 4.2,
+            "count": 5,
+            "distribution": {
+              "1": 0,
+              "2": 0,
+              "3": 1,
+              "4": 2,
+              "5": 2
+            },
+            "presetOptions": [
+              {
+                "optionId": "RM-45-A",
+                "starGroup": "FOUR_TO_FIVE",
+                "label": "Room was spotless and comfortable",
+                "selectedCount": 3,
+                "denominator": 4,
+                "percentage": 75.0
+              },
+              {
+                "optionId": "RM-45-B",
+                "starGroup": "FOUR_TO_FIVE",
+                "label": "Amenities and bed quality matched the photos",
+                "selectedCount": 2,
+                "denominator": 4,
+                "percentage": 50.0
+              },
+              {
+                "optionId": "RM-3-A",
+                "starGroup": "THREE",
+                "label": "Room was clean but slightly dated",
+                "selectedCount": 0,
+                "denominator": 1,
+                "percentage": 0.0
+              },
+              {
+                "optionId": "RM-3-B",
+                "starGroup": "THREE",
+                "label": "Noise isolation could be improved",
+                "selectedCount": 1,
+                "denominator": 1,
+                "percentage": 100.0
+              },
+              {
+                "optionId": "RM-12-A",
+                "starGroup": "ONE_TO_TWO",
+                "label": "Room cleanliness was below expectations",
+                "selectedCount": 0,
+                "denominator": 0,
+                "percentage": 0.0
+              },
+              {
+                "optionId": "RM-12-B",
+                "starGroup": "ONE_TO_TWO",
+                "label": "Listed amenities were broken or missing",
+                "selectedCount": 0,
+                "denominator": 0,
+                "percentage": 0.0
+              }
+            ]
+          }
+        ],
+        "comments": {
+          "items": [
+            {
+              "reviewId": "a1b2c3d4-0000-4000-8000-000000000601",
+              "overallScore": 5,
+              "text": "Lovely hosts and a great breakfast.",
+              "createdAt": "2026-10-02T08:00:00Z",
+              "updatedAt": "2026-10-02T08:00:00Z"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "message": "RatingStatisticsResponse",
+    "example": "invalidCursor",
+    "topic": "rs.rating-stats.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b130",
+      "correlationId": "0c4a7d22-0000-4000-8000-00000000c0aa",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_RATING_STATISTICS_RESULT",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "timestamp": "2026-12-01T04:00:01Z",
+      "status": "ERROR",
+      "causationId": "0c4a7d22-0000-4000-8000-00000000c001",
+      "payload": {
+        "error": {
+          "code": "INVALID_CURSOR",
+          "httpStatus": 400,
+          "message": "The commentsCursor is invalid or has expired.",
+          "requestId": "0c4a7d22-0000-4000-8000-00000000c001",
+          "timestamp": "2026-12-01T04:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "RatingStatisticsResponse",
+    "example": "shardUnavailable",
+    "topic": "rs.rating-stats.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b131",
+      "correlationId": "0c4a7d22-0000-4000-8000-00000000c0aa",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_RATING_STATISTICS_RESULT",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "timestamp": "2026-12-01T04:00:01Z",
+      "status": "ERROR",
+      "causationId": "0c4a7d22-0000-4000-8000-00000000c001",
+      "payload": {
+        "error": {
+          "code": "SERVICE_UNAVAILABLE",
+          "httpStatus": 503,
+          "message": "Rating statistics shard is temporarily unavailable.",
+          "requestId": "0c4a7d22-0000-4000-8000-00000000c001",
+          "timestamp": "2026-12-01T04:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "MembershipRequest",
+    "example": "request",
+    "topic": "rs.membership.request.v1",
+    "kind": "REQUEST",
+    "envelope": {
+      "messageId": "e1a2b3c4-0000-4000-8000-000000000009",
+      "correlationId": "c0ffee00-0000-4000-8000-000000000009",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_MEMBERSHIP",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "replyTo": "rs.membership.response.v1",
+      "attempt": 1,
+      "deadline": "2026-12-01T03:00:12Z",
+      "timestamp": "2026-12-01T03:00:00Z",
+      "payload": {
+        "customerId": "7d1e2f30-0000-4000-8000-000000000901"
+      }
+    }
+  },
+  {
+    "message": "MembershipResponse",
+    "example": "result",
+    "topic": "rs.membership.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000a104",
+      "correlationId": "c0ffee00-0000-4000-8000-000000000009",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_MEMBERSHIP_RESULT",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "timestamp": "2026-12-01T03:00:00Z",
+      "status": "OK",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000009",
+      "payload": {
+        "customerId": "7d1e2f30-0000-4000-8000-000000000901",
+        "tier": "PREMIUM",
+        "status": "ACTIVE",
+        "validFrom": "2026-08-01T00:00:00Z",
+        "validUntil": "2027-08-01T00:00:00Z"
+      }
+    }
+  },
+  {
+    "message": "MembershipResponse",
+    "example": "customerNotFound",
+    "topic": "rs.membership.response.v1",
+    "kind": "RESPONSE",
+    "envelope": {
+      "messageId": "6b0e2a71-0000-4000-8000-00000000b132",
+      "correlationId": "c0ffee00-0000-4000-8000-000000000009",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "GET_MEMBERSHIP_RESULT",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "timestamp": "2026-12-01T03:00:01Z",
+      "status": "ERROR",
+      "causationId": "e1a2b3c4-0000-4000-8000-000000000009",
+      "payload": {
+        "error": {
+          "code": "RESOURCE_NOT_FOUND",
+          "httpStatus": 404,
+          "message": "Customer 7d1e2f30-0000-4000-8000-000000000901 was not found.",
+          "requestId": "e1a2b3c4-0000-4000-8000-000000000009",
+          "timestamp": "2026-12-01T03:00:01Z"
+        }
+      }
+    }
+  },
+  {
+    "message": "EventFavoriteChanged",
+    "example": "added",
+    "topic": "rs.event.favorite.v1",
+    "kind": "EVENT",
+    "envelope": {
+      "messageId": "3e550000-0000-4000-8000-000000000d01",
+      "correlationId": "fa7e0000-0000-4000-8000-000000000b02",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "FAVORITE_ADDED",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "timestamp": "2026-12-12T03:00:00Z",
+      "payload": {
+        "changeType": "FAVORITE_ADDED",
+        "favoriteId": "fa7e0000-0000-4000-8000-000000000b02",
+        "customerId": "7d1e2f30-0000-4000-8000-000000000902",
+        "favoritedAt": "2026-12-12T03:00:00Z",
+        "event": {
+          "eventId": "e7e70000-0000-4000-8000-000000000c01",
+          "name": "Hùng Kings' Temple Festival",
+          "summary": "National festival honouring the Hùng Kings with processions, folk games and xoan singing.",
+          "locationName": "Hùng Kings' Temple, Viet Tri City, Phu Tho",
+          "city": "Viet Tri",
+          "country": "VN",
+          "timeZone": "Asia/Ho_Chi_Minh",
+          "startDate": "2027-04-12",
+          "endDate": "2027-04-18",
+          "searchRoute": "/search?city=Viet%20Tri&country=VN&checkIn=2027-04-12&checkOut=2027-04-13"
+        }
+      }
+    }
+  },
+  {
+    "message": "EventFavoriteChanged",
+    "example": "removed",
+    "topic": "rs.event.favorite.v1",
+    "kind": "EVENT",
+    "envelope": {
+      "messageId": "3e550000-0000-4000-8000-000000000d02",
+      "correlationId": "fa7e0000-0000-4000-8000-000000000b02",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "FAVORITE_REMOVED",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "timestamp": "2027-01-05T03:00:00Z",
+      "payload": {
+        "changeType": "FAVORITE_REMOVED",
+        "favoriteId": "fa7e0000-0000-4000-8000-000000000b02",
+        "customerId": "7d1e2f30-0000-4000-8000-000000000902",
+        "event": {
+          "eventId": "e7e70000-0000-4000-8000-000000000c01",
+          "name": "Hùng Kings' Temple Festival",
+          "summary": "National festival honouring the Hùng Kings with processions, folk games and xoan singing.",
+          "locationName": "Hùng Kings' Temple, Viet Tri City, Phu Tho",
+          "city": "Viet Tri",
+          "country": "VN",
+          "timeZone": "Asia/Ho_Chi_Minh",
+          "startDate": "2027-04-12",
+          "endDate": "2027-04-18",
+          "searchRoute": "/search?city=Viet%20Tri&country=VN&checkIn=2027-04-12&checkOut=2027-04-13"
+        }
+      }
+    }
+  },
+  {
+    "message": "EventFavoriteChanged",
+    "example": "datesChanged",
+    "topic": "rs.event.favorite.v1",
+    "kind": "EVENT",
+    "envelope": {
+      "messageId": "3e550000-0000-4000-8000-000000000d03",
+      "correlationId": "e7e70000-0000-4000-8000-000000000c01",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "EVENT_DATES_CHANGED",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "timestamp": "2027-01-06T03:00:00Z",
+      "payload": {
+        "changeType": "EVENT_DATES_CHANGED",
+        "event": {
+          "eventId": "e7e70000-0000-4000-8000-000000000c01",
+          "name": "Hùng Kings' Temple Festival",
+          "summary": "National festival honouring the Hùng Kings with processions, folk games and xoan singing.",
+          "locationName": "Hùng Kings' Temple, Viet Tri City, Phu Tho",
+          "city": "Viet Tri",
+          "country": "VN",
+          "timeZone": "Asia/Ho_Chi_Minh",
+          "startDate": "2027-04-14",
+          "endDate": "2027-04-20",
+          "searchRoute": "/search?city=Viet%20Tri&country=VN&checkIn=2027-04-14&checkOut=2027-04-15"
+        }
+      }
+    }
+  },
+  {
+    "message": "EventFavoriteChanged",
+    "example": "eventDeleted",
+    "topic": "rs.event.favorite.v1",
+    "kind": "EVENT",
+    "envelope": {
+      "messageId": "3e550000-0000-4000-8000-000000000d04",
+      "correlationId": "e7e70000-0000-4000-8000-000000000c01",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "EVENT_DELETED",
+      "schemaVersion": "1.0",
+      "source": "CP",
+      "timestamp": "2027-01-07T03:00:00Z",
+      "payload": {
+        "changeType": "EVENT_DELETED",
+        "event": {
+          "eventId": "e7e70000-0000-4000-8000-000000000c01",
+          "name": "Hùng Kings' Temple Festival",
+          "summary": "National festival honouring the Hùng Kings with processions, folk games and xoan singing.",
+          "locationName": "Hùng Kings' Temple, Viet Tri City, Phu Tho",
+          "city": "Viet Tri",
+          "country": "VN",
+          "timeZone": "Asia/Ho_Chi_Minh",
+          "startDate": "2027-04-12",
+          "endDate": "2027-04-18",
+          "searchRoute": "/search?city=Viet%20Tri&country=VN&checkIn=2027-04-12&checkOut=2027-04-13"
+        }
+      }
+    }
+  },
+  {
+    "message": "RegionalEventNotification",
+    "example": "scheduled",
+    "topic": "rs.event.notification.v1",
+    "kind": "EVENT",
+    "envelope": {
+      "messageId": "3e550000-0000-4000-8000-000000000e01",
+      "correlationId": "fa7e0000-0000-4000-8000-000000000b02",
+      "traceId": "7ace0000-0000-4000-8000-000000000001",
+      "type": "REGIONAL_EVENT_NOTIFICATION",
+      "schemaVersion": "1.0",
+      "source": "PP",
+      "timestamp": "2027-02-10T17:00:00Z",
+      "payload": {
+        "notificationId": "40710000-0000-4000-8000-000000000f01",
+        "favoriteId": "fa7e0000-0000-4000-8000-000000000b02",
+        "customerId": "7d1e2f30-0000-4000-8000-000000000902",
+        "trigger": "SCHEDULED_TWO_MONTH",
+        "notificationWindowStart": "2027-02-11",
+        "event": {
+          "eventId": "e7e70000-0000-4000-8000-000000000c01",
+          "name": "Hùng Kings' Temple Festival",
+          "summary": "National festival honouring the Hùng Kings with processions, folk games and xoan singing.",
+          "locationName": "Hùng Kings' Temple, Viet Tri City, Phu Tho",
+          "city": "Viet Tri",
+          "country": "VN",
+          "timeZone": "Asia/Ho_Chi_Minh",
+          "startDate": "2027-04-12",
+          "endDate": "2027-04-18",
+          "searchRoute": "/search?city=Viet%20Tri&country=VN&checkIn=2027-04-12&checkOut=2027-04-13"
+        },
+        "suggestions": [
+          {
+            "rank": 1,
+            "providerId": "5b1c2d3e-0000-4000-8000-000000000170",
+            "providerName": "Phu Tho Tourism JSC",
+            "branchId": "9a8b7c6d-0000-4000-8000-000000000270",
+            "name": "Saigon Phu Tho Hotel",
+            "type": "HOTEL",
+            "logoUrl": "https://cdn.roomscanner.local/logos/sgpt_256.webp",
+            "pricePerNight": {
+              "amountMinor": 4200,
+              "currency": "USD"
+            },
+            "overallRating": 4.7,
+            "totalReviews": 63
+          },
+          {
+            "rank": 2,
+            "providerId": "5b1c2d3e-0000-4000-8000-000000000171",
+            "providerName": "Song Lo Homes",
+            "branchId": "9a8b7c6d-0000-4000-8000-000000000271",
+            "name": "Song Lo Riverside Homestay",
+            "type": "HOMESTAY",
+            "logoUrl": "https://cdn.roomscanner.local/logos/songlo_256.webp",
+            "pricePerNight": {
+              "amountMinor": 1800,
+              "currency": "USD"
+            },
+            "overallRating": 4.5,
+            "totalReviews": 22
+          }
+        ],
+        "searchLink": "/search?city=Viet%20Tri&country=VN&checkIn=2027-04-12&checkOut=2027-04-13",
+        "publishedAt": "2027-02-10T17:00:00Z"
+      }
+    }
+  }
+]

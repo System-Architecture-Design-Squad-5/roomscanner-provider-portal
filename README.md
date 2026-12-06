@@ -2,7 +2,7 @@
 
 Provider Portal (PP) for RoomScanner. Providers (receptionists) manage branches, rooms, discounts, bookings and their PMS subscription. The Customer Portal (Team 10) talks to us only over Kafka, using the squad API contract.
 
-- **Backend:** Spring Boot 3 microservices (Java 21, Maven), with Spring Cloud Gateway and Eureka
+- **Backend:** Spring Boot 3.5 microservices (Java 21, Maven), with Spring Cloud Gateway and Eureka
 - **Frontend:** React 18 + Vite + TypeScript SPA with headless components
 - **Data and messaging:** PostgreSQL 16 (one database per service, sharded schemas), Redis 7 (Auth and Cache), Apache Kafka 3.x (KRaft)
 
@@ -55,6 +55,16 @@ Each folder has its own README. The architecture diagrams are in [docs/milestone
 | pms-subscription-service | 8086 | `pms_db` |
 | frontend (Vite dev server) | 5173 | — |
 
+## Tool versions
+
+| Tool | Version | Notes |
+|---|---|---|
+| JDK | **21** (Temurin) | Set `JAVA_HOME` to 21; newer JDKs are not tested. `./mvnw` uses `JAVA_HOME`. |
+| Maven | via `backend/mvnw` (3.9.11) | No local Maven install needed |
+| Spring Boot / Spring Cloud | 3.5.x / 2025.0.x | Must move together. Set in `backend/pom.xml`. |
+| Node.js | 22 LTS | Frontend, npm |
+| Docker | Compose v2 | Local infra and Testcontainers |
+
 ## Quick start: local infrastructure
 
 Prerequisite: Docker Desktop (or Docker Engine) with Compose v2.
@@ -72,6 +82,16 @@ docker compose --env-file .env -f infra/docker-compose.yml ps
 | Image storage (S3 mock) | http://localhost:9000/pp-images/ |
 
 See [infra/README.md](infra/README.md) for credentials, resetting data and the optional local PMS broker.
+
+## Quick start: backend build
+
+```bash
+cd backend
+./mvnw verify          # unit tests, then integration tests (*IT) in Testcontainers; needs Docker running
+./mvnw test            # unit tests only, no Docker needed
+```
+
+See [backend/README.md](backend/README.md) for conventions and the shared `common` module.
 
 ## Local vs production
 

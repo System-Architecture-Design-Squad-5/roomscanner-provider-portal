@@ -1,0 +1,3 @@
+com.roomscanner.pp.common.kafka.config.PpKafkaAutoConfiguration
+com.roomscanner.pp.common.web.PpWebAutoConfiguration
+com.roomscanner.pp.common.sharding.ShardingAutoConfiguration
