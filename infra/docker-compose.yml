@@ -1,0 +1,230 @@
+# Provider Portal: local infrastructure
+#
+# Run from the repo root:
+#   docker compose --env-file .env -f infra/docker-compose.yml up -d
+#   docker compose --env-file .env -f infra/docker-compose.yml --profile pms up -d   # + local Shared PMS broker
+#
+# Production differences (Machines 1-5): Kafka uses SASL_SSL + SCRAM-SHA-512 + ACLs,
+# S3 + CDN replaces the S3 mock, a transactional email API replaces Mailpit.
+
+name: ${COMPOSE_PROJECT_NAME:-pp}
+
+services:
+  # ---------------------------------------------------------------------------
+  # PostgreSQL 16: account_db, catalogue_db, booking_db, pricing_db, event_db, pms_db
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set POSTGRES_SUPERUSER_PASSWORD in .env}
+      ACCOUNT_DB_PASSWORD: ${ACCOUNT_DB_PASSWORD:?set in .env}
+      CATALOGUE_DB_PASSWORD: ${CATALOGUE_DB_PASSWORD:?set in .env}
+      BOOKING_DB_PASSWORD: ${BOOKING_DB_PASSWORD:?set in .env}
+      PRICING_DB_PASSWORD: ${PRICING_DB_PASSWORD:?set in .env}
+      EVENT_DB_PASSWORD: ${EVENT_DB_PASSWORD:?set in .env}
+      PMS_DB_PASSWORD: ${PMS_DB_PASSWORD:?set in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # ---------------------------------------------------------------------------
+  # Redis 7: Auth Redis (revocation, refresh sessions, lockout, shard directory)
+  # ---------------------------------------------------------------------------
+  auth-redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "${AUTH_REDIS_PORT:-6379}:6379"
+    command: ["sh", "/etc/redis-pp/render-acl.sh", "/etc/redis-pp/auth-redis.acl.template", "--port", "6379", "--appendonly", "yes"]
+    environment:
+      AUTH_REDIS_ACCOUNT_PASSWORD: ${AUTH_REDIS_ACCOUNT_PASSWORD:?set in .env}
+      AUTH_REDIS_GATEWAY_PASSWORD: ${AUTH_REDIS_GATEWAY_PASSWORD:?set in .env}
+      REDIS_ADMIN_PASSWORD: ${REDIS_ADMIN_PASSWORD:?set in .env}
+    volumes:
+      - ./redis:/etc/redis-pp:ro
+      - auth-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-p", "6379", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # ---------------------------------------------------------------------------
+  # Redis 7: Cache Redis (rate limits, search/rating cache, Kafka pending/processed,
+  # idempotency replay, quote holds). Expired-key events feed HoldExpiryWatcher.
+  # ---------------------------------------------------------------------------
+  cache-redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "${CACHE_REDIS_PORT:-6380}:6380"
+    command: ["sh", "/etc/redis-pp/render-acl.sh", "/etc/redis-pp/cache-redis.acl.template", "--port", "6380", "--notify-keyspace-events", "Ex"]
+    environment:
+      CACHE_REDIS_GATEWAY_PASSWORD: ${CACHE_REDIS_GATEWAY_PASSWORD:?set in .env}
+      CACHE_REDIS_CATALOGUE_PASSWORD: ${CACHE_REDIS_CATALOGUE_PASSWORD:?set in .env}
+      CACHE_REDIS_BOOKING_PASSWORD: ${CACHE_REDIS_BOOKING_PASSWORD:?set in .env}
+      CACHE_REDIS_PRICING_PASSWORD: ${CACHE_REDIS_PRICING_PASSWORD:?set in .env}
+      CACHE_REDIS_EVENT_PASSWORD: ${CACHE_REDIS_EVENT_PASSWORD:?set in .env}
+      CACHE_REDIS_PMS_PASSWORD: ${CACHE_REDIS_PMS_PASSWORD:?set in .env}
+      REDIS_ADMIN_PASSWORD: ${REDIS_ADMIN_PASSWORD:?set in .env}
+    volumes:
+      - ./redis:/etc/redis-pp:ro
+    healthcheck:
+      test: ["CMD", "redis-cli", "-p", "6380", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # ---------------------------------------------------------------------------
+  # Kafka 3.x (KRaft, single node): squad broker, Machine 4 in production
+  #   host clients:      localhost:${KAFKA_PORT} (default 9092)
+  #   other containers:  kafka:29092
+  # ---------------------------------------------------------------------------
+  kafka:
+    image: apache/kafka:3.8.0
+    restart: unless-stopped
+    ports:
+      - "${KAFKA_PORT:-9092}:${KAFKA_PORT:-9092}"
+    environment:
+      CLUSTER_ID: ${KAFKA_CLUSTER_ID:?set in .env}
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: INTERNAL://:29092,HOST://:${KAFKA_PORT:-9092},CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,HOST://localhost:${KAFKA_PORT:-9092}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_NUM_PARTITIONS: 6
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 1
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka:29092 > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  # One-shot: creates every rs.*, pp.* topic and its .dlq (auto-creation is off)
+  kafka-init:
+    image: apache/kafka:3.8.0
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["sh", "/scripts/create-topics.sh", "--scope", "all"]
+    environment:
+      BOOTSTRAP_SERVERS: kafka:29092
+    volumes:
+      - ./kafka:/scripts:ro
+    restart: "no"
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    restart: unless-stopped
+    depends_on:
+      kafka:
+        condition: service_healthy
+    ports:
+      - "${KAFKA_UI_PORT:-8090}:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: squad-broker
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      KAFKA_CLUSTERS_1_NAME: pms-broker (profile pms)
+      KAFKA_CLUSTERS_1_BOOTSTRAPSERVERS: pms-kafka:29094
+
+  # ---------------------------------------------------------------------------
+  # Image Storage / CDN stand-in: S3-compatible API, bucket created at start,
+  # objects readable without auth (like a public CDN). Accepts any access key.
+  # Data lives in memory: it is lost when the container restarts.
+  # ---------------------------------------------------------------------------
+  image-storage:
+    image: adobe/s3mock:5.2.3
+    restart: unless-stopped
+    ports:
+      - "${S3_PORT:-9000}:9090"
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: ${S3_BUCKET:-pp-images}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:9090/"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # ---------------------------------------------------------------------------
+  # Email Provider stand-in: catches activation emails (UI on :8025)
+  # ---------------------------------------------------------------------------
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "${MAILPIT_UI_PORT:-8025}:8025"
+
+  # ---------------------------------------------------------------------------
+  # Shared PMS broker stand-in (Machine 5 in production). Off by default.
+  #   host clients:      localhost:${PMS_KAFKA_PORT} (default 9094)
+  #   other containers:  pms-kafka:29094
+  # ---------------------------------------------------------------------------
+  pms-kafka:
+    image: apache/kafka:3.8.0
+    profiles: ["pms"]
+    restart: unless-stopped
+    ports:
+      - "${PMS_KAFKA_PORT:-9094}:${PMS_KAFKA_PORT:-9094}"
+    environment:
+      CLUSTER_ID: ${PMS_KAFKA_CLUSTER_ID:?set in .env}
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@pms-kafka:9095
+      KAFKA_LISTENERS: INTERNAL://:29094,HOST://:${PMS_KAFKA_PORT:-9094},CONTROLLER://:9095
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://pms-kafka:29094,HOST://localhost:${PMS_KAFKA_PORT:-9094}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_NUM_PARTITIONS: 6
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 1
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    volumes:
+      - pms-kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server pms-kafka:29094 > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  pms-kafka-init:
+    image: apache/kafka:3.8.0
+    profiles: ["pms"]
+    depends_on:
+      pms-kafka:
+        condition: service_healthy
+    entrypoint: ["sh", "/scripts/create-topics.sh", "--scope", "pms"]
+    environment:
+      BOOTSTRAP_SERVERS: pms-kafka:29094
+    volumes:
+      - ./kafka:/scripts:ro
+    restart: "no"
+
+volumes:
+  postgres-data:
+  auth-redis-data:
+  kafka-data:
+  pms-kafka-data:
