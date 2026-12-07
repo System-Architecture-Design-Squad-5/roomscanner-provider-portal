@@ -11,10 +11,41 @@ Spring Boot 3.5 · Spring Cloud 2025.0 · Java 21 · Maven multi-module. Matches
 | `catalogue-search-service` | catalogue-search-service | 8082 | `catalogue_db` | `/branches/**`, `/rooms/**`, `/search/**`, `/ratings/**` |
 | `booking-payment-service` | booking-payment-service · primary + redundant | 8083 / 8093 | `booking_db` | `/bookings/**`, `/quotes/**`, payment webhooks |
 | `pricing-discount-service` | pricing-discount-service | 8084 | `pricing_db` | `/discounts/**` |
-| `event-notification-service` | event-notification-service | 8085 | `event_db` | — |
+| `event-notification-service` | event-notification-service | 8085 | `event_db` | — (Kafka only) |
 | `pms-subscription-service` | pms-subscription-service | 8086 | `pms_db` | `/pms/**`, subscription webhook |
 
-Only `common` exists so far. The other modules are added to `<modules>` in `pom.xml` as they are created.
+The six services are skeletons: configuration, Flyway baseline, health check and one `GET <base>/ping` endpoint that proves routing (`/accounts/ping`, `/branches/ping`, `/bookings/ping`, `/discounts/ping`, `/pms/ping`; event-notification: `http://localhost:8085/events/ping`). Delete `web/PingController` once a service has real endpoints.
+
+## Run locally
+
+1. Infra up and `.env` filled in (root [README](../README.md#quick-start-local-infrastructure)). Services read the repo-root `.env` themselves (`local` profile), from any working directory.
+2. Once, and after every change to `common`: `./mvnw -q install -DskipTests`
+3. Start `discovery-server` first, then the gateway and the services you need, each in its own terminal (or run the `*Application` class in the IDE):
+
+   ```bash
+   ./mvnw -pl discovery-server spring-boot:run
+   ./mvnw -pl api-gateway spring-boot:run
+   ./mvnw -pl booking-payment-service spring-boot:run
+   SERVER_PORT=8093 ./mvnw -pl booking-payment-service spring-boot:run   # second booking instance (PP-BOOK-U01)
+   ```
+
+4. Check: Eureka dashboard http://localhost:8761 (`EUREKA_USER` / `EUREKA_PASSWORD`) lists the instances, and `curl localhost:8080/bookings/ping` answers through the gateway. Stop one booking instance: GET requests keep working on the other.
+
+Port already taken (e.g. by another project on 8080–8082)? Start that module with `SERVER_PORT=<free port>`; if it is the gateway, also change `VITE_API_BASE_URL` for the frontend.
+
+## API gateway
+
+| Concern | Setting |
+|---|---|
+| Routing | `lb://<service>` through Eureka; routes in `api-gateway/src/main/resources/application.yml` |
+| Rate limit (BE-U04) | Scope: per provider (per client IP before sign-in), all routes together. Threshold: **100 requests in any 60 s** (sliding window). Login and register: **20 per 60 s per IP**. Over the limit: `429` with `Retry-After`. State in Cache Redis `request_rate_limiter.*`. |
+| Login circuit breaker | 10-call window, opens at 50 % failures (5xx and timeouts only; `401` is not a failure), 30 s open, 3 trial calls. Open: `503 SERVICE_UNAVAILABLE`. |
+| No instance / service down | `503 SERVICE_UNAVAILABLE` in the standard error format. GET requests retry another instance. |
+| Trace ID | `X-Trace-Id` created if missing, passed to the service and returned to the client |
+| CORS | `GATEWAY_ALLOWED_ORIGINS` (default `http://localhost:5173`), credentials allowed |
+| Access token | `GATEWAY_AUTH_ENABLED=false` until account-service issues tokens. When on: `Authorization: Bearer <JWE>`, else `401`. Any client-sent `X-Provider-Id` is always removed. |
+
+**Token format (for account-service):** compact JWE, `alg=dir`, `enc=A256GCM`, key = base64-decoded `JWE_ENCRYPTION_KEY` (32 bytes). Claims: `sub` = provider ID (forwarded as `X-Provider-Id`), `jti` (revoke by setting `revoked:{jti}` in Auth Redis with a TTL until `exp`), `exp`, `iat`. Public paths without a token: `/auth/login`, `/auth/register`, `/auth/refresh`, `/auth/activate/**`, `/auth/sso/**`, `/webhooks/**`.
 
 ## Build
 
@@ -119,3 +150,7 @@ pp:
 ## Build order
 
 `common` → `discovery-server` → `api-gateway` → services.
+
+## Adding a table
+
+Write `V2__<what>.sql` next to the service's `V1__baseline.sql` (sharded services: in `db/migration/shard` for per-shard tables, `db/migration/global` for global ones). Never edit a migration that is already on `main`.

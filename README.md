@@ -91,7 +91,7 @@ cd backend
 ./mvnw test            # unit tests only, no Docker needed
 ```
 
-See [backend/README.md](backend/README.md) for conventions and the shared `common` module.
+Run the services: see [backend/README.md](backend/README.md#run-locally) (discovery-server first, then the gateway and services; the gateway answers on http://localhost:8080). It also covers conventions, the gateway rules and the shared `common` module.
 
 ## Local vs production
 
