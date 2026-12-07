@@ -1,0 +1,4 @@
+user default on nopass resetkeys resetchannels -@all +ping
+user admin on >${REDIS_ADMIN_PASSWORD} ~* &* +@all
+user account-service on >${AUTH_REDIS_ACCOUNT_PASSWORD} resetchannels ~revoked:* ~refresh:* ~lockout:* ~shard:* -@all +@read +@write +@string +@hash +@set +@sortedset +@list +@keyspace +@transaction +@scripting +@connection -@dangerous +info
+user api-gateway on >${AUTH_REDIS_GATEWAY_PASSWORD} resetchannels %R~revoked:* -@all +@read +@connection +info

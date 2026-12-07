@@ -1,0 +1,17 @@
+# Normalise line endings in the repo
+* text=auto
+
+# Shell scripts run inside Linux containers: must stay LF on every OS
+*.sh   text eol=lf
+mvnw   text eol=lf
+*.acl.template text eol=lf
+
+# Windows scripts
+*.cmd  text eol=crlf
+*.bat  text eol=crlf
+
+# Binary
+*.png  binary
+*.jpg  binary
+*.pdf  binary
+*.jar  binary

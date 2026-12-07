@@ -1,0 +1,87 @@
+package com.roomscanner.pp.gateway;
+
+import com.nimbusds.jose.EncryptionMethod;
+import com.nimbusds.jose.JWEAlgorithm;
+import com.nimbusds.jose.JWEHeader;
+import com.nimbusds.jose.crypto.DirectEncrypter;
+import com.nimbusds.jwt.EncryptedJWT;
+import com.nimbusds.jwt.JWTClaimsSet;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.util.Base64;
+import java.util.Date;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+
+/** The token check switched on: JWE {@code dir} + {@code A256GCM}, revocation on Auth Redis. */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+class GatewayAuthIT extends GatewayTestSupport {
+
+    static final byte[] KEY = new byte[32];
+
+    static {
+        new SecureRandom().nextBytes(KEY);
+    }
+
+    @DynamicPropertySource
+    static void auth(DynamicPropertyRegistry registry) {
+        registry.add("pp.gateway.auth.enabled", () -> "true");
+        registry.add("pp.gateway.auth.encryption-key", () -> Base64.getEncoder().encodeToString(KEY));
+    }
+
+    static String token(String providerId, String jti, Instant expiresAt) throws Exception {
+        JWTClaimsSet claims = new JWTClaimsSet.Builder()
+                .subject(providerId).jwtID(jti).issueTime(new Date()).expirationTime(Date.from(expiresAt)).build();
+        EncryptedJWT jwt = new EncryptedJWT(new JWEHeader(JWEAlgorithm.DIR, EncryptionMethod.A256GCM), claims);
+        jwt.encrypt(new DirectEncrypter(KEY));
+        return jwt.serialize();
+    }
+
+    @Test
+    void validTokenForwardsTheProviderId() throws Exception {
+        String provider = UUID.randomUUID().toString();
+        client.get().uri("/bookings/ping")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token(provider, "jti-1", Instant.now().plusSeconds(900)))
+                .header(GatewayHeaders.PROVIDER_ID, "spoofed")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody().jsonPath("$.provider").isEqualTo(provider);
+    }
+
+    @Test
+    void missingTokenIs401InTheStandardFormat() {
+        client.get().uri("/bookings/ping").exchange()
+                .expectStatus().isUnauthorized()
+                .expectBody()
+                .jsonPath("$.error.code").isEqualTo("UNAUTHORIZED")
+                .jsonPath("$.error.httpStatus").isEqualTo(401)
+                .jsonPath("$.error.requestId").exists();
+    }
+
+    @Test
+    void expiredOrForgedTokensAre401() throws Exception {
+        client.get().uri("/bookings/ping")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token("p1", "jti-2", Instant.now().minusSeconds(1)))
+                .exchange().expectStatus().isUnauthorized();
+        client.get().uri("/bookings/ping")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer not-a-token")
+                .exchange().expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void revokedTokenIs401() throws Exception {
+        REDIS.execInContainer("redis-cli", "SET", "revoked:jti-3", "1");
+        client.get().uri("/bookings/ping")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token("p1", "jti-3", Instant.now().plusSeconds(900)))
+                .exchange().expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void loginNeedsNoToken() {
+        client.post().uri("/auth/login").exchange().expectStatus().isOk();
+    }
+}

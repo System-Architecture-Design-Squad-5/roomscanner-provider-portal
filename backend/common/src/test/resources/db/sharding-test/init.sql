@@ -1,0 +1,3 @@
+CREATE SCHEMA shard_vn;
+CREATE SCHEMA shard_sg;
+CREATE SCHEMA global;

@@ -1,0 +1,8 @@
+user default on nopass resetkeys resetchannels -@all +ping
+user admin on >${REDIS_ADMIN_PASSWORD} ~* &* +@all
+user api-gateway on >${CACHE_REDIS_GATEWAY_PASSWORD} resetchannels ~request_rate_limiter.* -@all +@read +@write +@string +@sortedset +@keyspace +@scripting +@connection -@dangerous +info
+user catalogue-search-service on >${CACHE_REDIS_CATALOGUE_PASSWORD} resetchannels ~search:* ~geo:* ~rating:* ~pending:* ~processed:* -@all +@read +@write +@string +@hash +@set +@sortedset +@list +@keyspace +@transaction +@scripting +@connection -@dangerous +info
+user booking-payment-service on >${CACHE_REDIS_BOOKING_PASSWORD} resetchannels ~idem:* ~hold:* ~quote:* ~pending:* ~processed:* &__keyevent@*__:expired -@all +@read +@write +@string +@hash +@set +@sortedset +@list +@keyspace +@transaction +@scripting +@pubsub +@connection -@dangerous +info
+user pricing-discount-service on >${CACHE_REDIS_PRICING_PASSWORD} resetchannels ~pricing:* ~processed:* -@all +@read +@write +@string +@hash +@keyspace +@transaction +@connection -@dangerous +info
+user event-notification-service on >${CACHE_REDIS_EVENT_PASSWORD} resetchannels ~event:* ~pending:* ~processed:* -@all +@read +@write +@string +@hash +@keyspace +@transaction +@connection -@dangerous +info
+user pms-subscription-service on >${CACHE_REDIS_PMS_PASSWORD} resetchannels ~pms:* ~pending:* ~processed:* -@all +@read +@write +@string +@hash +@keyspace +@transaction +@connection -@dangerous +info

@@ -1,0 +1,124 @@
+SEDA Milestone 2 2026
+Criteria	Ratings	Pts
+This criterion is linked to a Learning OutcomeUX & UI Implementation
+(1) UX/UI Implementation satisfies the functional and non-functional requirements of Levels 1, 2, and 3
+(2) UX/UI Implementation consistently satisfies Nielsen design heuristics and/or makes appropriate trade-offs;
+(3) UX/UI Implementation applies appropriate UI
+Design Patterns in (but not limited to) Navigation, Page Layout, and Interaction.
+(4) The frontend architecture adheres to recommended practices on Componentization and Headless Component. This apply to both React and Vanilla HTML, CSS, and Javascript
+6 to >4.8 pts
+Excellent
+(1) The UX/UI satisfies the requirements of all three Levels to an outstanding quality with responsive design for mobile and desktop devices. (2) UX/UI Implementation consistently satisfies more than 7 Nielsen design heuristics and/or makes appropriate trade-offs (3) UX/UI Implementation applies highly interactive and effective UI Design Patterns that promote Usability to an outstanding quality while presenting data appropriately and aesthetically.
+4.8 to >3.6 pts
+Good
+(1) The UX/UI satisfies all the requirements of Levels Simplex, Medium, or a mixture of partially implemented Simplex, Medium, and Ultimo Levels to a remarkable quality with responsive design for mobile and desktop devices. However, numerous minor functional flaws exist in the UX/UI design. (2) UX/UI Implementation consistently satisfies up to 6 Nielsen design heuristics and/or makes appropriate trade-offs with sufficient justification in the report; (3) UX/UI Implementation applies interactive and optimal UI Design Patterns that promote Usability to a recognizable quality while presenting data sufficiently. (4) The frontend architecture promotes Code Reusability with clear Separation of Concerns in terms of representation (HTML), styling (CSS), and service request or interaction (Javascript). However, there exist several inconsistencies in the implementation. The code is overall maintainable and easily readable.
+3.6 to >3.0 pts
+Fair
+(1) The UX/UI satisfies the requirements of Levels Simplex and Medium to an acceptable quality with an appropriate responsive design for mobile or desktop devices, but not both. However, numerous minor functional flaws exist in the UX/UI design. (2) UX/UI Implementation consistently satisfies up to 4 Nielsen design heuristics and/or makes appropriate trade-offs with sufficient justification in the report; (3) UX/UI Implementation sufficiently applies UI Design Patterns that cater Usability to an acceptable quality while presenting the minimum data requirements. (4) The frontend architecture considers Code Reusability and Separation of Concerns in terms of representation (HTML), styling (CSS), and service request or interaction (Javascript). However, there exist significant issues or inconsistencies in the implementation. The code is hardly maintainable or readable without consistent or clear code formatting standards.
+3 to >0.0 pts
+Poor
+(1) The UX/UI satisfies several requirements of Level Simplex. (2) UX/UI Implementation consistently satisfies up to 2 Nielsen design heuristics and/or makes appropriate trade-offs with sufficient justification in the report; (3) UX/UI Implementation insufficiently applies UI Design Patterns that cater Usability to a below-average quality while presenting the minimum data requirements. (4) The frontend architecture does not consider Code Reusability and Separation of Concerns in terms of representation (HTML), styling (CSS), and service request or interaction (Javascript). The code has no investment in maintainability or readability.
+0 pts
+No marks
+Insufficient for Poor category.
+6 pts
+This criterion is linked to a Learning OutcomeArchitecture Design
+(1) The Final UML Component / C4 Component Diagram reflects the correct architecture of the system
+(2) The backend architecture adheres to an appropriate pattern, e.g., Spring Boot, with a clear separation of Presentation, Business Logic, Persistence, and Data Access for every service provided by the backend. The modularization of other backend components fosters low coupling, high cohesion, encapsulation, with a clear separation of concerns.
+(3) The frontend architecture promotes the React Componentization and Headless Component, fostering Reusability with a consistent Separation of Concerns in terms of representation (JSX/HTML+CSS), API call and event interaction (Javascript/Typescript). Other components for configuration are seamlessly integrated into other components. Overall, the code is highly maintainable and easily readable.
+(4) The maintainability, robustness, flexibility, and scalability of the proposed architecture design.
+7 to >5.6 pts
+Excellent
+(1) The backend architecture adheres to the architecture requirements stated in Level Ultimo. The microservice design patterns are combined with messaging to provide cross-service communication. Each microservice has a clear separation of Presentation, Business Logic, Persistence, and Data Access for every service provided by the backend. The modularization of all microservices fosters seamless integration with low coupling, high cohesion, encapsulation, and an optimized bounded context (2) The frontend architecture separates and seamlessly integrates the presentation, event handling, and backend service concerns with respect to Headless Component architecture. (4) The architecture optimizes the maintainability, robustness, flexibility, and scalability of the system.
+5.6 to >4.9 pts
+Good
+(1) The backend architecture adheres to the architecture requirements stated in Level Medium. The Modular Monolith design patterns has a clear separation of Presentation, Business Logic, Persistence, and Data Access for every service provided by the backend. The Presentation layer cannot access the Persistence layer of the same module. Cross-modules communications ONLY occur via Interface and Data Transfer Objects to reveal only necessary data. The modularization of all backend components address low coupling, high cohesion, encapsulation, and a clear separation of concerns. (2) The frontend architecture applies componentized UI, with each UI element separates the presentation, event handling, and backend API calls with minor inconsistencies or flaws. (3) The architecture consider maintainability, robustness, flexibility, and scalability of the system with minor issues.
+4.9 to >3.5 pts
+Fair
+(1) The backend architecture adheres to the architecture requirements stated in Level Simplex. The N-Tier Architecture has a clear separation of Presentation, Business Logic, Persistence, and Data Access Layers. The modularization of all backend components consistently address three of the following principles: low coupling, high cohesion, encapsulation, and a clear separation of concerns. (2) The frontend architecture separate the presentation and API Calls. Configuration and shared UI components are separated and integrated into other components, yet there are numerous local configurable options that can be defined globally. (3) The architecture consider at least two aspects of maintainability, robustness, flexibility, and scalability of the system.
+3.5 to >0.0 pts
+Poor
+(1) The backend architecture does not adhere to any level requirement. There is no clear separation of Presentation, Business Logic, Persistence, and Data Access for every service provided by the backend. The modularization of all backend components insufficiently address the following principles: low coupling, high cohesion, encapsulation, and a clear separation of concerns. (2) The frontend architecture does not separate the presentation, event handling, and API calls. Global configuration options and shared UI components are repeatedly defined into other components. (3) The architecture insufficiently consider maintainability, robustness, flexibility, and scalability of the system.
+0 pts
+No marks
+No Architecture is correctly applied or no submission
+7 pts
+This criterion is linked to a Learning OutcomeBackend Programming
+(1) The implementation enables the functionality of
+each Level;
+(2) The program does not contain error, does not crash,
+and does not unexpectantly terminate.
+(3) Code is clean and easy to read and understand.
+6 to >4.8 pts
+Excellent
+(1) The implementation of the backend enables all of the functionality of all Levels to an outstanding quality. (2) Java program does not contain errors, does not crash, and does not unexpectantly terminate. (3) Code adheres to the SOLID principle and Encapsulation at an excellent quality. (4) Code is beautiful and easy to read and understand.
+4.8 to >4.2 pts
+Good
+(1) The implementation of the backend enables all of the functionality of Levels Simplex and Medium, possibly some of level Ultimo, to a satisfactory quality. (2) Backend program does not crash or unexpectantly terminate for Levels Simplex and Medium, but may contain minor errors. (3) Code adheres to most criteria of the SOLID principle and Encapsulation at an satisfactory quality, with several issues or inconsistencies (4) Code is quite clean and easy to read and understand.
+4.2 to >3.0 pts
+Fair
+(1) The implementation of the backend enables all of the functionality of Levels Simplex to a satisfactory quality, or a mixture of partially completed Simplex and Medium features. (2) Java program does not crash or unexpectantly terminate for Levels Simplex features, but may contain errors. (3) Code adheres to at least the Single Responsibility and Dependency Inversion criteria of the SOLID principle, with several repetitive issues or inconsistencies. (4) Some code is not easy to read and understand or is not clean.
+3 to >0.0 pts
+Poor
+(1) The implementation of the Java program enables all of the functionality of Level 1 to a satisfactory quality. (2) Java program does not crash or unexpectantly terminate for Level 1, but may contain errors. (3) Code adheres to at least the Single Responsibility OR Dependency Inversion criteria of the SOLID principle, with several repetitive issues or inconsistencies. (4) Code is hard to read and understand or code is not clean.
+0 pts
+No marks
+The backend does not run
+6 pts
+This criterion is linked to a Learning OutcomeTeamwork
+IMPORTANT NOTE: The proportion of individual contribution AFFECTS THEIR GRADES in other marking criteria. For example, if a student does not contribute to the Architecture Design, they will get 0 point for the Architecture Design section.
+
+Note that a student can choose to contribute ONLY in the FRONTEND or BACKEND of the system. Thus they will receive the points in those two sections CORRESPONDING TO THEIR CONTRIBUTION LEVEL. For example, if a person contributed approximately 50% of the team's average contribution effort, they will receive 50% of the team's grade on the Backend, and 50% of the Frontend grade.
+4 to >3.2 pts
+Excellent
+(1) Team has completed Contribution Document. (2) Team member has significant activity, and regular completion of tasks over the entire course of the assessment. (3) Team members excellently leverages the features of GitHub and a Project Management Tool
+3.2 to >2.0 pts
+Good
+(1) Team has completed Contribution Document. (2) Team member has some lack of regular activity, and/or late completion of tasks at times during the assessment. (3) Team members sufficiently use GitHub and a Project Management Tool
+2 to >0.0 pts
+Poor
+(1) Team may not have completed Contribution Document. (2) Team member has sporadic or late activity, and/or an untimely completion of tasks. (3) Team members rarely use GitHub or a Project Management Tool
+0 pts
+NN
+Insufficient or No Participation in the Software Development Project
+4 pts
+This criterion is linked to a Learning OutcomeAPI Integration
+1) API Feature Completeness: The team must deliver a comprehensive set of API features that facilitate effective integration and usage by other teams.
+
+2) Data Exposure and Relevance: The API must expose only the necessary data, ensuring that all attributes are relevant and free from redundancy or unused elements.
+
+3) Consistency in Naming and Methods: API endpoints and HTTP methods must follow a consistent naming convention and adhere to standard practices for clarity and ease of use.
+2 to >1.6 pts
+Excellent
+1) API Feature Completeness: The team must deliver a comprehensive set of API features of all 3 Levels that facilitate effective integration and usage by other teams. 2) Data Exposure and Relevance: The API must expose only the necessary data, ensuring that all attributes are relevant and free from redundancy or unused elements. 3) Consistency in Naming and Methods: API endpoints and HTTP methods must follow a consistent naming convention and adhere to standard practices for clarity and ease of use.
+1.6 to >1.0 pts
+Sufficient
+1) API Feature Completeness: The team must deliver a set of API features of Levels Simplex and Medium, or of all 3 Levels, but some core APIs are developed by the other team. The provided API enables sufficient integration and usage by the other team. 2) Data Exposure and Relevance: The API expose both necessary and unnecessary data, i.e., some attributes are not required by the services of the other team. 3) Consistency in Naming and Methods: API endpoints and HTTP methods follow certain patterns of naming and adhere to standard practices for clarity and ease of use, though there are several inconsistency.
+1 to >0 pts
+Insufficient
+1) API Feature Completeness: The team does not offer APIs to handle core features of level Simplex, or there is no API provided to the other team. 2) Data Exposure and Relevance: The API expose data that is not useful by the services of the other team. 3) Consistency in Naming and Methods: API endpoints and HTTP methods does not follow a recognizable naming convention. It is difficult to reason the usage of the provided APIs as they do not follow a set of rules or standard.
+2 pts
+This criterion is linked to a Learning OutcomeDeployment
+2 to >1.6 pts
+Excellent
+1) The frontend, backend, database, redis cache, Kafka, API Gateway, Service Discovery, and other involved subsystems are Dockerized. 2) Kafka is hosted in a separate physical or virtual machine. 3) To simplify the setup, API Gateway and Service Discovery can operate together in one physical machine, but they are hosted separately from the frontends and backends. 4) In each subsystem, backend microservices must be hosted separately in at least two machines or cloud infrastructures. 5) Bonus if the system is orchestrated with Kubernetes
+1.6 to >1.0 pts
+Sufficient
+1) The frontend and backend systems are deployed in development environment. 2) The two subsystems provide and consume APIs of each other to execute the software features. 3) The frontend, backend, database, redis cache, Kafka, API Gateway, Service Discovery, and other involved subsystems are Dockerized. 4) The components of the subsystem is hosted in one or at most 2 different physical or virtual machines. For example, the backend, frontend, and redis are hosted in one computer, while Kafka, API Gateway, and Service Discovery are hosted in another computer.
+1 to >0 pts
+Insufficient
+1) The system is partially deployed in development environment, or is unable to deploy 2) The subsystems does not provide and consume APIs to and from the other subsystem
+2 pts
+This criterion is linked to a Learning OutcomePresentation
+IMPORTANT NOTE: Members who CANNOT answer the technical questions from the Lecturer will be considered as not participating in the development of the related technical feature. Therefore, their individual grades of other marking criteria WILL BE DEDUCTED with discretion of the Lecturer.
+3 to >2.4 pts
+Excellent
+1) Clarity and Conciseness: The team concisely articulate how the system provide the features requested in the presentation requirements. 2) Team member reasonably explains the system architecture, programming logic, deployment setup, and design decision rationales, including the advantages and drawbacks of the system and subsystem. 3) Presentation Style: a) The presentation draws attention from the audience to follow the motivation and features of the application b) Pace of speech is appropriate, not too fast or slow c) Engaging, non-monotonous speech d) Appropriate use of language, no slang, informal, sexist, racist words or hate speech e) The SQUAD presentation length is within 20 minutes * Role-play in the presentation is highly recommended
+2.4 to >1.5 pts
+Sufficient
+1) Clarity and Conciseness: The team does not clearly explain how the system provide the features requested in the requirements. 2) Team member can reasonably some, but not all aspects related to the system architecture, programming logic, deployment, or design decision rationales, including the advantages and drawbacks of the system and subsystem. 3) Presentation Style: a) Engaging Presentation b) Appropriate pace of speech with occasional flaws c) Speak with emphasis and intonation, but sometimes mixed with monotonous tone d) Appropriate use of language with occasional minor flaws e) Presentation within 21-23 minutes
+1.5 to >0 pts
+Insufficient
+1) Clarity and Conciseness: The team can address a few basic questions on how the system provides the features requested in the requirements. 2) Team member cannot explain the system architecture, programming logic, deployment and design decision rationales, including the advantages and drawbacks of the system and subsystem. 3) Presentation Style: a) Disengaged Presentation b) Too slow or fast pace of speech c) Speak monotonously d) Inappropriate use of language e) Presentation time exceeds 23 minutes
+3 pts
+Total Points: 30

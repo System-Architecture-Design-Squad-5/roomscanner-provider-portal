@@ -1,0 +1,11 @@
+# Running on your laptop: read the repo-root .env (works from the repo root, backend/ or the module folder).
+spring:
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+      - optional:file:../../.env[.properties]
+
+eureka:
+  instance:
+    hostname: localhost

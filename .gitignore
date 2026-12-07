@@ -1,0 +1,42 @@
+# --- Personal working notes (setup plans, decision drafts, notes) ---
+# Never committed. Move a file into docs/ if the team should see it.
+notes/
+.claude/settings.local.json
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# --- Secrets / environment ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Backend (Maven / Java) ---
+target/
+*.class
+*.log
+hs_err_pid*
+
+# --- Frontend (Node / Vite) ---
+node_modules/
+dist/
+coverage/
+*.local
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Draw.io backups ---
+*.drawio.bkp
+*.drawio.dtmp
+
+# Squad API contract: separate repo, cloned locally
+api-contract/

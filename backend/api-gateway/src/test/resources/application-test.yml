@@ -1,0 +1,15 @@
+# Tests: no .env, no Eureka; Redis and services come from the test (GatewayTestSupport).
+eureka:
+  client:
+    enabled: false
+spring:
+  data:
+    redis:
+      username: ""
+      password: ""
+pp:
+  gateway:
+    auth:
+      redis:
+        username: ""
+        password: ""

@@ -1,0 +1,14 @@
+# Running on your laptop: read the repo-root .env (works from the repo root, backend/ or the module folder).
+spring:
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+      - optional:file:../../.env[.properties]
+
+eureka:
+  instance:
+    hostname: localhost
+    # Short heartbeats so the gateway notices a stopped instance quickly (e.g. booking failover demo).
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15

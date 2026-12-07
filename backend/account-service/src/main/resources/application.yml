@@ -1,0 +1,51 @@
+# account-service: Provider accounts, registration, login, JWE issuing and revocation (PP-REG, PP-LOGIN, PP-PROFILE).
+# No secrets here: values come from env vars, or the repo-root .env with the local profile.
+server:
+  port: 8081
+
+spring:
+  application:
+    name: account-service
+  profiles:
+    default: local
+  datasource:
+    url: ${ACCOUNT_DB_URL}
+    username: ${ACCOUNT_DB_USER}
+    password: ${ACCOUNT_DB_PASSWORD}
+  # Flyway: db/migration/shard (every shard schema) and db/migration/global, run by common's ShardedFlywayRunner.
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  data:
+    redis:                                   # Auth Redis: revocation, refresh sessions, lockout, shard directory
+      host: ${AUTH_REDIS_HOST:localhost}
+      port: ${AUTH_REDIS_PORT:6379}
+      username: account-service
+      password: ${AUTH_REDIS_ACCOUNT_PASSWORD}
+
+pp:
+  kafka:
+    squad:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+      security-protocol: ${KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
+      sasl-username: ${KAFKA_SASL_USERNAME:}
+      sasl-password: ${KAFKA_SASL_PASSWORD:}
+  sharding:                                  # shard = hash(email) % 2
+    enabled: true
+    shards: [shard_0, shard_1]
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://${EUREKA_USER}:${EUREKA_PASSWORD}@${EUREKA_HOST:localhost}:${EUREKA_PORT:8761}/eureka/
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  pattern:
+    level: "%5p [%X{traceId:-}]"
