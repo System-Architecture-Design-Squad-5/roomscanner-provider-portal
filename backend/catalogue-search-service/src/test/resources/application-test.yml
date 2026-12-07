@@ -6,6 +6,10 @@ management:
   health:
     redis:
       enabled: false
+pp:
+  kafka:
+    squad:
+      auto-startup: false     # no broker in these tests; *KafkaIT turns it on with a Kafka container
 EUREKA_USER: test
 EUREKA_PASSWORD: test
 CACHE_REDIS_CATALOGUE_PASSWORD: test

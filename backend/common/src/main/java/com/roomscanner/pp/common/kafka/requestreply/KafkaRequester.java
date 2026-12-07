@@ -233,7 +233,6 @@ public class KafkaRequester implements AutoCloseable {
             if (!isCurrent(f, attempt)) {
                 return;
             }
-            f.lastFailure = reason;
             int next = attempt + 1;
             RetryPolicy policy = f.request.policy();
             if (next > policy.maxAttempts()) {
@@ -360,7 +359,6 @@ public class KafkaRequester implements AutoCloseable {
         Envelope<JsonNode> current;
         boolean done;
         boolean resendScheduled;
-        String lastFailure;
         volatile ScheduledFuture<?> poller;
 
         InFlight(KafkaRequest request, String key, Envelope<JsonNode> first) {

@@ -95,6 +95,9 @@ public class PpKafkaProperties {
         /** Consumer threads per listener. Topics have 6 partitions. */
         private int listenerConcurrency = 1;
 
+        /** Start {@code @KafkaListener}s with the application. Tests without a broker set this to false. */
+        private boolean autoStartup = true;
+
         /** Local retries before a record goes to {@code <topic>.dlq} (the contract says 3). */
         private int localRetries = 3;
 
@@ -118,6 +121,14 @@ public class PpKafkaProperties {
 
         public void setEnabled(boolean enabled) {
             this.enabled = enabled;
+        }
+
+        public boolean isAutoStartup() {
+            return autoStartup;
+        }
+
+        public void setAutoStartup(boolean autoStartup) {
+            this.autoStartup = autoStartup;
         }
 
         public String getBootstrapServers() {

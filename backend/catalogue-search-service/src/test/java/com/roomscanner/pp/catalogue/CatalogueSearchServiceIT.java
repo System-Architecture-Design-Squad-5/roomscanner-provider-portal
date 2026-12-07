@@ -28,6 +28,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 class CatalogueSearchServiceIT {
 
     @Container
+    @SuppressWarnings("resource") // the with...() call returns the same container; @Testcontainers stops it
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
             .withInitScript("test-schemas.sql");
 

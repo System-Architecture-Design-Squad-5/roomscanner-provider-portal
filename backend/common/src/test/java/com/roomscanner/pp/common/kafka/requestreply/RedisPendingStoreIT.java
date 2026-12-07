@@ -21,6 +21,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 class RedisPendingStoreIT {
 
     @Container
+    @SuppressWarnings("resource") // the with...() call returns the same container; @Testcontainers stops it
     static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7-alpine").withExposedPorts(6379);
 
     private static LettuceConnectionFactory connections;
