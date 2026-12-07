@@ -21,6 +21,7 @@ Reviewer: @<!-- reviewer assigned on the task -->
 
 - [ ] Definition of Done on the task is met
 - [ ] Builds and runs locally
+- [ ] CI is green
 - [ ] No secrets or real `.env` values committed
 - [ ] Kafka messages follow the squad API contract, or the change is agreed with CP
 - [ ] Diagrams in `docs/` updated if the architecture or data model changed

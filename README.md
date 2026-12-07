@@ -104,6 +104,18 @@ npm run lint && npm test && npm run build
 
 The frontend reads `VITE_*` from the same repo-root `.env`. More in [frontend/README.md](frontend/README.md).
 
+## CI
+
+GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on every pull request and every push to `main`:
+
+| Job | Runs when | Commands |
+|---|---|---|
+| Backend | `backend/**` changed | `./mvnw -B verify` on JDK 21 (unit + Testcontainers integration tests) |
+| Frontend | `frontend/**` changed | `npm ci`, `lint`, `format:check`, `test`, `build` on Node 22 |
+| **CI result** | always | Fails if any job above failed. **This is the only required check** in branch protection. |
+
+A job that is not needed shows as "skipped", which counts as passed. Run the same commands locally before pushing. Failed backend runs attach the test reports as an artifact (`backend-test-reports`).
+
 ## Local vs production
 
 | Concern | Local | Production (Machines 1–5) |
