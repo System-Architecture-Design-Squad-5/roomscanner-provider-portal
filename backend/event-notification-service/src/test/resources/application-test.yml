@@ -1,0 +1,11 @@
+# Tests: no .env, no Eureka. The database comes from Testcontainers (see *IT).
+eureka:
+  client:
+    enabled: false
+management:
+  health:
+    redis:
+      enabled: false
+EUREKA_USER: test
+EUREKA_PASSWORD: test
+CACHE_REDIS_EVENT_PASSWORD: test
