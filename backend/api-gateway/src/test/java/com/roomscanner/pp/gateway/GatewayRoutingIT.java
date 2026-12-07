@@ -29,7 +29,17 @@ class GatewayRoutingIT extends GatewayTestSupport {
         String trace = UUID.randomUUID().toString();
         client.get().uri("/bookings/ping").header(GatewayHeaders.TRACE_ID, trace).exchange()
                 .expectStatus().isOk()
+                .expectHeader().valuesMatch(GatewayHeaders.TRACE_ID, trace) // exactly one value
                 .expectBody().jsonPath("$.trace").isEqualTo(trace);
+    }
+
+    @Test
+    void corsLetsTheFrontendReadTraceIdAndRetryAfter() {
+        client.get().uri("/accounts/ping").header("Origin", "http://localhost:5173").exchange()
+                .expectStatus().isOk()
+                .expectHeader().valueEquals("Access-Control-Allow-Origin", "http://localhost:5173")
+                .expectHeader().value("Access-Control-Expose-Headers",
+                        exposed -> assertThat(exposed).contains("X-Trace-Id", "Retry-After"));
     }
 
     @Test

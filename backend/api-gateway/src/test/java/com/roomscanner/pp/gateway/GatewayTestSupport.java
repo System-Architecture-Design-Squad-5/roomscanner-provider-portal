@@ -21,6 +21,7 @@ import reactor.netty.http.server.HttpServer;
 @ActiveProfiles("test")
 abstract class GatewayTestSupport {
 
+    @SuppressWarnings("resource") // the with...() call returns the same container; @Testcontainers stops it
     static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7-alpine").withExposedPorts(6379);
     static final AtomicInteger LOGIN_STATUS = new AtomicInteger(200);
     static final AtomicInteger LOGIN_CALLS = new AtomicInteger();
@@ -33,7 +34,10 @@ abstract class GatewayTestSupport {
                     LOGIN_CALLS.incrementAndGet();
                     return res.status(LOGIN_STATUS.get()).send();
                 })
-                .get("/**", (req, res) -> res.header("Content-Type", "application/json").sendString(Mono.just(
+                .get("/**", (req, res) -> res.header("Content-Type", "application/json")
+                        // Like the real services: echo the trace ID (the gateway must not send it twice).
+                        .header(GatewayHeaders.TRACE_ID, req.requestHeaders().get(GatewayHeaders.TRACE_ID))
+                        .sendString(Mono.just(
                         "{\"path\":\"" + req.uri() + "\",\"provider\":\"" + req.requestHeaders().get(GatewayHeaders.PROVIDER_ID)
                                 + "\",\"trace\":\"" + req.requestHeaders().get(GatewayHeaders.TRACE_ID) + "\"}"))))
                 .bindNow();
