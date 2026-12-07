@@ -62,7 +62,7 @@ Each folder has its own README. The architecture diagrams are in [docs/milestone
 | JDK | **21** (Temurin) | Set `JAVA_HOME` to 21; newer JDKs are not tested. `./mvnw` uses `JAVA_HOME`. |
 | Maven | via `backend/mvnw` (3.9.11) | No local Maven install needed |
 | Spring Boot / Spring Cloud | 3.5.x / 2025.0.x | Must move together. Set in `backend/pom.xml`. |
-| Node.js | 22 LTS | Frontend, npm |
+| Node.js | 22 LTS (≥ 22.12, see `frontend/.nvmrc`) | Frontend, npm |
 | Docker | Compose v2 | Local infra and Testcontainers |
 
 ## Quick start: local infrastructure
@@ -92,6 +92,17 @@ cd backend
 ```
 
 Run the services: see [backend/README.md](backend/README.md#run-locally) (discovery-server first, then the gateway and services; the gateway answers on http://localhost:8080). It also covers conventions, the gateway rules and the shared `common` module.
+
+## Quick start: frontend
+
+```bash
+cd frontend
+npm ci                 # exact versions from package-lock.json
+npm run dev            # http://localhost:5173, calls the gateway at VITE_API_BASE_URL
+npm run lint && npm test && npm run build
+```
+
+The frontend reads `VITE_*` from the same repo-root `.env`. More in [frontend/README.md](frontend/README.md).
 
 ## Local vs production
 
