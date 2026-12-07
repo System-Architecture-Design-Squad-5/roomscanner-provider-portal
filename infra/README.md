@@ -61,7 +61,7 @@ psql "postgresql://booking_svc:<password>@localhost:5432/booking_db" -c '\dn'
 |---|---|---|
 | auth-redis | `account-service` | `revoked:`, `refresh:`, `lockout:`, `shard:` |
 | auth-redis | `api-gateway` | `revoked:` (read-only) |
-| cache-redis | `api-gateway` | `request_rate_limiter.` |
+| cache-redis | `api-gateway` | `request_rate_limiter.` (sorted sets: sliding-window rate limit) |
 | cache-redis | `catalogue-search-service` | `search:`, `geo:`, `rating:`, `pending:`, `processed:` |
 | cache-redis | `booking-payment-service` | `idem:`, `hold:`, `quote:`, `pending:`, `processed:` + `__keyevent@*__:expired` |
 | cache-redis | `pricing-discount-service` | `pricing:`, `processed:` |

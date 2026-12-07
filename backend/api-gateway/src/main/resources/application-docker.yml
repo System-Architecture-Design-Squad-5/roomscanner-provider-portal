@@ -1,0 +1,4 @@
+# Running in a container (Machine 4). Env vars come from the container definition.
+eureka:
+  instance:
+    prefer-ip-address: true

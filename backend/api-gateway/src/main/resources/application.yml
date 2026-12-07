@@ -1,0 +1,144 @@
+# api-gateway: the frontend's only entry point (BE-U06 to BE-U08). No secrets here.
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  profiles:
+    default: local
+  data:
+    redis:                                   # Cache Redis: rate-limit buckets
+      host: ${CACHE_REDIS_HOST:localhost}
+      port: ${CACHE_REDIS_PORT:6380}
+      username: api-gateway
+      password: ${CACHE_REDIS_GATEWAY_PASSWORD}
+  cloud:
+    gateway:
+      server:
+        webflux:
+          globalcors:
+            add-to-simple-url-handler-mapping: true
+            cors-configurations:
+              '[/**]':
+                allowed-origins: ${GATEWAY_ALLOWED_ORIGINS:http://localhost:5173}
+                allowed-methods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+                allowed-headers: "*"
+                exposed-headers: [X-Trace-Id, X-RateLimit-Remaining]
+                allow-credentials: true            # refresh-token cookie
+                max-age: 3600
+
+          # Rate limits (BE-U04): sliding window, at most `limit` requests in any `window`.
+          # Over the limit: 429 + Retry-After. See ratelimit/SlidingWindowRateLimiter.
+          routes:
+            - id: account-login                    # login/register: 20 / 60 s per IP + circuit breaker
+              uri: lb://account-service
+              predicates:
+                - Path=/auth/login,/auth/register
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@loginIpKeyResolver}"
+                    rate-limiter: "#{@slidingWindowRateLimiter}"
+                    sliding-window-rate-limiter.limit: 20
+                    sliding-window-rate-limiter.window: 60s
+                - name: CircuitBreaker
+                  args:
+                    name: login
+                    fallbackUri: forward:/fallback/unavailable
+                    statusCodes: [500, 502, 503, 504]   # 401 wrong password is NOT a failure
+
+            - id: account
+              uri: lb://account-service
+              predicates:
+                - Path=/auth/**,/accounts/**
+              filters:
+                - &provider-rate-limit
+                  name: RequestRateLimiter         # 100 / 60 s per provider
+                  args:
+                    key-resolver: "#{@providerKeyResolver}"
+                    rate-limiter: "#{@slidingWindowRateLimiter}"
+                    sliding-window-rate-limiter.limit: 100
+                    sliding-window-rate-limiter.window: 60s
+                - &retry-get
+                  name: Retry                      # GET only: try another instance if one is down
+                  args:
+                    retries: 2
+                    methods: GET
+                    series: ""
+                    exceptions: java.io.IOException,org.springframework.cloud.gateway.support.TimeoutException
+
+            - id: catalogue
+              uri: lb://catalogue-search-service
+              predicates:
+                - Path=/branches/**,/rooms/**,/search/**,/ratings/**
+              filters: [*provider-rate-limit, *retry-get]
+
+            - id: booking
+              uri: lb://booking-payment-service
+              predicates:
+                - Path=/bookings/**,/quotes/**,/webhooks/stripe,/webhooks/paypal
+              filters: [*provider-rate-limit, *retry-get]
+
+            - id: pricing
+              uri: lb://pricing-discount-service
+              predicates:
+                - Path=/discounts/**
+              filters: [*provider-rate-limit, *retry-get]
+
+            - id: pms
+              uri: lb://pms-subscription-service
+              predicates:
+                - Path=/pms/**,/webhooks/stripe-subscription
+              filters: [*provider-rate-limit, *retry-get]
+
+    loadbalancer:
+      cache:
+        ttl: 5s                                    # notice a stopped instance quickly
+
+pp:
+  gateway:
+    auth:
+      enabled: ${GATEWAY_AUTH_ENABLED:false}       # switch on when account-service issues tokens
+      encryption-key: ${JWE_ENCRYPTION_KEY:}
+      public-paths:
+        - /auth/login
+        - /auth/register
+        - /auth/refresh
+        - /auth/activate/**
+        - /auth/sso/**
+        - /webhooks/**
+        - /fallback/**
+      redis:                                       # Auth Redis: revoked:{jti}, read-only
+        host: ${AUTH_REDIS_HOST:localhost}
+        port: ${AUTH_REDIS_PORT:6379}
+        username: api-gateway
+        password: ${AUTH_REDIS_GATEWAY_PASSWORD:}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      login:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+  timelimiter:
+    instances:
+      login:
+        timeout-duration: 5s
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://${EUREKA_USER}:${EUREKA_PASSWORD}@${EUREKA_HOST:localhost}:${EUREKA_PORT:8761}/eureka/
+    registry-fetch-interval-seconds: 5
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
