@@ -1,0 +1,54 @@
+# pms-subscription-service: PMS subscription (USD 200) and, later, the cross-squad PMS integration (PP-PMS).
+# No secrets here: values come from env vars, or the repo-root .env with the local profile.
+server:
+  port: 8086
+
+spring:
+  application:
+    name: pms-subscription-service
+  profiles:
+    default: local
+  datasource:
+    url: ${PMS_DB_URL}
+    username: ${PMS_DB_USER}
+    password: ${PMS_DB_PASSWORD}
+  # Flyway: db/migration (public schema).
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  data:
+    redis:                                   # Cache Redis
+      host: ${CACHE_REDIS_HOST:localhost}
+      port: ${CACHE_REDIS_PORT:6380}
+      username: pms-subscription-service
+      password: ${CACHE_REDIS_PMS_PASSWORD}
+
+pp:
+  kafka:
+    squad:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+      security-protocol: ${KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
+      sasl-username: ${KAFKA_SASL_USERNAME:}
+      sasl-password: ${KAFKA_SASL_PASSWORD:}
+    pms:                                     # Shared PMS broker: off until PMS phase B
+      enabled: false
+      bootstrap-servers: ${PMS_KAFKA_BOOTSTRAP_SERVERS:localhost:9094}
+      security-protocol: ${PMS_KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
+      sasl-username: ${PMS_KAFKA_SASL_USERNAME:}
+      sasl-password: ${PMS_KAFKA_SASL_PASSWORD:}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://${EUREKA_USER}:${EUREKA_PASSWORD}@${EUREKA_HOST:localhost}:${EUREKA_PORT:8761}/eureka/
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  pattern:
+    level: "%5p [%X{traceId:-}]"
