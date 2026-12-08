@@ -63,18 +63,18 @@ Open topic `rs.search.response.v1` → **Messages**.
 
 ## 4. DLQ: a broken message does not block the topic
 
-1. Produce to `rs.search.request.v1` with key `bad-1` and this value (deliberately not JSON):
+1. Produce to `rs.search.request.v1` with key `c0ffee00-0000-4000-8000-000000000002` and this value (deliberately not JSON):
 
    ```text
    {"this is": not json
    ```
 
-2. Produce the step 3 message again, with every `…0001` at the end of `messageId`, `correlationId` and `traceId` changed to `…0002`.
+2. Produce the step 3 message again with the **same key** `c0ffee00-0000-4000-8000-000000000002`, and with every `…0001` at the end of `messageId`, `correlationId` and `traceId` changed to `…0002`. The same key puts both messages on the same partition, right after each other.
 
 **Expected:**
 
-- Topic `rs.search.request.v1.dlq` has one message with key `bad-1`: `originalEnvelope` (the broken text), `errorReason` (`malformed envelope JSON …`) and `failedAt`. 📸 `4-dlq.png`
-- `rs.search.response.v1` also has the answer for `c0ffee00-…0002`, so the bad message did not block the partition. 📸 `4-next-request-answered.png`
+- Topic `rs.search.request.v1.dlq` has one message with key `c0ffee00-…0002`: `originalEnvelope` (the broken text), `errorReason` (`malformed envelope JSON …`) and `failedAt`. 📸 `4-dlq.png`
+- `rs.search.response.v1` also has the answer for `c0ffee00-…0002`. The broken message was on the same partition just before it, so a bad message does not block the partition. 📸 `4-next-request-answered.png`
 - Consumer group `pp-search-service` has lag 0.
 
 ## If something fails
