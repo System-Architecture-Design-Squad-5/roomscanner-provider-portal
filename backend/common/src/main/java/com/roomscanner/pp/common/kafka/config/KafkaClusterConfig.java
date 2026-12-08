@@ -85,6 +85,7 @@ public final class KafkaClusterConfig {
         ConcurrentKafkaListenerContainerFactory<String, String> factory = new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(consumerFactory);
         factory.setConcurrency(cluster.getListenerConcurrency());
+        factory.setAutoStartup(cluster.isAutoStartup());
         factory.getContainerProperties().setAckMode(ContainerProperties.AckMode.RECORD);
         factory.setCommonErrorHandler(errorHandler);
         return factory;

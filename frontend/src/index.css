@@ -41,6 +41,13 @@ body {
   font-weight: 600;
 }
 
+.shell__status-link {
+  margin-left: auto;
+  margin-right: 1rem;
+  color: #627d98;
+  font-size: 0.875rem;
+}
+
 .shell__user {
   display: flex;
   gap: 0.75rem;
@@ -163,4 +170,28 @@ body {
   color: inherit;
   font-size: 1.25rem;
   cursor: pointer;
+}
+
+.status-table {
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.status-table th,
+.status-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.status--up {
+  color: #047857;
+  font-weight: 600;
+}
+
+.status--down {
+  color: var(--danger);
+  font-weight: 600;
 }
