@@ -16,6 +16,16 @@ Spring Boot 3.5 · Spring Cloud 2025.0 · Java 21 · Maven multi-module. Matches
 
 The six services are skeletons: configuration, Flyway baseline, health check and one `GET <base>/ping` endpoint that proves routing (`/accounts/ping`, `/branches/ping`, `/bookings/ping`, `/discounts/ping`, `/pms/ping`; event-notification: `http://localhost:8085/events/ping`). Delete `web/PingController` once a service has real endpoints.
 
+Kafka listeners so far (skeletons, proven by the [smoke test](../docs/smoke-test/README.md)):
+
+| Service | Topic | Group | Does |
+|---|---|---|---|
+| catalogue-search | `rs.search.request.v1` | `pp-search-service` | Answers CP on `rs.search.response.v1`: empty `SEARCH_PROVIDERS` / `LIST_ROOMS` results, `RESOURCE_NOT_FOUND` for `GET_BRANCH` / `GET_ROOM` until the catalogue has data |
+| booking-payment | `pp.room.events.v1` | `pp-booking-service` | Logs room events |
+| pricing-discount | `pp.room.events.v1` | `pp-pricing-service` | Logs room events |
+
+One consumer group per service: all instances of a service share it, so each message is handled once per service.
+
 ## Run locally
 
 1. Infra up and `.env` filled in (root [README](../README.md#quick-start-local-infrastructure)). Services read the repo-root `.env` themselves (`local` profile), from any working directory.
@@ -137,6 +147,7 @@ pp:
       security-protocol: ${KAFKA_SECURITY_PROTOCOL}      # PLAINTEXT locally, SASL_SSL deployed
       sasl-username: ${KAFKA_SASL_USERNAME:}
       sasl-password: ${KAFKA_SASL_PASSWORD:}
+      auto-startup: true                                 # tests without a broker set false
     pms:
       enabled: false                                     # PMS phase B
   sharding:                                              # account, catalogue, booking only

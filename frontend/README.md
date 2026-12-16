@@ -22,6 +22,8 @@ Node 22 (`nvm use` reads `.nvmrc`).
 
 Imports use the `@/` alias for `src/`: `import { httpClient } from '@/shared/http/httpClient'`.
 
+`/status` (public, link in the header) pings every service through the gateway: the quickest way to check that the backend is up. It goes away together with the backend ping endpoints.
+
 Until account-service issues tokens, sign-in is a stub: the login page has a **Continue as demo provider** button that puts a demo profile in the store (`modules/auth/useAuth.ts`).
 
 ## Layering rule (from the diagram)
@@ -58,7 +60,8 @@ src/
 ├── app/                         # App shell (layout, error boundary, toasts) + route config (React Router)
 │   ├── AppShell  ErrorBoundary  ToastProvider (useToast)
 │   ├── routes.tsx  navigation.ts
-│   └── ProtectedRoute           # signed out → /login, then back to the page
+│   ├── ProtectedRoute           # signed out → /login, then back to the page
+│   └── status/                  # /status smoke-test page (temporary)
 ├── pages/                       # route-level UI (placeholders until each feature is built)
 │   ├── RegisterPage  LoginPage  SsoCallbackPage
 │   ├── ProfilePage  PmsSubscriptionPage
