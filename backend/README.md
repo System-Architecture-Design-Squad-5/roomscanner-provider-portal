@@ -69,6 +69,12 @@ Coverage report: `<module>/target/site/jacoco/index.html`.
 - Every service except discovery-server: Eureka client, Actuator `/actuator/health`, Bean Validation and the `common` module.
 - Tests: `*Test` for unit tests, `*IT` for tests that need Docker.
 
+## Provider account placement
+
+Local registration trims the email and lowercases it with `Locale.ROOT`. Rendezvous hashing scores each stable account shard (`shard_0`, `shard_1`) with `SHA-256(UTF-8 normalized email || 0x00 || UTF-8 shard ID)`. The largest unsigned digest wins; ties go to the lower shard number. Residence country, phone calling code, and host addresses do not affect placement.
+
+Use the same rule when an email change requires recalculating placement. Login uses the existing directory mapping to find the stored account. Adding a shard changes placement for new writes; existing accounts stay on their recorded shards until explicitly migrated.
+
 ## The `common` module
 
 Add the dependency; everything is wired by Spring Boot auto-configuration.
