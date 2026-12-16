@@ -14,6 +14,15 @@ public final class AccountShard {
         return select(normalizedEmail, 0, 1);
     }
 
+    /** Returns a known schema name for SQL statements, where identifiers cannot be bound as parameters. */
+    public static String schemaName(int shardNo) {
+        return switch (shardNo) {
+            case 0 -> "shard_0";
+            case 1 -> "shard_1";
+            default -> throw new IllegalArgumentException("Unknown account shard: " + shardNo);
+        };
+    }
+
     static int select(String normalizedEmail, int... shardIds) {
         if (shardIds.length == 0) {
             throw new IllegalArgumentException("At least one account shard is required");
