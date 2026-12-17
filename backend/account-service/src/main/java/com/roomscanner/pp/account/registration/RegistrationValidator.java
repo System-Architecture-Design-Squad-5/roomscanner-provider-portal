@@ -10,7 +10,6 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/** Validates the local-only registration rules before attempting any persistence. */
 public final class RegistrationValidator {
 
     private static final Set<String> RESIDENCE_COUNTRIES = Set.of(Locale.getISOCountries());
@@ -20,6 +19,14 @@ public final class RegistrationValidator {
     private RegistrationValidator() {
     }
 
+    /**
+     * Reports field errors together. Residence is independent of the phone calling code, and the
+     * password and confirmation are compared without normalization.
+     *
+     * @param input local registration request before normalization
+     * @return validated fields for account creation, without the password confirmation
+     * @throws ApiException if any registration field is invalid
+     */
     public static Validated validate(LocalRegistration input) {
         List<ErrorDetail> errors = new ArrayList<>();
         String email = LoginIdentifiers.normalizeEmail(input.email()).orElse(null);
@@ -65,6 +72,7 @@ public final class RegistrationValidator {
         return value;
     }
 
+    /** Normalized registration data. The password remains plaintext until hashed; do not log it. */
     public record Validated(
             String email,
             String phone,

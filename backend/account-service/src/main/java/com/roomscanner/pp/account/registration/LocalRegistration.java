@@ -1,6 +1,6 @@
 package com.roomscanner.pp.account.registration;
 
-/** Fields submitted to register a local account. Never log a registration request. */
+/** Unvalidated local registration input. Both password fields contain plaintext; do not log this request. */
 public record LocalRegistration(
         String email,
         String phone,

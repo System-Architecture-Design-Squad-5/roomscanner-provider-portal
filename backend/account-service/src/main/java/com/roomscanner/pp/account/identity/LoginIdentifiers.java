@@ -16,6 +16,12 @@ public final class LoginIdentifiers {
     private LoginIdentifiers() {
     }
 
+    /**
+     * Strips surrounding whitespace and lowercases a valid local email using a locale-independent rule.
+     *
+     * @param input supplied email, possibly absent
+     * @return the account lookup key value, or an empty result for absent or invalid input
+     */
     public static Optional<String> normalizeEmail(String input) {
         if (input == null) {
             return Optional.empty();
@@ -27,6 +33,12 @@ public final class LoginIdentifiers {
         return Optional.of(email.toLowerCase(Locale.ROOT));
     }
 
+    /**
+     * Recognizes the calling code without applying national number rules or stripping subscriber zeroes.
+     *
+     * @param input international number starting with {@code +}, possibly absent or padded with whitespace
+     * @return the stripped number, or an empty result for absent or invalid input
+     */
     public static Optional<String> normalizePhone(String input) {
         if (input == null) {
             return Optional.empty();
@@ -36,7 +48,6 @@ public final class LoginIdentifiers {
             return Optional.empty();
         }
         String digits = phone.substring(1);
-        // Recognize the calling code without applying national number rules or stripping subscriber zeroes.
         for (int prefixLength = 1; prefixLength <= Math.min(3, digits.length()); prefixLength++) {
             if (CALLING_CODES.contains(Integer.parseInt(digits, 0, prefixLength, 10))) {
                 int subscriberLength = digits.length() - prefixLength;

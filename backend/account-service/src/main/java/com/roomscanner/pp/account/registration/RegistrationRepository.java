@@ -21,7 +21,14 @@ class RegistrationRepository {
         this.jdbc = jdbc;
     }
 
-    /** Keeps the global identifier reservations and shard-local writes on one transaction-bound connection. */
+    /**
+     * Keeps the global identifier reservations and shard-local writes on one transaction-bound connection.
+     *
+     * @param account normalized account data and its encoded password
+     * @param tokenDigest lookup key for the activation token, never the raw token
+     * @param expiresAt deadline for redeeming the token
+     * @throws ApiException if a login identifier has already been reserved
+     */
     @Transactional
     public void insertPendingAccount(PendingAccount account, String tokenDigest, Instant expiresAt) {
         String schema = AccountShard.schemaName(account.shardNo());
@@ -53,6 +60,7 @@ class RegistrationRepository {
         }
     }
 
+    /** Data prepared for the shard write, without the plaintext password or raw activation token. */
     record PendingAccount(UUID providerId, int shardNo, String email, String phone, String countryOfResidence,
                           String companyName, String address, String passwordHash) {
         @Override

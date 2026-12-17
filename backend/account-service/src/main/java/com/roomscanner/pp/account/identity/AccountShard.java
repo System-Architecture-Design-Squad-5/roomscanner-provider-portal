@@ -10,11 +10,23 @@ public final class AccountShard {
     private AccountShard() {
     }
 
+    /**
+     * Chooses where to place an account, not where an existing account is stored.
+     *
+     * @param normalizedEmail canonical email used as the rendezvous key
+     * @return stable shard number for the write
+     */
     public static int forNormalizedEmail(String normalizedEmail) {
         return select(normalizedEmail, 0, 1);
     }
 
-    /** Returns a known schema name for SQL statements, where identifiers cannot be bound as parameters. */
+    /**
+     * Resolves a vetted SQL identifier; schema names cannot be bound as query parameters.
+     *
+     * @param shardNo stable account shard number
+     * @return schema name configured for the shard
+     * @throws IllegalArgumentException if the shard number is unknown
+     */
     public static String schemaName(int shardNo) {
         return switch (shardNo) {
             case 0 -> "shard_0";
@@ -23,6 +35,7 @@ public final class AccountShard {
         };
     }
 
+    /** A candidate's score depends only on its stable ID and the email, not on the other candidates. */
     static int select(String normalizedEmail, int... shardIds) {
         if (shardIds.length == 0) {
             throw new IllegalArgumentException("At least one account shard is required");
