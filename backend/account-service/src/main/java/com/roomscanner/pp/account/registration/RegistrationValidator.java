@@ -1,6 +1,7 @@
 package com.roomscanner.pp.account.registration;
 
 import com.roomscanner.pp.account.identity.LoginIdentifiers;
+import com.roomscanner.pp.account.identity.PasswordHashes;
 import com.roomscanner.pp.common.error.ApiException;
 import com.roomscanner.pp.common.error.CommonErrorCode;
 import com.roomscanner.pp.common.error.ErrorDetail;
@@ -47,7 +48,9 @@ public final class RegistrationValidator {
         String address = validateText(input.address(), "address", 255, errors);
 
         String password = input.password();
-        if (password == null || password.codePointCount(0, password.length()) < 8
+        if (password != null && password.length() > PasswordHashes.MAX_PASSWORD_LENGTH) {
+            errors.add(new ErrorDetail("password", "Password is too long (limit: 256 UTF-16 code units)."));
+        } else if (password == null || password.codePointCount(0, password.length()) < 8
                 || password.codePoints().noneMatch(Character::isDigit)
                 || password.codePoints().noneMatch(Character::isUpperCase)
                 || !SPECIAL_CHARACTER.matcher(password).find()) {
@@ -55,6 +58,7 @@ public final class RegistrationValidator {
                     "Use at least 8 characters with a digit, uppercase letter and special character."));
         }
         if (input.repeatPassword() == null || input.repeatPassword().isEmpty()
+                || input.repeatPassword().length() > PasswordHashes.MAX_PASSWORD_LENGTH
                 || !input.repeatPassword().equals(password)) {
             errors.add(new ErrorDetail("repeatPassword", "Repeat the password exactly."));
         }

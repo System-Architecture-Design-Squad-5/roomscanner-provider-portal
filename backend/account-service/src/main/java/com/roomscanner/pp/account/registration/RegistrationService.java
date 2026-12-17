@@ -13,12 +13,13 @@ import org.springframework.stereotype.Service;
 public class RegistrationService {
 
     private final RegistrationRepository repository;
-
     private final Clock clock;
+    private final PasswordHashes passwordHashes;
 
-    RegistrationService(RegistrationRepository repository, Clock clock) {
+    RegistrationService(RegistrationRepository repository, Clock clock, PasswordHashes passwordHashes) {
         this.repository = repository;
         this.clock = clock;
+        this.passwordHashes = passwordHashes;
     }
 
     /**
@@ -27,21 +28,20 @@ public class RegistrationService {
      *
      * @param input local registration request
      * @return internal handoff containing the token for activation delivery
-     * @throws com.roomscanner.pp.common.error.ApiException if validation or identifier reservation fails
+     * @throws com.roomscanner.pp.common.error.ApiException if validation or identifier reservation fails,
+     *         or if password work is at capacity
      */
     public PendingRegistration register(LocalRegistration input) {
         RegistrationValidator.Validated validated = RegistrationValidator.validate(input);
         int shardNo = AccountShard.forNormalizedEmail(validated.email());
         UUID providerId = UUID.randomUUID();
-        // TODO: Bound password work across registration and local login before either route is public.
-        String passwordHash = PasswordHashes.hash(validated.password());
+        String passwordHash = passwordHashes.hash(validated.password());
         ActivationTokens.Issued token = ActivationTokens.issue(clock.instant());
 
         repository.insertPendingAccount(new PendingAccount(providerId, shardNo, validated.email(), validated.phone(),
                 validated.countryOfResidence(), validated.companyName(), validated.address(), passwordHash),
                 token.digest(), token.expiresAt());
 
-        // TODO: Deliver the link with retry or resend support, then expose registration with a token-free response.
         return new PendingRegistration(providerId, shardNo, validated.email(), token.value(), token.expiresAt());
     }
 

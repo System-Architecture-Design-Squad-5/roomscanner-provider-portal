@@ -89,6 +89,9 @@ class RegistrationServiceIT {
     RegistrationRepository repository;
 
     @Autowired
+    PasswordHashes passwordHashes;
+
+    @Autowired
     ActivationService activation;
 
     @Autowired
@@ -126,7 +129,7 @@ class RegistrationServiceIT {
                 .containsEntry("company_name", "Room Co").containsEntry("address", "12 Main St");
         String passwordHash = (String) account.get("password_hash");
         assertThat(passwordHash).isNotEqualTo(PASSWORD);
-        assertThat(PasswordHashes.matches(PASSWORD, passwordHash)).isTrue();
+        assertThat(passwordHashes.matches(PASSWORD, passwordHash)).isTrue();
         assertThat(providerRows(AccountShard.schemaName(1 - shardNo), pending.providerId())).isZero();
 
         jdbc.queryForObject("""
@@ -181,7 +184,7 @@ class RegistrationServiceIT {
     void rollsBackTheAccountAndBothDirectoryEntriesIfTheTokenWriteFails() {
         PendingRegistration original = service.register(registration("hotel@example.com", "+6512345678"));
         PendingAccount failed = new PendingAccount(UUID.randomUUID(), original.shardNo(), "second@example.com",
-                "+6512345679", "VN", "Room Co", "12 Main St", PasswordHashes.hash(PASSWORD));
+                "+6512345679", "VN", "Room Co", "12 Main St", passwordHashes.hash(PASSWORD));
 
         assertThatThrownBy(() -> repository.insertPendingAccount(failed,
                 ActivationTokens.digest(original.activationToken()), original.expiresAt()))
