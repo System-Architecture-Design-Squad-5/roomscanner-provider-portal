@@ -3,7 +3,13 @@ package com.roomscanner.pp.account.registration;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
+import com.roomscanner.pp.account.activation.ActivationDeliveryService;
 import com.roomscanner.pp.account.activation.ActivationService;
 import com.roomscanner.pp.account.activation.ActivationTokens;
 import com.roomscanner.pp.account.identity.AccountShard;
@@ -20,6 +26,7 @@ import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -27,13 +34,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mail.MailSendException;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -77,6 +90,12 @@ class RegistrationServiceIT {
 
     @Autowired
     ActivationService activation;
+
+    @Autowired
+    ActivationDeliveryService delivery;
+
+    @MockitoBean
+    JavaMailSender mailSender;
 
     @Autowired
     JdbcTemplate jdbc;
@@ -206,7 +225,7 @@ class RegistrationServiceIT {
         var pending = service.register(registration("alpha@example.com", "+6512345678"));
         var start = new CyclicBarrier(2);
         try (var pool = Executors.newFixedThreadPool(2)) {
-            java.util.concurrent.Callable<Boolean> confirm = () -> {
+            Callable<Boolean> confirm = () -> {
                 start.await(5, TimeUnit.SECONDS);
                 return activation.confirm(pending.shardNo(), pending.activationToken());
             };
@@ -226,12 +245,67 @@ class RegistrationServiceIT {
         jdbc.execute("ALTER TABLE " + table + " ADD CONSTRAINT test_no_activation CHECK (NOT activated)");
         try {
             assertThatThrownBy(() -> activation.confirm(pending.shardNo(), pending.activationToken()))
-                    .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+                    .isInstanceOf(DataIntegrityViolationException.class);
             assertThat(isActivated(pending)).isFalse();
             assertThat(tokenUsedAt(pending)).isNull();
         } finally {
             jdbc.execute("ALTER TABLE " + table + " DROP CONSTRAINT test_no_activation");
         }
+    }
+
+    @Test
+    void resendsAfterDeliveryFailureAndCooldown() {
+        var pending = service.register(registration("hotel@example.com", "+6512345678"));
+        doThrow(new MailSendException("SMTP unavailable")).doNothing()
+                .when(mailSender).send(any(SimpleMailMessage.class));
+
+        delivery.deliver(pending);
+        assertThat(isActivated(pending)).isFalse();
+        delivery.resend(pending.email());
+        verify(mailSender).send(any(SimpleMailMessage.class));
+
+        ageTokenPastResendCooldown(pending);
+        delivery.resend(" HOTEL@EXAMPLE.COM ");
+        var messages = ArgumentCaptor.forClass(SimpleMailMessage.class);
+        verify(mailSender, times(2)).send(messages.capture());
+        var resent = messages.getValue();
+        assertThat(resent.getTo()).containsExactly(pending.email());
+        String fragment = resent.getText().lines().filter(line -> line.contains("#shard=")).findFirst().orElseThrow();
+        String newToken = fragment.substring(fragment.indexOf("&token=") + "&token=".length());
+        assertThat(fragment).startsWith("http://localhost:5173/auth/activate#shard=" + pending.shardNo());
+        assertThat(newToken).isNotEqualTo(pending.activationToken());
+        assertThat(activation.confirm(pending.shardNo(), newToken)).isTrue();
+        assertThat(activation.confirm(pending.shardNo(), pending.activationToken())).isFalse();
+        delivery.resend(pending.email());
+        verify(mailSender, times(2)).send(any(SimpleMailMessage.class));
+    }
+
+    @Test
+    void concurrentResendsIssueOneLinkAndDoNotInvalidateTheOriginal() throws Exception {
+        var pending = service.register(registration("alpha@example.com", "+6512345678"));
+        delivery.resend("nobody@example.com");
+        verifyNoInteractions(mailSender);
+        ageTokenPastResendCooldown(pending);
+        var start = new CyclicBarrier(2);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            Callable<Void> resend = () -> {
+                start.await(5, TimeUnit.SECONDS);
+                delivery.resend(pending.email());
+                return null;
+            };
+            var first = pool.submit(resend);
+            var second = pool.submit(resend);
+            first.get(15, TimeUnit.SECONDS);
+            second.get(15, TimeUnit.SECONDS);
+        }
+        verify(mailSender).send(any(SimpleMailMessage.class));
+        assertThat(activation.confirm(pending.shardNo(), pending.activationToken())).isTrue();
+    }
+
+    private void ageTokenPastResendCooldown(PendingRegistration pending) {
+        jdbc.update("UPDATE " + AccountShard.schemaName(pending.shardNo())
+                + ".provider_activation_token SET expires_at = expires_at - interval '1 minute' WHERE provider_id = ?",
+                pending.providerId());
     }
 
     private boolean isActivated(PendingRegistration pending) {

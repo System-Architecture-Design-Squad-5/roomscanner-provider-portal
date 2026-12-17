@@ -13,7 +13,7 @@ import java.util.HexFormat;
 public final class ActivationTokens {
 
     private static final SecureRandom RANDOM = new SecureRandom();
-    private static final Duration LIFETIME = Duration.ofHours(24);
+    static final Duration LIFETIME = Duration.ofHours(24);
 
     private ActivationTokens() {
     }
