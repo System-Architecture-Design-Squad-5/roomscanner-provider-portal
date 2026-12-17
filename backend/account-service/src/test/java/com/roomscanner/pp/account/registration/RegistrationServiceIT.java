@@ -3,12 +3,19 @@ package com.roomscanner.pp.account.registration;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.roomscanner.pp.account.activation.ActivationDeliveryService;
 import com.roomscanner.pp.account.activation.ActivationService;
 import com.roomscanner.pp.account.activation.ActivationTokens;
@@ -36,12 +43,14 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;
@@ -50,11 +59,13 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 @SpringBootTest
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Testcontainers
 class RegistrationServiceIT {
@@ -102,6 +113,12 @@ class RegistrationServiceIT {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    MockMvc mvc;
+
+    @Autowired
+    ObjectMapper json;
 
     @BeforeEach
     void clearRegistrations() {
@@ -303,6 +320,86 @@ class RegistrationServiceIT {
         }
         verify(mailSender).send(any(SimpleMailMessage.class));
         assertThat(activation.confirm(pending.shardNo(), pending.activationToken())).isTrue();
+    }
+
+    @Test
+    void registrationAndActivationHttpResponsesNeverReturnAToken() throws Exception {
+        String body = json.writeValueAsString(registration("hotel@example.com", "+6512345678"));
+        mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isAccepted()).andExpect(content().string(""));
+        var messages = ArgumentCaptor.forClass(SimpleMailMessage.class);
+        verify(mailSender).send(messages.capture());
+        String link = messages.getValue().getText().lines().filter(line -> line.contains("#shard=")).findFirst().orElseThrow();
+        String token = link.split("&token=", 2)[1];
+        String confirm = json.writeValueAsString(Map.of("shardNo", 0, "token", token));
+        mvc.perform(get("/auth/activate/confirm")).andExpect(status().isMethodNotAllowed());
+        mvc.perform(post("/auth/activate/confirm").contentType(MediaType.APPLICATION_JSON).content(confirm))
+                .andExpect(status().isNoContent()).andExpect(content().string(""));
+        mvc.perform(post("/auth/activate/confirm").contentType(MediaType.APPLICATION_JSON).content(confirm))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"));
+        mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.error.details[0].field").value("email"));
+        for (String email : new String[] {"hotel@example.com", "nobody@example.com"}) {
+            String resend = json.writeValueAsString(Map.of("email", email));
+            mvc.perform(post("/auth/activate/resend").contentType(MediaType.APPLICATION_JSON).content(resend))
+                    .andExpect(status().isAccepted()).andExpect(content().string(""));
+        }
+        assertRegistrationCounts(1);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "a.b@example.com,+6512345678,Provider42!,email",
+        "a@nodot,+6512345678,Provider42!,email",
+        "a@@example.com,+6512345678,Provider42!,email",
+        "a@example.com,+999123,Provider42!,phone",
+        "a@example.com,+651234567890123,Provider42!,phone",
+        "a@example.com,+6512345678,Short1!,password",
+        "a@example.com,+6512345678,provider42!,password",
+        "a@example.com,+6512345678,ProviderABC!,password",
+        "a@example.com,+6512345678,Provider42,password"
+    })
+    void rejectsInvalidSrsInputAtTheHttpBoundary(String email, String phone, String password, String field) throws Exception {
+        String body = json.writeValueAsString(new LocalRegistration(email, phone, "VN", "Room Co", "12 Main St",
+                password, password));
+        mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.error.details[0].field").value(field));
+        assertRegistrationCounts(0);
+        verifyNoInteractions(mailSender);
+    }
+
+    @Test
+    void checksRequiredFieldsAndSrsLengthBoundariesThroughTheApi() throws Exception {
+        mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.error.details[*].field").value(
+                        containsInAnyOrder("email", "phone", "countryOfResidence", "companyName",
+                                "address", "password", "repeatPassword")));
+        String maxEmail = "a@" + ("a".repeat(63) + ".").repeat(3) + "b".repeat(60);
+        assertThat(maxEmail).hasSize(254);
+        String atLimits = json.writeValueAsString(new LocalRegistration(maxEmail, "+65123456789012", "VN", "Room Co",
+                "12 Main St", "Abcdef1!", "Abcdef1!"));
+        mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON)
+                        .content(atLimits.replace(maxEmail, maxEmail + "b")))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.error.details[0].field").value("email"));
+        mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content(atLimits))
+                .andExpect(status().isAccepted());
+        assertRegistrationCounts(1);
+    }
+
+    @Test
+    void boundsRequestBodiesAndPasswordsBeforeAnyWrite() throws Exception {
+        String longPassword = PASSWORD + "x".repeat(256);
+        String body = json.writeValueAsString(new LocalRegistration("a@example.com", "+6512345678", "VN", "Room Co",
+                "12 Main St", longPassword, longPassword));
+        mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.error.details[0].field").value("password"));
+        mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content("{}" + " ".repeat(16 * 1024)))
+                .andExpect(status().isPayloadTooLarge()).andExpect(jsonPath("$.error.code").value("PAYLOAD_TOO_LARGE"));
+        mvc.perform(post("/auth/register").contentType(MediaType.TEXT_PLAIN).content("{}"))
+                .andExpect(status().isUnsupportedMediaType());
+        assertRegistrationCounts(0);
+        verifyNoInteractions(mailSender);
     }
 
     private void ageTokenPastResendCooldown(PendingRegistration pending) {

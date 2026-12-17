@@ -33,6 +33,9 @@ abstract class GatewayTestSupport {
                     LOGIN_CALLS.incrementAndGet();
                     return res.status(LOGIN_STATUS.get()).send();
                 })
+                .post("/auth/register", (req, res) -> res.status(202).send())
+                .post("/auth/activate/confirm", (req, res) -> res.status(204).send())
+                .post("/auth/activate/resend", (req, res) -> res.status(202).send())
                 .get("/**", (req, res) -> res.header("Content-Type", "application/json").sendString(Mono.just(
                         "{\"path\":\"" + req.uri() + "\",\"provider\":\"" + req.requestHeaders().get(GatewayHeaders.PROVIDER_ID)
                                 + "\",\"trace\":\"" + req.requestHeaders().get(GatewayHeaders.TRACE_ID) + "\"}"))))
