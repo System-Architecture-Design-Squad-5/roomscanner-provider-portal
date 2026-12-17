@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import com.roomscanner.pp.account.activation.ActivationService;
 import com.roomscanner.pp.account.activation.ActivationTokens;
 import com.roomscanner.pp.account.identity.AccountShard;
 import com.roomscanner.pp.account.identity.PasswordHashes;
@@ -12,7 +13,10 @@ import com.roomscanner.pp.account.registration.RegistrationService.PendingRegist
 import com.roomscanner.pp.common.error.ApiException;
 import com.roomscanner.pp.common.error.CommonErrorCode;
 import com.roomscanner.pp.common.error.ErrorDetail;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.UUID;
@@ -25,6 +29,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
@@ -40,6 +47,16 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 class RegistrationServiceIT {
 
     private static final String PASSWORD = "Provider42!";
+    private static final Instant NOW = Instant.parse("2026-10-01T12:00:00Z");
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class FixedClock {
+        @Bean
+        @Primary
+        Clock fixedClock() {
+            return Clock.fixed(NOW, ZoneOffset.UTC);
+        }
+    }
 
     @Container
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
@@ -57,6 +74,9 @@ class RegistrationServiceIT {
 
     @Autowired
     RegistrationRepository repository;
+
+    @Autowired
+    ActivationService activation;
 
     @Autowired
     JdbcTemplate jdbc;
@@ -152,6 +172,77 @@ class RegistrationServiceIT {
         assertThat(jdbc.queryForList("SELECT lookup_key FROM global.shard_directory", String.class))
                 .containsExactlyInAnyOrder("email:hotel@example.com", "phone:+6512345678");
         assertRegistrationCounts(1);
+    }
+
+    @Test
+    void confirmsOnlyTheLinkedAccountAndRejectsReplay() {
+        var pending = service.register(registration("hotel@example.com", "+6512345678"));
+        var other = service.register(registration("second@example.com", "+6512345679"));
+
+        assertThat(activation.confirm(1 - pending.shardNo(), pending.activationToken())).isFalse();
+        assertThat(activation.confirm(31, pending.activationToken())).isFalse();
+        assertThat(activation.confirm(pending.shardNo(), "invalid")).isFalse();
+        assertThat(activation.confirm(pending.shardNo(), pending.activationToken())).isTrue();
+        assertThat(activation.confirm(pending.shardNo(), pending.activationToken())).isFalse();
+        assertThat(isActivated(pending)).isTrue();
+        assertThat(isActivated(other)).isFalse();
+        assertThat(tokenUsedAt(pending)).isEqualTo(NOW.atOffset(ZoneOffset.UTC));
+    }
+
+    @Test
+    void expiresAtTheDeadlineWithoutConsumingTheToken() {
+        var pending = service.register(registration("hotel@example.com", "+6512345678"));
+        jdbc.update("UPDATE " + AccountShard.schemaName(pending.shardNo())
+                + ".provider_activation_token SET expires_at = ? WHERE provider_id = ?",
+                NOW.atOffset(ZoneOffset.UTC), pending.providerId());
+
+        assertThat(activation.confirm(pending.shardNo(), pending.activationToken())).isFalse();
+        assertThat(isActivated(pending)).isFalse();
+        assertThat(tokenUsedAt(pending)).isNull();
+    }
+
+    @Test
+    void concurrentConfirmationHasExactlyOneWinner() throws Exception {
+        var pending = service.register(registration("alpha@example.com", "+6512345678"));
+        var start = new CyclicBarrier(2);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            java.util.concurrent.Callable<Boolean> confirm = () -> {
+                start.await(5, TimeUnit.SECONDS);
+                return activation.confirm(pending.shardNo(), pending.activationToken());
+            };
+            var first = pool.submit(confirm);
+            var second = pool.submit(confirm);
+            assertThat(new boolean[] {first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS)})
+                    .containsExactlyInAnyOrder(true, false);
+        }
+        assertThat(isActivated(pending)).isTrue();
+        assertThat(tokenUsedAt(pending)).isEqualTo(NOW.atOffset(ZoneOffset.UTC));
+    }
+
+    @Test
+    void rollsBackTokenConsumptionIfTheAccountUpdateFails() {
+        var pending = service.register(registration("hotel@example.com", "+6512345678"));
+        String table = AccountShard.schemaName(pending.shardNo()) + ".provider_account";
+        jdbc.execute("ALTER TABLE " + table + " ADD CONSTRAINT test_no_activation CHECK (NOT activated)");
+        try {
+            assertThatThrownBy(() -> activation.confirm(pending.shardNo(), pending.activationToken()))
+                    .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+            assertThat(isActivated(pending)).isFalse();
+            assertThat(tokenUsedAt(pending)).isNull();
+        } finally {
+            jdbc.execute("ALTER TABLE " + table + " DROP CONSTRAINT test_no_activation");
+        }
+    }
+
+    private boolean isActivated(PendingRegistration pending) {
+        return jdbc.queryForObject("SELECT activated FROM " + AccountShard.schemaName(pending.shardNo())
+                + ".provider_account WHERE provider_id = ?", Boolean.class, pending.providerId());
+    }
+
+    private OffsetDateTime tokenUsedAt(PendingRegistration pending) {
+        return jdbc.queryForObject("SELECT used_at FROM " + AccountShard.schemaName(pending.shardNo())
+                + ".provider_activation_token WHERE token_hash = ?",
+                (rs, i) -> rs.getObject(1, OffsetDateTime.class), ActivationTokens.digest(pending.activationToken()));
     }
 
     private boolean registerWithSharedPhone(String email, CyclicBarrier start) throws Exception {

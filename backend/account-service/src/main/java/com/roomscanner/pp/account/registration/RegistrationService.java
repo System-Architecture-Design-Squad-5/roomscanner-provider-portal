@@ -4,6 +4,7 @@ import com.roomscanner.pp.account.activation.ActivationTokens;
 import com.roomscanner.pp.account.identity.AccountShard;
 import com.roomscanner.pp.account.identity.PasswordHashes;
 import com.roomscanner.pp.account.registration.RegistrationRepository.PendingAccount;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -13,8 +14,11 @@ public class RegistrationService {
 
     private final RegistrationRepository repository;
 
-    RegistrationService(RegistrationRepository repository) {
+    private final Clock clock;
+
+    RegistrationService(RegistrationRepository repository, Clock clock) {
         this.repository = repository;
+        this.clock = clock;
     }
 
     /**
@@ -31,13 +35,12 @@ public class RegistrationService {
         UUID providerId = UUID.randomUUID();
         // TODO: Bound password work across registration and local login before either route is public.
         String passwordHash = PasswordHashes.hash(validated.password());
-        ActivationTokens.Issued token = ActivationTokens.issue(Instant.now());
+        ActivationTokens.Issued token = ActivationTokens.issue(clock.instant());
 
         repository.insertPendingAccount(new PendingAccount(providerId, shardNo, validated.email(), validated.phone(),
                 validated.countryOfResidence(), validated.companyName(), validated.address(), passwordHash),
                 token.digest(), token.expiresAt());
 
-        // TODO: Add confirmation that checks expiry and consumes the token in the same transaction as activation.
         // TODO: Deliver the link with retry or resend support, then expose registration with a token-free response.
         return new PendingRegistration(providerId, shardNo, validated.email(), token.value(), token.expiresAt());
     }
