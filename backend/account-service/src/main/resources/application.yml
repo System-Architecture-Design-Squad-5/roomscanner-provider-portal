@@ -31,7 +31,7 @@ pp:
       security-protocol: ${KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
       sasl-username: ${KAFKA_SASL_USERNAME:}
       sasl-password: ${KAFKA_SASL_PASSWORD:}
-  sharding:                                  # shard = hash(email) % 2
+  sharding:
     enabled: true
     shards: [shard_0, shard_1]
 
