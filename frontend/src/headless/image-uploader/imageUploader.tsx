@@ -5,6 +5,8 @@ interface ImageUploaderProps {
   maxImage: number;
   maxFileSize: number;
   onUpload: (files: File[]) => void | Promise<void>;
+  inputId?: string;
+  inputClassName?: string;
   disabled?: boolean;
 }
 
@@ -12,6 +14,8 @@ function ImageUploader({
   maxImage,
   maxFileSize,
   onUpload,
+  inputId,
+  inputClassName = "",
   disabled = false,
 }: ImageUploaderProps) {
 
@@ -34,6 +38,8 @@ function ImageUploader({
 
       {/* File Selection */}
       <input
+        id={inputId}
+        className={inputClassName}
         type="file"
         accept="image/*"
         multiple

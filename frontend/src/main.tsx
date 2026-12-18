@@ -6,15 +6,18 @@ import { createAppRouter } from '@/app/routes'
 import { ToastProvider } from '@/app/ToastProvider'
 import { store } from '@/state/store'
 import './index.css'
+import Room from './modules/room/component/Room'
 
 const router = createAppRouter()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Provider store={store}>
+    {/* <Provider store={store}>
       <ToastProvider>
         <RouterProvider router={router} />
       </ToastProvider>
-    </Provider>
+    </Provider> */}
+
+    <Room></Room>
   </StrictMode>,
 )
