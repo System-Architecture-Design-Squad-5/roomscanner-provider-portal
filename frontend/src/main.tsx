@@ -7,6 +7,7 @@ import { ToastProvider } from '@/app/ToastProvider'
 import { store } from '@/state/store'
 import './index.css'
 import Room from './modules/room/component/Room'
+import Branch from './modules/branch/component/Branch'
 
 const router = createAppRouter()
 
@@ -18,6 +19,7 @@ createRoot(document.getElementById('root')!).render(
       </ToastProvider>
     </Provider> */}
 
-    <Room></Room>
+    {/* <Room></Room> */}
+    <Branch onViewRooms={(branchId: number) => {}}></Branch>
   </StrictMode>,
 )
