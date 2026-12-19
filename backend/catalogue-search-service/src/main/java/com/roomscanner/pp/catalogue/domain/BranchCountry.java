@@ -1,11 +1,11 @@
-package com.roomscanner.pp.catalogue.branch;
+package com.roomscanner.pp.catalogue.domain;
 
 import java.util.Arrays;
 import java.util.Optional;
 
 /**
- * The countries of the squad's sub-region (PP-ROOM-S01, report §1.4). Each country has its own shard and one time
- * zone, so the time zone is derived from the country instead of being typed in by the receptionist.
+ * The countries of the squad's sub-region (PP-ROOM-S01, report §1.4). Each country is one shard (BE-M07) and has
+ * one time zone, so the time zone is derived from the country instead of being typed in by the receptionist.
  */
 public enum BranchCountry {
 

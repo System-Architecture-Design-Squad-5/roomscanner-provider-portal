@@ -1,35 +1,39 @@
-package com.roomscanner.pp.catalogue.branch;
+package com.roomscanner.pp.catalogue.application;
 
+import com.roomscanner.pp.catalogue.application.dto.BranchRequests;
+import com.roomscanner.pp.catalogue.application.dto.BranchResponse;
+import com.roomscanner.pp.catalogue.domain.Branch;
+import com.roomscanner.pp.catalogue.domain.BranchCountry;
+import com.roomscanner.pp.catalogue.repository.BranchRepository;
 import com.roomscanner.pp.common.error.ApiException;
 import com.roomscanner.pp.common.error.CommonErrorCode;
 import com.roomscanner.pp.common.error.ErrorDetail;
 import com.roomscanner.pp.common.sharding.ShardContext;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Branch rules (PP-ROOM-S01): a provider creates many branches, only in Vietnam or Singapore, and reads or edits
- * only its own. Each branch lives in the shard of its country, so the shard is set here, before any transaction.
+ * RoomService (component diagram T45): creates and updates branches (PP-ROOM-S01); rooms and archive follow in
+ * #195/#239. Every request names its country, so each call opens exactly one shard (report §4.2, BE-M07).
+ *
+ * <p>Transactions use {@link TransactionTemplate} rather than {@code @Transactional}: the shard must be chosen
+ * before the transaction takes its connection, and the shard is only known inside these methods.
  */
 @Service
-public class BranchService {
+public class RoomService {
 
     private final BranchRepository branches;
     private final TransactionTemplate tx;
 
-    public BranchService(BranchRepository branches, TransactionTemplate tx) {
+    public RoomService(BranchRepository branches, TransactionTemplate tx) {
         this.branches = branches;
         this.tx = tx;
     }
 
-    public BranchResponse create(UUID providerId, BranchRequests.Create request) {
-        BranchCountry country = BranchCountry.parse(request.country())
-                .orElseThrow(() -> invalid("country", "must be VN or SG (the squad's sub-region)"));
+    public BranchResponse createBranch(UUID providerId, BranchRequests.Create request) {
+        BranchCountry country = country(request.country());
         String city = checkCity(country, request.city());
 
         Branch branch = new Branch(UUID.randomUUID(), providerId, country.name());
@@ -45,30 +49,30 @@ public class BranchService {
         return BranchResponse.of(ShardContext.call(country.shard(), () -> branches.save(branch)));
     }
 
-    /** The provider's branches from every shard, by name. */
-    public List<BranchResponse> list(UUID providerId) {
-        List<Branch> all = new ArrayList<>();
-        for (BranchCountry country : BranchCountry.values()) {
-            all.addAll(ShardContext.call(country.shard(),
-                    () -> branches.findByProviderIdOrderByBranchNameAsc(providerId)));
-        }
-        all.sort(Comparator.comparing(Branch::getBranchName, String.CASE_INSENSITIVE_ORDER));
-        return all.stream().map(BranchResponse::of).toList();
+    /** The provider's active branches in one country, by name. */
+    public List<BranchResponse> listBranches(UUID providerId, String countryCode) {
+        BranchCountry country = country(countryCode);
+        return ShardContext.call(country.shard(),
+                        () -> branches.findByProviderIdAndArchivedFalseOrderByBranchNameAsc(providerId))
+                .stream().map(BranchResponse::of).toList();
     }
 
-    public BranchResponse get(UUID providerId, UUID branchId) {
-        Located found = locate(branchId);
-        checkOwner(providerId, found.branch());
-        return BranchResponse.of(found.branch());
+    public BranchResponse getBranch(UUID providerId, String countryCode, UUID branchId) {
+        BranchCountry country = country(countryCode);
+        Branch branch = ShardContext.call(country.shard(), () -> branches.findByBranchIdAndArchivedFalse(branchId))
+                .orElseThrow(() -> notFound(branchId));
+        checkOwner(providerId, branch);
+        return BranchResponse.of(branch);
     }
 
-    public BranchResponse update(UUID providerId, UUID branchId, BranchRequests.Update request) {
-        Located found = locate(branchId);
-        checkOwner(providerId, found.branch());
-        String city = request.city() == null ? null : checkCity(found.country(), request.city());
+    public BranchResponse updateBranch(UUID providerId, String countryCode, UUID branchId,
+                                       BranchRequests.Update request) {
+        BranchCountry country = country(countryCode);
+        String city = request.city() == null ? null : checkCity(country, request.city());
 
-        Branch saved = ShardContext.call(found.country().shard(), () -> tx.execute(status -> {
-            Branch branch = branches.findById(branchId).orElseThrow(() -> notFound(branchId));
+        Branch saved = ShardContext.call(country.shard(), () -> tx.execute(status -> {
+            Branch branch = branches.findByBranchIdAndArchivedFalse(branchId).orElseThrow(() -> notFound(branchId));
+            checkOwner(providerId, branch);
             if (request.branchName() != null) {
                 branch.setBranchName(request.branchName().trim());
             }
@@ -95,6 +99,11 @@ public class BranchService {
         return BranchResponse.of(saved);
     }
 
+    private static BranchCountry country(String code) {
+        return BranchCountry.parse(code)
+                .orElseThrow(() -> invalid("country", "must be VN or SG (the squad's sub-region)"));
+    }
+
     /** Singapore is a city-state: its only city is Singapore. Vietnamese cities aren't limited to a list. */
     private static String checkCity(BranchCountry country, String city) {
         String trimmed = city.trim();
@@ -111,20 +120,6 @@ public class BranchService {
         if (!branch.getProviderId().equals(providerId)) {
             throw new ApiException(CommonErrorCode.FORBIDDEN, "This branch belongs to another provider");
         }
-    }
-
-    /** The branch ID doesn't say which country it is in, so look in each shard (there are two). */
-    private Located locate(UUID branchId) {
-        for (BranchCountry country : BranchCountry.values()) {
-            Optional<Branch> branch = ShardContext.call(country.shard(), () -> branches.findById(branchId));
-            if (branch.isPresent()) {
-                return new Located(branch.get(), country);
-            }
-        }
-        throw notFound(branchId);
-    }
-
-    private record Located(Branch branch, BranchCountry country) {
     }
 
     private static ApiException notFound(UUID branchId) {

@@ -1,4 +1,4 @@
-do package com.roomscanner.pp.catalogue.branch;
+package com.roomscanner.pp.catalogue.web;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -17,16 +17,19 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-/** The branch endpoints against a real PostgreSQL with both shards (PP-ROOM-S01). */
+/** Branch endpoints of RoomController against a real PostgreSQL with both shards (PP-ROOM-S01). */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Testcontainers
-class BranchApiIT {
+class RoomControllerIT {
+
+    private static final String PROVIDER = "X-Provider-Id";
 
     @Container
     @SuppressWarnings("resource")
@@ -44,41 +47,50 @@ class BranchApiIT {
     MockMvc mvc;
 
     @Test
-    void providerCreatesBranchesInBothCountriesAndListsOnlyItsOwn() throws Exception {
+    void providerCreatesBranchesAndListsEachCountrySeparately() throws Exception {
         String provider = UUID.randomUUID().toString();
         create(provider, branch("Saigon Central", "Ho Chi Minh City", "VN")).andExpect(status().isCreated())
-                .andExpect(jsonPath("$.location.timeZone").value("Asia/Ho_Chi_Minh"));
+                .andExpect(jsonPath("$.location.timeZone").value("Asia/Ho_Chi_Minh"))
+                .andExpect(jsonPath("$.providerId").doesNotExist());
+        create(provider, branch("Hanoi Old Quarter", "Hanoi", "VN")).andExpect(status().isCreated());
         create(provider, branch("Marina Stay", "singapore", "SG")).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.location.city").value("Singapore"));
 
-        mvc.perform(get("/branches").header("X-Provider-Id", provider))
+        mvc.perform(get("/branches").param("country", "VN").header(PROVIDER, provider))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].branchName").value("Marina Stay"))
+                .andExpect(jsonPath("$[0].branchName").value("Hanoi Old Quarter"))
                 .andExpect(jsonPath("$[1].branchName").value("Saigon Central"));
-
-        mvc.perform(get("/branches").header("X-Provider-Id", UUID.randomUUID().toString()))
+        mvc.perform(get("/branches").param("country", "SG").header(PROVIDER, provider))
+                .andExpect(jsonPath("$.length()").value(1));
+        mvc.perform(get("/branches").param("country", "VN").header(PROVIDER, UUID.randomUUID().toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
     }
 
     @Test
-    void ownerEditsTheBranchAndOthersCannot() throws Exception {
+    void ownerReadsAndEditsTheBranchAndOthersCannot() throws Exception {
         String owner = UUID.randomUUID().toString();
         String body = create(owner, branch("Old Name", "Da Nang", "VN"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         String id = JsonPath.read(body, "$.branchId");
 
-        mvc.perform(patch("/branches/" + id).header("X-Provider-Id", owner)
+        mvc.perform(get("/branches/" + id).param("country", "VN").header(PROVIDER, owner))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.branchName").value("Old Name"));
+        mvc.perform(patch("/branches/" + id).param("country", "VN").header(PROVIDER, owner)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"branchName\":\"New Name\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.branchName").value("New Name"))
                 .andExpect(jsonPath("$.location.city").value("Da Nang"));
 
-        mvc.perform(patch("/branches/" + id).header("X-Provider-Id", UUID.randomUUID().toString())
+        mvc.perform(patch("/branches/" + id).param("country", "VN").header(PROVIDER, UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"branchName\":\"Stolen\"}"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.error.code").value("FORBIDDEN"));
+        // Wrong country → looked up in the other shard only → not found
+        mvc.perform(get("/branches/" + id).param("country", "SG").header(PROVIDER, owner))
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -89,15 +101,18 @@ class BranchApiIT {
                 .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"));
         create(provider, branch("", "Hoi An", "VN"))
                 .andExpect(status().isBadRequest());
+        mvc.perform(get("/branches").header(PROVIDER, provider))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.details[0].field").value("country"));
         mvc.perform(post("/branches").contentType(MediaType.APPLICATION_JSON)
                         .content(branch("No Header", "Hoi An", "VN")))
                 .andExpect(status().isUnauthorized());
-        mvc.perform(get("/branches/" + UUID.randomUUID()).header("X-Provider-Id", provider))
+        mvc.perform(get("/branches/" + UUID.randomUUID()).param("country", "VN").header(PROVIDER, provider))
                 .andExpect(status().isNotFound());
     }
 
-    private org.springframework.test.web.servlet.ResultActions create(String provider, String json) throws Exception {
-        return mvc.perform(post("/branches").header("X-Provider-Id", provider)
+    private ResultActions create(String provider, String json) throws Exception {
+        return mvc.perform(post("/branches").header(PROVIDER, provider)
                 .contentType(MediaType.APPLICATION_JSON).content(json));
     }
 

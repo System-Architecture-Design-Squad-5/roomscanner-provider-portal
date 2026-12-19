@@ -1,4 +1,4 @@
-package com.roomscanner.pp.catalogue.branch;
+package com.roomscanner.pp.catalogue.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,8 +10,8 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 /**
- * A provider's branch (hotel location). One row per branch in the shard of its country: {@code shard_vn} or
- * {@code shard_sg}. Table created by {@code db/migration/shard/V2__branches.sql}.
+ * A provider's branch: one property at one address (data model {@code Branch}, PP-ROOM-S01). Stored in the shard
+ * of its country, {@code shard_vn} or {@code shard_sg}. Table created by {@code db/migration/shard/V2__branches.sql}.
  */
 @Entity
 @Table(name = "branch")
@@ -36,7 +36,7 @@ public class Branch {
     @Column(name = "city", nullable = false, length = 100)
     private String city;
 
-    /** ISO country code, {@code VN} or {@code SG}. Stored as {@code char(2)}. */
+    /** Shard key: ISO country code, {@code VN} or {@code SG}. Stored as {@code char(2)}. */
     @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "country", nullable = false, length = 2)
     private String country;
