@@ -17,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.roomscanner.pp.account.activation.ActivationDeliveryService;
 import com.roomscanner.pp.account.activation.ActivationService;
 import com.roomscanner.pp.account.activation.ActivationTokens;
@@ -43,6 +44,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -472,6 +474,31 @@ class RegistrationServiceIT {
                 .andExpect(status().isAccepted());
         assertRegistrationCounts(1);
         verify(mailSender, timeout(5_000)).send(any(SimpleMailMessage.class));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"email, 123", "phone, true", "countryOfResidence, {}", "companyName, 123", "address, true",
+        "password, []", "repeatPassword, 123"})
+    void rejectsNonStringJsonValuesBeforeValidationOrPersistence(String field, String value) throws Exception {
+        ObjectNode body = json.valueToTree(registration("hotel@example.com", "+6512345678"));
+        body.set(field, json.readTree(value));
+        mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content(body.toString()))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.error.message").value("Malformed request."));
+        assertRegistrationCounts(0);
+        verifyNoInteractions(mailSender);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"companyName", "address"})
+    void rejectsNulInProfileTextBeforePersistence(String field) throws Exception {
+        ObjectNode body = json.valueToTree(registration("hotel@example.com", "+6512345678"));
+        body.put(field, "Room" + '\0' + "Co");
+        mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content(body.toString()))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.error.details[0].field").value(field));
+        assertRegistrationCounts(0);
+        verifyNoInteractions(mailSender);
     }
 
     @Test

@@ -72,6 +72,9 @@ public final class RegistrationValidator {
         String value = input == null ? "" : input.strip();
         if (value.isEmpty() || value.codePointCount(0, value.length()) > maxLength) {
             errors.add(new ErrorDetail(field, "Enter 1 to " + maxLength + " characters."));
+        } else if (value.indexOf('\0') >= 0) {
+            // PostgreSQL text values cannot contain NUL, even when it is escaped in JSON.
+            errors.add(new ErrorDetail(field, "Do not include a NUL character."));
         }
         return value;
     }
