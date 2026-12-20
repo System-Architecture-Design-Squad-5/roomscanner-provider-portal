@@ -19,6 +19,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 class ShardingIT {
 
     @Container
+    @SuppressWarnings("resource") // the with...() call returns the same container; @Testcontainers stops it
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
             .withInitScript("db/sharding-test/init.sql");
 

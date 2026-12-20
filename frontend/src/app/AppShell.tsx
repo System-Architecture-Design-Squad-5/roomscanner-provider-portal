@@ -12,6 +12,9 @@ export function AppShell() {
     <div className="shell">
       <header className="shell__header">
         <span className="shell__brand">RoomScanner · Provider Portal</span>
+        <NavLink to="/status" className="shell__status-link">
+          Backend status
+        </NavLink>
         {isAuthenticated && (
           <span className="shell__user">
             {profile?.displayName}

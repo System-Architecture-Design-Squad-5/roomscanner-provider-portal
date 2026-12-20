@@ -5,14 +5,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.roomscanner.pp.common.kafka.consumer.EnvelopeResponder;
 import com.roomscanner.pp.common.kafka.envelope.EnvelopeFactory;
 import com.roomscanner.pp.common.kafka.requestreply.KafkaRequester;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration;
 import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
 import org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.context.ApplicationContext;
 import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.core.ProducerFactory;
 import org.springframework.kafka.listener.ContainerProperties;
 
 /** Bean wiring only: no broker or Redis is contacted. */
@@ -33,8 +36,7 @@ class PpKafkaAutoConfigurationTest {
             ConcurrentKafkaListenerContainerFactory<String, String> factory =
                     ctx.getBean("kafkaListenerContainerFactory", ConcurrentKafkaListenerContainerFactory.class);
             assertThat(factory.getContainerProperties().getAckMode()).isEqualTo(ContainerProperties.AckMode.RECORD);
-            assertThat(ctx.getBean("kafkaProducerFactory", org.springframework.kafka.core.ProducerFactory.class)
-                    .getConfigurationProperties())
+            assertThat(producerConfig(ctx, "kafkaProducerFactory"))
                     .containsEntry("acks", "all")
                     .containsEntry("enable.idempotence", true);
             assertThat(ctx).hasSingleBean(EnvelopeResponder.class).hasSingleBean(KafkaRequester.class);
@@ -49,12 +51,12 @@ class PpKafkaAutoConfigurationTest {
                 "pp.kafka.pms.sasl-password=secret").run(ctx -> {
                     assertThat(ctx).hasNotFailed();
                     assertThat(ctx).hasBean("pmsKafkaTemplate").hasBean("pmsListenerContainerFactory");
-                    assertThat(ctx.getBean("pmsProducerFactory", org.springframework.kafka.core.ProducerFactory.class)
-                            .getConfigurationProperties())
+                    assertThat(producerConfig(ctx, "pmsProducerFactory"))
                             .containsEntry("bootstrap.servers", "localhost:2")
                             .containsEntry("sasl.mechanism", "SCRAM-SHA-512");
                     // The squad template stays the default injection target.
-                    assertThat(ctx.getBean(KafkaTemplate.class).getProducerFactory().getConfigurationProperties())
+                    KafkaTemplate<?, ?> squadTemplate = ctx.getBean(KafkaTemplate.class);
+                    assertThat(squadTemplate.getProducerFactory().getConfigurationProperties())
                             .containsEntry("bootstrap.servers", "localhost:1");
                 });
     }
@@ -77,5 +79,10 @@ class PpKafkaAutoConfigurationTest {
                 .withConfiguration(AutoConfigurations.of(PpKafkaAutoConfiguration.class, KafkaAutoConfiguration.class))
                 .run(ctx -> assertThat(ctx).hasFailed().getFailure()
                         .rootCause().hasMessageContaining("pp.kafka.squad.bootstrap-servers is not set"));
+    }
+
+    private static Map<String, Object> producerConfig(ApplicationContext ctx, String beanName) {
+        ProducerFactory<?, ?> factory = ctx.getBean(beanName, ProducerFactory.class);
+        return factory.getConfigurationProperties();
     }
 }
