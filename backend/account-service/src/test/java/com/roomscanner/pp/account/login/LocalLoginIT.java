@@ -1,7 +1,9 @@
 package com.roomscanner.pp.account.login;
 
+import static com.roomscanner.pp.account.login.LocalAuthentication.Rejection.INVALID_CREDENTIALS;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.roomscanner.pp.account.AuthRedisTestContainer;
 import com.roomscanner.pp.account.activation.ActivationService;
 import com.roomscanner.pp.account.identity.AccountShard;
 import com.roomscanner.pp.account.registration.LocalRegistration;
@@ -37,8 +39,7 @@ class LocalLoginIT {
 
     @Container
     @SuppressWarnings("resource") // Testcontainers owns the lifecycle.
-    static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7-alpine")
-            .withCommand("redis-server", "--requirepass", "test").withExposedPorts(6379);
+    static final GenericContainer<?> REDIS = AuthRedisTestContainer.create();
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
@@ -47,7 +48,7 @@ class LocalLoginIT {
         registry.add("ACCOUNT_DB_PASSWORD", POSTGRES::getPassword);
         registry.add("spring.data.redis.host", REDIS::getHost);
         registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
-        registry.add("spring.data.redis.username", () -> "default");
+        registry.add("spring.data.redis.password", () -> AuthRedisTestContainer.ACCOUNT_PASSWORD);
     }
 
     @Autowired
@@ -66,7 +67,7 @@ class LocalLoginIT {
     ActivationService activation;
 
     @Autowired
-    LocalPasswordVerifier verifier;
+    LocalAuthentication authentication;
 
     @Autowired
     JdbcTemplate jdbc;
@@ -113,30 +114,24 @@ class LocalLoginIT {
 
     @Test
     void returnsEmptyWhenTheGlobalDirectoryHasNoMapping() {
-        assertThat(routing.resolve("missing@example.com")).isEmpty();
+        assertThat(authentication.authenticate("missing@example.com", PASSWORD)).isEqualTo(INVALID_CREDENTIALS);
         assertThat(redis.hasKey("shard:email:missing@example.com")).isFalse();
     }
 
     @ParameterizedTest
     @CsvSource({"activated-east@example.com, +6501234570, 0", "activated-west@example.com, +6501234571, 1"})
-    void bothIdentifiersVerifyTheSameAccountOnlyAfterActivation(String email, String phone, int shardNo) {
+    void bothIdentifiersAuthenticateTheSameAccountOnlyAfterActivation(String email, String phone, int shardNo) {
         var pending = register(email, phone, PASSWORD);
-        var emailTarget = routing.resolve(email).orElseThrow();
-        var phoneTarget = routing.resolve(phone).orElseThrow();
-        var expected = new LoginLocation(pending.providerId(), shardNo);
-        assertThat(emailTarget.location()).isEqualTo(expected);
-        assertThat(phoneTarget.location()).isEqualTo(expected);
-        assertThat(verifier.matches(emailTarget, PASSWORD)).isFalse();
-        assertThat(verifier.matches(phoneTarget, PASSWORD)).isFalse();
+        assertThat(authentication.authenticate(email, PASSWORD)).isEqualTo(INVALID_CREDENTIALS);
+        assertThat(authentication.authenticate(phone, PASSWORD)).isEqualTo(INVALID_CREDENTIALS);
         assertThat(activation.confirm(shardNo, pending.activationToken())).isTrue();
 
         // The warm cache contains only locations; activation must be read from the correct shard again.
+        var expected = new LocalAuthentication.Principal(pending.providerId(), shardNo);
         for (String input : new String[] {email, phone}) {
-            var target = routing.resolve(input).orElseThrow();
-            assertThat(target.cached()).isTrue();
-            assertThat(target.location()).isEqualTo(expected);
-            assertThat(verifier.matches(target, PASSWORD)).isTrue();
-            assertThat(verifier.matches(target, PASSWORD.strip())).isFalse();
+            assertThat(routing.resolve(input).orElseThrow().cached()).isTrue();
+            assertThat(authentication.authenticate(input, PASSWORD)).isEqualTo(expected);
+            assertThat(authentication.authenticate(input, PASSWORD.strip())).isEqualTo(INVALID_CREDENTIALS);
         }
     }
 
@@ -149,7 +144,7 @@ class LocalLoginIT {
                 + ".provider_account SET password_hash = NULL, google_subject = ? WHERE provider_id = ?",
                 "test-google-subject", pending.providerId());
 
-        assertThat(verifier.matches(routing.resolve(email).orElseThrow(), PASSWORD)).isFalse();
+        assertThat(authentication.authenticate(email, PASSWORD)).isEqualTo(INVALID_CREDENTIALS);
     }
 
     @Test
@@ -163,11 +158,10 @@ class LocalLoginIT {
 
         var stale = routing.resolve(email).orElseThrow();
         assertThat(stale.location().shardNo()).isEqualTo(wrongShard);
-        assertThat(verifier.matches(stale, PASSWORD)).isFalse();
+        assertThat(authentication.authenticate(email, PASSWORD)).isEqualTo(INVALID_CREDENTIALS);
         assertThat(redis.hasKey(key)).isFalse();
-        var refreshed = routing.resolve(email).orElseThrow();
-        assertThat(refreshed.cached()).isFalse();
-        assertThat(verifier.matches(refreshed, PASSWORD)).isTrue();
+        assertThat(authentication.authenticate(email, PASSWORD))
+                .isEqualTo(new LocalAuthentication.Principal(pending.providerId(), pending.shardNo()));
     }
 
     @Test
@@ -181,8 +175,9 @@ class LocalLoginIT {
         assertThat(activation.confirm(other.shardNo(), other.activationToken())).isTrue();
         redis.opsForValue().set(key, other.providerId() + ":" + other.shardNo());
 
-        assertThat(verifier.matches(routing.resolve(email).orElseThrow(), otherPassword)).isFalse();
+        assertThat(authentication.authenticate(email, otherPassword)).isEqualTo(INVALID_CREDENTIALS);
         assertThat(redis.hasKey(key)).isFalse();
+        assertThat(redis.hasKey("lockout:{" + other.providerId() + "}:failures")).isFalse();
     }
 
     private PendingRegistration register(String email, String phone, String password) {
