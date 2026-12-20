@@ -86,7 +86,9 @@ See the [API and Mailpit walkthrough](../docs/smoke-test/provider-registration.m
 
 Local registration trims the email and lowercases it with `Locale.ROOT`. Rendezvous hashing scores each stable account shard (`shard_0`, `shard_1`) with `SHA-256(UTF-8 normalized email || 0x00 || UTF-8 shard ID)`. The largest unsigned digest wins; ties go to the lower shard number. Residence country, phone calling code, and host addresses do not affect placement.
 
-Use the same rule when an email change requires recalculating placement. Login uses the existing directory mapping to find the stored account. Adding a shard changes placement for new writes; existing accounts stay on their recorded shards until explicitly migrated.
+Use the same rule when an email change requires recalculating placement. Adding a shard changes placement for new writes; existing accounts stay on their recorded shards until explicitly migrated.
+
+Login routing reads `shard:email:<normalized-email>` or `shard:phone:<normalized-phone>` from Auth Redis. On a miss it reads the global directory and caches the location for five minutes. The cache holds no credentials or activation state. A change to identifiers or shard placement must evict the affected keys after the database transaction commits.
 
 ## The `common` module
 
