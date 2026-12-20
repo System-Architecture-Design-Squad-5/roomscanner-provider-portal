@@ -1,7 +1,9 @@
 package com.roomscanner.pp.account.login;
 
+import static com.roomscanner.pp.account.login.LocalAuthentication.Rejection.ACCOUNT_LOCKED;
 import static com.roomscanner.pp.account.login.LocalAuthentication.Rejection.INVALID_CREDENTIALS;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import com.roomscanner.pp.account.AuthRedisTestContainer;
 import com.roomscanner.pp.account.activation.ActivationService;
@@ -9,6 +11,7 @@ import com.roomscanner.pp.account.identity.AccountShard;
 import com.roomscanner.pp.account.registration.LocalRegistration;
 import com.roomscanner.pp.account.registration.RegistrationService;
 import com.roomscanner.pp.account.registration.RegistrationService.PendingRegistration;
+import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -133,6 +136,36 @@ class LocalLoginIT {
             assertThat(authentication.authenticate(input, PASSWORD)).isEqualTo(expected);
             assertThat(authentication.authenticate(input, PASSWORD.strip())).isEqualTo(INVALID_CREDENTIALS);
         }
+    }
+
+    @Test
+    void mixedIdentifiersLockTheSameProviderUntilExpiryAndLeaveOtherProvidersAlone() {
+        String email = "mixed-lockout@example.com";
+        String phone = "+6501234576";
+        String otherEmail = "other-lockout@example.com";
+        var pending = register(email, phone, PASSWORD);
+        var other = register(otherEmail, "+6501234577", PASSWORD);
+        assertThat(activation.confirm(pending.shardNo(), pending.activationToken())).isTrue();
+        assertThat(activation.confirm(other.shardNo(), other.activationToken())).isTrue();
+        var principal = new LocalAuthentication.Principal(pending.providerId(), pending.shardNo());
+
+        for (String input : new String[] {" MIXED-LOCKOUT@EXAMPLE.COM ", " " + phone + " ", email, phone}) {
+            assertThat(authentication.authenticate(input, "Wrong password")).isEqualTo(INVALID_CREDENTIALS);
+        }
+        assertThat(authentication.authenticate(otherEmail, "Wrong password")).isEqualTo(INVALID_CREDENTIALS);
+        assertThat(authentication.authenticate(phone, PASSWORD)).isEqualTo(principal);
+        assertThat(authentication.authenticate(email, "Wrong password")).isEqualTo(ACCOUNT_LOCKED);
+        assertThat(authentication.authenticate(email, PASSWORD)).isEqualTo(ACCOUNT_LOCKED);
+        assertThat(authentication.authenticate(phone, PASSWORD)).isEqualTo(ACCOUNT_LOCKED);
+        assertThat(authentication.authenticate(otherEmail, PASSWORD))
+                .isEqualTo(new LocalAuthentication.Principal(other.providerId(), other.shardNo()));
+
+        // #257 checks the configured TTL; shorten this disposable lock to exercise service recovery.
+        String lock = "lockout:{" + pending.providerId() + "}:locked";
+        assertThat(redis.expire(lock, Duration.ofMillis(100))).isTrue();
+        await().atMost(Duration.ofSeconds(3)).until(() -> !redis.hasKey(lock));
+        assertThat(authentication.authenticate(email, PASSWORD)).isEqualTo(principal);
+        assertThat(authentication.authenticate(phone, PASSWORD)).isEqualTo(principal);
     }
 
     @Test
