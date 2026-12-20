@@ -28,6 +28,13 @@ class RoomEventsListenerTest {
     }
 
     @Test
+    void acceptsBranchEvents(CapturedOutput output) {
+        listener.onRoomEvent(record(event("BRANCH_CREATED", "PP")));
+
+        assertThat(output).contains("Received BRANCH_CREATED");
+    }
+
+    @Test
     void rejectsAnEventFromAnotherSourceSoItIsDeadLettered() {
         assertThatThrownBy(() -> listener.onRoomEvent(record(event("ROOM_CREATED", "CP"))))
                 .isInstanceOf(EnvelopeValidationException.class)
