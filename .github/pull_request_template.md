@@ -1,27 +1,38 @@
-## What and why
+<!--
+Title: type(scope): short summary (#issue), e.g. feat(catalogue): branch API (#259)
+  type: feat, fix, refactor, test, docs, chore, ci
+Delete any section that doesn't apply, and these comments.
+Reviewer feedback (TW-M02): reply to each review comment with how you fixed it, then resolve it.
+-->
 
-<!-- What this PR changes and why, in one or two sentences. -->
+## Summary
 
-Task: <!-- link to the GitHub Project task -->
-Requirement IDs: <!-- e.g. PP-BOOK-S02, FE-U01 -->
+<!-- What this PR does and why, in one or two sentences. -->
 
-## How it was tested
+## Task and requirements
 
-<!-- Steps a reviewer can repeat. Add screenshots for UI changes. -->
+- **Task:** <!-- "Closes #123" if the task's Definition of Done is fully met, otherwise "Refs #123" -->
+- **Requirements:** <!-- e.g. PP-ROOM-S01, BE-M05 -->
+- **Left for later:** <!-- related work not in this PR, with issue links -->
 
-## Review (TW-M02)
+## Changes
 
-Reviewer: @<!-- reviewer assigned on the task -->
+<!-- The main changes. Mention database migrations and config changes. -->
 
-| Reviewer feedback | How it was addressed |
-|---|---|
-|  |  |
+-
 
-## Checklist
+## How it fits the architecture
 
-- [ ] Definition of Done on the task is met
-- [ ] Builds and runs locally
-- [ ] CI is green
-- [ ] No secrets or real `.env` values committed
-- [ ] Kafka messages follow the squad API contract, or the change is agreed with CP
-- [ ] Diagrams in `docs/` updated if the architecture or data model changed
+<!-- Which diagram component and layer each new part belongs to. Update the diagrams in docs/ if this changes them. -->
+
+## API changes
+
+<!-- New or changed endpoints or Kafka events, with one example. Kafka events must follow the squad API contract. -->
+
+## For other team members
+
+<!-- What others must do or know because of this PR. Mention them with @. -->
+
+## Testing
+
+<!-- Tests added or changed, and steps a reviewer can repeat. Screenshots for UI changes. -->
