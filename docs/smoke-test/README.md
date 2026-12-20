@@ -4,6 +4,8 @@ Four checks show that the setup works end to end before any feature is built. Ta
 
 The same checks also run automatically in CI: `SearchRequestListenerKafkaIT` (contract reply and DLQ against a real Kafka), `RoomEventsListenerTest` (booking, pricing), `GatewayRoutingIT` (routing, CORS, trace ID) and `StatusPage.test.tsx`.
 
+For the narrower account-service check, see [provider registration, activation, and resend](provider-registration.md). It uses Mailpit and does not require Kafka or the frontend.
+
 ## Before you start
 
 1. `.env` is filled in and the infra is up (root [README](../../README.md#quick-start-local-infrastructure)). Ports 8080–8084, 8093, 8761, 6379, 6380, 9092 and 8090 must be free.

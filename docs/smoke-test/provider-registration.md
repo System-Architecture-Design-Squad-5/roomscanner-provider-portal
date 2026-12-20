@@ -31,7 +31,7 @@ curl -i "$API/auth/register" -H 'Content-Type: application/json' --data @- <<JSO
 JSON
 ```
 
-1. Expect **202** and an empty body. Repeat to get **409** (`STATE_CONFLICT` with `email` in `error.details`); change the email to `broken` to get a **400** with a field error. Call port `8081` instead of `8080` to repeat the field validation checks directly against account-service.
+1. Expect **202** and an empty body once the inactive account has been saved. Email can arrive after the response. Repeat to get **409** (`STATE_CONFLICT` with `email` in `error.details`); change the email to `broken` to get a **400** with a field error. Call port `8081` instead of `8080` to repeat the field validation checks directly against account-service.
 2. Open Mailpit at <http://localhost:8025>. Find the activation email, and copy `shard` and `token` from `/auth/activate#shard=…&token=…`. Read them without putting the token into shell history (bash):
 
    ```bash
@@ -48,7 +48,7 @@ JSON
 
    The first confirmation returns **204**. The second returns **400**, the same result as an invalid or expired link. The token is single-use; confirmation never signs the provider in. Do not include raw tokens in logs, screenshots, or issue evidence.
 3. To check expiry on a disposable local account, set its `expires_at` in the shard's `provider_activation_token` table to `now()` before confirmation. The call should return **400** and leave `activated = false` and `used_at` unset. Use `global.shard_directory` (`lookup_key = 'email:<normalized-email>'`) to find its `provider_id` and `shard_no`.
-4. To check recovery, stop Mailpit, register a different unused email and phone, and expect **202**. Start Mailpit again, wait **60 seconds from the last link issuance**, then call:
+4. To check recovery, stop Mailpit, register a different unused email and phone, and expect **202**. Wait for account-service to log that the mail transport did not accept the email before restarting Mailpit. Wait **60 seconds from the last link issuance**, then call:
 
    ```sh
    curl -i "$API/auth/activate/resend" -H 'Content-Type: application/json' \
@@ -59,7 +59,7 @@ JSON
 
 ## API and deployment notes
 
-- The registration and resend success responses are intentionally empty. `202` means the request was accepted, not that SMTP delivery is confirmed. The UI should offer resend and show the same response for any syntactically valid resend email. Retry no sooner than one minute.
+- The registration and resend success responses are intentionally empty. `202` does not guarantee delivery: SMTP runs in the background with two workers and up to eight waiting sends per account-service instance. If the queue is full, delivery fails, or the service restarts before sending, request a new link after the cooldown instead of registering again. The UI should show the same response for any syntactically valid resend email.
 - The frontend activation page should read `shard` and `token` from the URL fragment, remove the fragment from browser history, and send `{ "shardNo": <number>, "token": "…" }` by POST. Do not put the token in a query string, analytics, or persistent browser storage.
 - Requests must be JSON bodies at most 16 KiB. Passwords are capped at 256 UTF-16 code units. Gateway confirmation and resend share a 10-per-minute IP limit, separate from login/register's 20-per-minute limit. Account-service returns 429 with `Retry-After` when both password work slots are occupied.
 - For staging and the target deployment, point `ACTIVATION_FRONTEND_ORIGIN` at the deployed HTTPS frontend. Use the team's actual SMTP relay with its verified `MAIL_FROM`. Configure `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_SMTP_AUTH` as required. Use `MAIL_SMTP_STARTTLS=true` for required STARTTLS, or `MAIL_SMTP_SSL=true` for implicit TLS, depending on the relay. Mailpit is a local stand-in; it does not verify the deployed transport.
