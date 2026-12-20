@@ -17,6 +17,8 @@ import com.roomscanner.pp.catalogue.domain.Branch;
 import com.roomscanner.pp.catalogue.domain.Room;
 import com.roomscanner.pp.catalogue.domain.RoomIdentity;
 import com.roomscanner.pp.catalogue.domain.RoomType;
+import com.roomscanner.pp.catalogue.integration.RoomEventPublisher;
+import com.roomscanner.pp.catalogue.integration.RoomEvents;
 import com.roomscanner.pp.catalogue.repository.BranchRepository;
 import com.roomscanner.pp.catalogue.repository.RoomIdentityRepository;
 import com.roomscanner.pp.catalogue.repository.RoomRepository;
@@ -34,6 +36,7 @@ import java.util.UUID;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -45,6 +48,7 @@ class RoomServiceTest {
     private BranchRepository repository;
     private RoomRepository rooms;
     private RoomIdentityRepository identities;
+    private RoomEventPublisher events;
     private RoomService service;
 
     @BeforeEach
@@ -54,7 +58,8 @@ class RoomServiceTest {
         identities = mock(RoomIdentityRepository.class);
         TransactionTemplate tx = mock(TransactionTemplate.class);
         when(tx.execute(any())).thenAnswer(inv -> inv.<TransactionCallback<?>>getArgument(0).doInTransaction(null));
-        service = new RoomService(repository, rooms, identities, tx);
+        events = mock(RoomEventPublisher.class);
+        service = new RoomService(repository, rooms, identities, tx, events);
     }
 
     @Test
@@ -190,6 +195,40 @@ class RoomServiceTest {
         assertThat(updated.name()).isEqualTo("Bunk Dorm");
         assertThat(updated.totalQuantity()).isEqualTo(8);
         assertThat(updated.amenities()).containsExactly(Amenity.KITCHEN);
+    }
+
+    @Test
+    void savedChangesAreAnnouncedWithTheirFullState() {
+        when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        Branch mine = branchOf(provider);
+        when(rooms.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        service.createBranch(provider, create("VN", "Hoi An"));
+        RoomResponse room = service.createRoom(provider, "VN", mine.getBranchId(),
+                createRoom(Money.usd(4500), List.of(Amenity.KITCHEN)));
+
+        ArgumentCaptor<RoomEvents.BranchPayload> branchEvent = ArgumentCaptor.forClass(RoomEvents.BranchPayload.class);
+        verify(events).branchCreated(branchEvent.capture());
+        assertThat(branchEvent.getValue().providerId()).isEqualTo(provider);
+        assertThat(branchEvent.getValue().timeZone()).isEqualTo("Asia/Ho_Chi_Minh");
+
+        ArgumentCaptor<RoomEvents.RoomPayload> roomEvent = ArgumentCaptor.forClass(RoomEvents.RoomPayload.class);
+        verify(events).roomCreated(roomEvent.capture());
+        assertThat(roomEvent.getValue().roomId()).isEqualTo(room.roomId());
+        assertThat(roomEvent.getValue().branchId()).isEqualTo(mine.getBranchId());
+        assertThat(roomEvent.getValue().providerId()).isEqualTo(provider);
+        assertThat(roomEvent.getValue().country()).isEqualTo("VN");
+        assertThat(roomEvent.getValue().amenities()).containsExactly(Amenity.KITCHEN);
+    }
+
+    @Test
+    void rejectedChangesAreNotAnnounced() {
+        Branch theirs = branchOf(UUID.randomUUID());
+
+        assertError(() -> service.createRoom(provider, "VN", theirs.getBranchId(), createRoom(Money.usd(1), null)),
+                CommonErrorCode.FORBIDDEN);
+        assertError(() -> service.createBranch(provider, create("TH", "Bangkok")), CommonErrorCode.VALIDATION_ERROR);
+        org.mockito.Mockito.verifyNoInteractions(events);
     }
 
     private Branch branchOf(UUID owner) {

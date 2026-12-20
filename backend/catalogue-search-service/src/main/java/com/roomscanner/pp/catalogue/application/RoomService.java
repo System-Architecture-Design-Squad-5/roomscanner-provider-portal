@@ -8,6 +8,8 @@ import com.roomscanner.pp.catalogue.domain.Branch;
 import com.roomscanner.pp.catalogue.domain.BranchCountry;
 import com.roomscanner.pp.catalogue.domain.Room;
 import com.roomscanner.pp.catalogue.domain.RoomIdentity;
+import com.roomscanner.pp.catalogue.integration.RoomEventPublisher;
+import com.roomscanner.pp.catalogue.integration.RoomEvents;
 import com.roomscanner.pp.catalogue.repository.BranchRepository;
 import com.roomscanner.pp.catalogue.repository.RoomIdentityRepository;
 import com.roomscanner.pp.catalogue.repository.RoomRepository;
@@ -24,7 +26,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * RoomService (component diagram T45): creates, lists and updates branches (PP-ROOM-S01) and their room listings
  * (PP-ROOM-S02, S03, M01); archive follows in #239. Every request names its country, so each call opens exactly one
- * shard (report §4.2, BE-M07). A room belongs to the provider who owns its branch.
+ * shard (report §4.2, BE-M07). A room belongs to the provider who owns its branch. After each change commits, the
+ * {@link RoomEventPublisher} announces it on {@code pp.room.events.v1} for the services that keep a copy.
  *
  * <p>Transactions use {@link TransactionTemplate} rather than {@code @Transactional}: the shard must be chosen
  * before the transaction takes its connection, and the shard is only known inside these methods.
@@ -36,13 +39,19 @@ public class RoomService {
     private final RoomRepository rooms;
     private final RoomIdentityRepository roomIdentities;
     private final TransactionTemplate tx;
+    private final RoomEventPublisher events;
 
     public RoomService(BranchRepository branches, RoomRepository rooms, RoomIdentityRepository roomIdentities,
-                       TransactionTemplate tx) {
+                       TransactionTemplate tx, RoomEventPublisher events) {
         this.branches = branches;
         this.rooms = rooms;
         this.roomIdentities = roomIdentities;
         this.tx = tx;
+        this.events = events;
+    }
+
+    /** A saved room: what the API returns and what the event carries, both read inside the transaction. */
+    private record SavedRoom(RoomResponse response, RoomEvents.RoomPayload event) {
     }
 
     public BranchResponse createBranch(UUID providerId, BranchRequests.Create request) {
@@ -59,7 +68,9 @@ public class RoomService {
         branch.setCheckInTime(request.checkInTime());
         branch.setCheckOutTime(request.checkOutTime());
 
-        return BranchResponse.of(ShardContext.call(country.shard(), () -> branches.save(branch)));
+        Branch saved = ShardContext.call(country.shard(), () -> branches.save(branch));
+        events.branchCreated(RoomEvents.BranchPayload.of(saved));
+        return BranchResponse.of(saved);
     }
 
     /** The provider's active branches in one country, by name. */
@@ -108,6 +119,7 @@ public class RoomService {
             }
             return branches.save(branch);
         }));
+        events.branchUpdated(RoomEvents.BranchPayload.of(saved));
         return BranchResponse.of(saved);
     }
 
@@ -116,7 +128,7 @@ public class RoomService {
         BranchCountry country = country(countryCode);
         long priceMinor = usdMinor(request.pricePerNight());
 
-        return ShardContext.call(country.shard(), () -> tx.execute(status -> {
+        SavedRoom saved = ShardContext.call(country.shard(), () -> tx.execute(status -> {
             ownedBranch(providerId, branchId);
             UUID roomId = UUID.randomUUID();
             roomIdentities.save(new RoomIdentity(roomId, country.name()));
@@ -131,8 +143,10 @@ public class RoomService {
             room.setSizeSqm(request.sizeSqm());
             room.setBedCount(request.bedCount());
             room.setAmenities(request.amenities() == null ? List.of() : request.amenities());
-            return RoomResponse.of(rooms.save(room));
+            return saved(rooms.save(room), providerId);
         }));
+        events.roomCreated(saved.event());
+        return saved.response();
     }
 
     /** The rooms of one of the provider's active branches, by name (PP-ROOM-S03). */
@@ -155,7 +169,7 @@ public class RoomService {
         BranchCountry country = country(countryCode);
         Long priceMinor = request.pricePerNight() == null ? null : usdMinor(request.pricePerNight());
 
-        return ShardContext.call(country.shard(), () -> tx.execute(status -> {
+        SavedRoom saved = ShardContext.call(country.shard(), () -> tx.execute(status -> {
             Room room = ownedRoom(providerId, roomId);
             if (request.name() != null) {
                 room.setName(request.name().trim());
@@ -184,8 +198,14 @@ public class RoomService {
             if (request.amenities() != null) {
                 room.setAmenities(request.amenities());
             }
-            return RoomResponse.of(rooms.save(room));
+            return saved(rooms.save(room), providerId);
         }));
+        events.roomUpdated(saved.event());
+        return saved.response();
+    }
+
+    private static SavedRoom saved(Room room, UUID providerId) {
+        return new SavedRoom(RoomResponse.of(room), RoomEvents.RoomPayload.of(room, providerId));
     }
 
     /** An active branch of the current shard that the provider owns: else 404, or 403 for another provider's. */
