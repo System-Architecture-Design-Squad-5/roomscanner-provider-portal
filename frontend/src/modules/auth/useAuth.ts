@@ -16,6 +16,11 @@ const STUB_PROFILE: ProviderProfile = {
   providerId: '00000000-0000-0000-0000-000000000000',
   email: 'demo.provider@example.com',
   displayName: 'Demo Provider',
+  companyName: 'Demo Provider',
+  phone: '+84912345678',
+  countryOfResidence: 'VN',
+  address: '18 Vo Nguyen Giap',
+  authProvider: 'LOCAL',
 }
 
 export function useAuth() {

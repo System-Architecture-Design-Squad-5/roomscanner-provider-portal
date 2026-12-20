@@ -1,7 +1,7 @@
+import { accountProfileService } from '@/modules/account-profile/accountProfileService'
 import { API_PATHS } from '@/shared/config/urls'
 import { httpClient } from '@/shared/http/httpClient'
 import { tokenStore } from '@/shared/http/tokenStore'
-import type { ProviderProfile } from '@/state/profileSlice'
 import type { SsoSignUp } from './useRegistration'
 
 // TODO(contract): confirm against API contract (#189): field names of the sign-in request.
@@ -44,9 +44,6 @@ interface TokenResponse {
 // complete account, or with what is still missing for a new one.
 type SsoResponse = TokenResponse | SsoSignUp
 
-// TODO(contract): confirm against API contract (#192).
-const CURRENT_PROFILE_PATH = `${API_PATHS.accountProfile.accounts}/me`
-
 export const authService = {
   register: (body: RegistrationRequest) => httpClient.post<void>(API_PATHS.auth.register, body),
 
@@ -72,7 +69,7 @@ export const authService = {
     return null
   },
 
-  currentProfile: () => httpClient.get<ProviderProfile>(CURRENT_PROFILE_PATH),
+  currentProfile: () => accountProfileService.getProfile(),
 
   async logout(): Promise<void> {
     try {

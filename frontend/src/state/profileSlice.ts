@@ -6,6 +6,13 @@ export interface ProviderProfile {
   email: string
   displayName: string
   logoUrl?: string | null
+  phone?: string
+  /** ISO 3166-1 alpha-2. */
+  countryOfResidence?: string
+  companyName?: string
+  address?: string
+  /** A Google account has no local password and its email cannot be changed here. */
+  authProvider?: 'LOCAL' | 'GOOGLE'
 }
 
 export interface ProfileState {
@@ -27,6 +34,9 @@ export const profileSlice = createSlice({
       state.restoring = false
       state.expired = false
     },
+    logoChanged: (state, action: PayloadAction<string>) => {
+      if (state.profile) state.profile.logoUrl = action.payload
+    },
     profileCleared: (state) => {
       state.profile = null
       state.restoring = false
@@ -44,5 +54,5 @@ export const profileSlice = createSlice({
   },
 })
 
-export const { profileLoaded, profileCleared, sessionExpired, restoreFinished } =
+export const { profileLoaded, logoChanged, profileCleared, sessionExpired, restoreFinished } =
   profileSlice.actions
