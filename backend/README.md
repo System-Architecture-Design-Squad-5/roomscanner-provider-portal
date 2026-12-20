@@ -57,6 +57,14 @@ Port already taken (e.g. by another project on 8080–8082)? Start that module w
 
 **Token format (for account-service):** compact JWE, `alg=dir`, `enc=A256GCM`, key = base64-decoded `JWE_ENCRYPTION_KEY` (32 bytes). Claims: `sub` = provider ID (forwarded as `X-Provider-Id`), `jti` (revoke by setting `revoked:{jti}` in Auth Redis with a TTL until `exp`), `exp`, `iat`. Public paths without a token: `/auth/login`, `/auth/register`, `/auth/refresh`, `/auth/activate/**`, `/auth/sso/**`, `/webhooks/**`.
 
+## Provider sign-in lockout
+
+The account service stores the lockout in Auth Redis by provider ID, not by email or phone. Five failed password checks in a rolling 60-second window lock the provider for 15 minutes; attempts while locked do not extend the lock. Redis owns the clock and the atomic update. Deploy the updated Auth Redis ACL template and restart Redis to apply the account service's `TIME` permission. Keep Auth Redis private and do not configure eviction of lockout keys.
+
+Sign-in must deny access if it cannot check the lock or record a failure. A supported password reset should clear the same lock and failure window **after** the new password commits. If the clear cannot be confirmed, do not report that the account was unlocked. This change provides the clear operation, not a password reset flow.
+
+Run `./mvnw -pl account-service -am verify` with JDK 21 and Docker. `AccountLockoutIT` uses the deployment ACL and independent Redis clients to cover the threshold, isolation, concurrency and expiry. It checks the actual 15-minute TTL, then shortens a separate lock to test expiry. Mixed email/phone attempts through sign-in are verified when #189 integrates the policy; these Redis tests are not staging or target deployment evidence.
+
 ## Build
 
 Needs JDK 21 (`JAVA_HOME`). Maven comes with the wrapper.

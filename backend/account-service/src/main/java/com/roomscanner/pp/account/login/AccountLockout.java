@@ -46,15 +46,21 @@ public class AccountLockout {
         Long locked = redis.execute(FAILURE_SCRIPT, List.of(failuresKey(providerId), lockKey(providerId)),
                 UUID.randomUUID().toString(), Long.toString(WINDOW.toMillis()), Integer.toString(MAX_FAILURES),
                 Long.toString(LOCK_DURATION.toMillis()));
-        if (locked == null) {
-            throw new DataAccessResourceFailureException("Auth Redis did not record the login failure");
+        if (Long.valueOf(1L).equals(locked)) {
+            return true;
         }
-        return locked == 1L;
+        if (Long.valueOf(0L).equals(locked)) {
+            return false;
+        }
+        throw new DataAccessResourceFailureException("Auth Redis did not confirm the login failure state");
     }
 
-    /** Clears the lock and its failure window after a successful, committed password reset. */
+    /** Clears the lock and failure window after a committed password reset; reports an unconfirmed removal. */
     public void clearAfterPasswordReset(UUID providerId) {
-        redis.delete(List.of(failuresKey(providerId), lockKey(providerId)));
+        Long removed = redis.delete(List.of(failuresKey(providerId), lockKey(providerId)));
+        if (removed == null) {
+            throw new DataAccessResourceFailureException("Auth Redis did not confirm lockout removal");
+        }
     }
 
     private static String failuresKey(UUID providerId) {
