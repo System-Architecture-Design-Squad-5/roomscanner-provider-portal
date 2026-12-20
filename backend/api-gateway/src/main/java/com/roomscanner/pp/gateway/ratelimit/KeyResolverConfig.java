@@ -19,6 +19,7 @@ import reactor.core.publisher.Mono;
  *   <li>{@code providerKeyResolver}: 100 requests per 60 s per provider, across all routes; per client IP before
  *       sign-in or while the token check is off.</li>
  *   <li>{@code loginIpKeyResolver}: 20 requests per 60 s per client IP on login and register.</li>
+ *   <li>{@code activationIpKeyResolver}: 10 requests per 60 s per client IP on confirmation and resend.</li>
  * </ul>
  */
 @Configuration
@@ -43,6 +44,11 @@ public class KeyResolverConfig {
     @Bean
     KeyResolver loginIpKeyResolver() {
         return exchange -> Mono.just("login-ip:" + clientIp(exchange));
+    }
+
+    @Bean
+    KeyResolver activationIpKeyResolver() {
+        return exchange -> Mono.just("activation-ip:" + clientIp(exchange));
     }
 
     static String clientIp(ServerWebExchange exchange) {

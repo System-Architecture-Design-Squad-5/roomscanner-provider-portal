@@ -66,6 +66,20 @@ class AccountServiceIT {
     }
 
     @Test
+    void registrationTablesAreInTheirOwnedSchemas() {
+        assertThat(jdbc.queryForList("""
+                SELECT table_schema || '.' || table_name
+                  FROM information_schema.tables
+                 WHERE table_name IN ('provider_account', 'provider_activation_token', 'shard_directory')
+                """, String.class)).containsExactlyInAnyOrder(
+                "shard_0.provider_account",
+                "shard_0.provider_activation_token",
+                "shard_1.provider_account",
+                "shard_1.provider_activation_token",
+                "global.shard_directory");
+    }
+
+    @Test
     void errorsUseTheStandardBody() throws Exception {
         mvc.perform(get("/no-such-endpoint"))
                 .andExpect(status().isNotFound())

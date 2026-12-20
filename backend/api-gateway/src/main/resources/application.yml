@@ -48,6 +48,18 @@ spring:
                     fallbackUri: forward:/fallback/unavailable
                     statusCodes: [500, 502, 503, 504]   # 401 wrong password is NOT a failure
 
+            - id: account-activation               # confirm/resend: 10 / 60 s per IP
+              uri: lb://account-service
+              predicates:
+                - Path=/auth/activate/confirm,/auth/activate/resend
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@activationIpKeyResolver}"
+                    rate-limiter: "#{@slidingWindowRateLimiter}"
+                    sliding-window-rate-limiter.limit: 10
+                    sliding-window-rate-limiter.window: 60s
+
             - id: account
               uri: lb://account-service
               predicates:
@@ -105,7 +117,8 @@ pp:
         - /auth/login
         - /auth/register
         - /auth/refresh
-        - /auth/activate/**
+        - /auth/activate/confirm
+        - /auth/activate/resend
         - /auth/sso/**
         - /webhooks/**
         - /fallback/**

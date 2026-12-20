@@ -81,6 +81,18 @@ class GatewayAuthIT extends GatewayTestSupport {
     }
 
     @Test
+    void registrationAndActivationArePublicAndActivationHasItsOwnIpLimit() {
+        client.post().uri("/auth/register").exchange().expectStatus().isAccepted();
+        for (int i = 0; i < 5; i++) {
+            client.post().uri("/auth/activate/confirm").exchange().expectStatus().isNoContent();
+            client.post().uri("/auth/activate/resend").exchange().expectStatus().isAccepted();
+        }
+        client.post().uri("/auth/activate/resend").exchange().expectStatus().isEqualTo(429)
+                .expectHeader().exists(HttpHeaders.RETRY_AFTER);
+        client.post().uri("/auth/register").exchange().expectStatus().isAccepted();
+    }
+
+    @Test
     void loginNeedsNoToken() {
         client.post().uri("/auth/login").exchange().expectStatus().isOk();
     }

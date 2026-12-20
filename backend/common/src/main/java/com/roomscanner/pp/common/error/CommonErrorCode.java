@@ -15,6 +15,9 @@ public enum CommonErrorCode implements ErrorCode {
     // PP REST API only. Never sent on Kafka: the broker handles partner auth, and there is no 429 between portals.
     UNAUTHORIZED(401),
     FORBIDDEN(403),
+    METHOD_NOT_ALLOWED(405),
+    PAYLOAD_TOO_LARGE(413),
+    UNSUPPORTED_MEDIA_TYPE(415),
     RATE_LIMITED(429),
     INTERNAL_ERROR(500);
 
