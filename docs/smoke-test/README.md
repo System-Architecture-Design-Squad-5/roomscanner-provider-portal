@@ -4,7 +4,7 @@ Four checks show that the setup works end to end before any feature is built. Ta
 
 The same checks also run automatically in CI: `SearchRequestListenerKafkaIT` (contract reply and DLQ against a real Kafka), `RoomEventsListenerTest` (booking, pricing), `GatewayRoutingIT` (routing, CORS, trace ID) and `StatusPage.test.tsx`.
 
-For the narrower account-service check, see [provider registration, activation, and resend](provider-registration.md). It uses Mailpit and does not require Kafka or the frontend.
+For narrower account-service checks, see [provider registration, activation, and resend](provider-registration.md) and [provider login](provider-login.md). The local registration walkthrough uses Mailpit and does not require Kafka or the frontend.
 
 ## Before you start
 
