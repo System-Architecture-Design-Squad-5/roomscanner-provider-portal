@@ -30,7 +30,14 @@ export function LoginForm() {
         </p>
       )}
       {failure && (
-        <p className="auth-alert auth-alert--error" role="alert">
+        <p
+          className={`auth-alert ${
+            failure.kind === 'locked' || failure.kind === 'activation'
+              ? 'auth-alert--warning'
+              : 'auth-alert--error'
+          }`}
+          role="alert"
+        >
           {failure.message}
         </p>
       )}
@@ -62,9 +69,9 @@ export function LoginForm() {
         </Button>
       </form>
       <GoogleButton from={from} />
-      <p>
-        New provider? <Link to="/register">Create account</Link>
-      </p>
+      <Link className="btn btn--secondary" to="/register">
+        Create account
+      </Link>
       {/* TODO(PP-LOGIN): remove once account-service can sign in (#189). */}
       <Button variant="secondary" onPress={signInStub}>
         Continue as demo provider

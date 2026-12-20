@@ -13,7 +13,9 @@ export function SsoCallback() {
           <p className="auth-alert auth-alert--error" role="alert">
             {error}
           </p>
-          <Link to="/login">Back to sign in</Link>
+          <Link className="btn btn--secondary" to="/login">
+            Back to sign in
+          </Link>
         </>
       ) : (
         <p role="status">This can take a few seconds.</p>

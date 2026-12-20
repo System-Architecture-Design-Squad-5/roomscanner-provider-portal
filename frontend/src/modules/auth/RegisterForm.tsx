@@ -101,9 +101,9 @@ export function RegisterForm({ sso }: { sso?: SsoSignUp }) {
         </Button>
       </form>
       {!sso && <GoogleButton />}
-      <p>
-        Already registered? <Link to="/login">Sign in instead</Link>
-      </p>
+      <Link className="btn btn--secondary" to="/login">
+        Sign in instead
+      </Link>
     </section>
   )
 }

@@ -35,7 +35,9 @@ export function ActivationPending({ email, notice, onResend }: Props) {
       <Button onPress={onResend} loadingText="Sending…">
         Resend email
       </Button>
-      <Link to="/login">Back to sign in</Link>
+      <Link className="btn btn--secondary" to="/login">
+        Back to sign in
+      </Link>
     </section>
   )
 }

@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Button } from '@/headless/button'
 import './imageUploader.css'
 import { useImageUploader, type UseImageUploaderOptions } from './useImageUploader'
@@ -10,6 +10,8 @@ export interface ImageUploaderProps extends UseImageUploaderOptions {
   currentImageUrl?: string | null
   uploadLabel?: string
   successMessage?: string
+  /** Shown when there is no image. */
+  placeholder?: ReactNode
   className?: string
 }
 
@@ -24,6 +26,7 @@ export function ImageUploader({
   currentImageUrl,
   uploadLabel = 'Save image',
   successMessage = 'Image saved.',
+  placeholder = 'No image',
   className,
   ...options
 }: ImageUploaderProps) {
@@ -35,15 +38,23 @@ export function ImageUploader({
 
   return (
     <div className={['uploader', className].filter(Boolean).join(' ')}>
-      {shown ? (
-        <img
-          className="uploader__image"
-          src={shown}
-          alt={previewUrl ? `Preview of new ${label}` : label}
-        />
-      ) : (
-        <div className="uploader__image uploader__image--empty">No image</div>
-      )}
+      <div className="uploader__preview">
+        {shown ? (
+          <img
+            className="uploader__image"
+            src={shown}
+            alt={previewUrl ? `Preview of new ${label}` : label}
+          />
+        ) : (
+          <div className="uploader__image uploader__image--empty">{placeholder}</div>
+        )}
+        {file && (
+          <p>
+            {file.name} · {formatSize(file.size)}
+          </p>
+        )}
+        {error && !file && <p>Current image (unchanged)</p>}
+      </div>
       <input
         ref={input}
         type="file"
@@ -57,13 +68,8 @@ export function ImageUploader({
         }}
       />
       <div aria-live="polite">
-        {file && (
-          <p>
-            {file.name} · {formatSize(file.size)}
-          </p>
-        )}
-        {status === 'selected' && <p>Preview only. Not saved yet.</p>}
-        {status === 'uploaded' && <p>{successMessage}</p>}
+        {status === 'selected' && <p className="uploader__note">Preview only. Not saved yet.</p>}
+        {status === 'uploaded' && <p className="uploader__note">{successMessage}</p>}
       </div>
       {error && (
         <p className="uploader__error" role="alert">
@@ -75,7 +81,11 @@ export function ImageUploader({
           {status === 'failed' ? 'Try again' : uploadLabel}
         </Button>
       )}
-      <Button variant="secondary" disabled={uploading} onPress={() => input.current?.click()}>
+      <Button
+        variant={error && !file ? 'primary' : 'secondary'}
+        disabled={uploading}
+        onPress={() => input.current?.click()}
+      >
         {file || error ? 'Choose another' : 'Choose image'}
       </Button>
       {file && !uploading && (

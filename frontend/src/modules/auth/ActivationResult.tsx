@@ -32,7 +32,11 @@ export function ActivationResult() {
         )}
       </div>
       {state.status === 'error' && <Button onPress={retry}>Try again</Button>}
-      {state.status !== 'activating' && <Link to="/login">Go to sign in</Link>}
+      {state.status !== 'activating' && (
+        <Link className="btn btn--secondary" to="/login">
+          Go to sign in
+        </Link>
+      )}
     </section>
   )
 }

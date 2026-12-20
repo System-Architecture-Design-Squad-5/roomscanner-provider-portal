@@ -4,6 +4,7 @@ import { ImageUploader } from '@/headless/image-uploader'
 import '@/modules/auth/auth.css'
 import { COUNTRIES } from '@/shared/form/countries'
 import { SelectField, TextField } from '@/shared/form/FormField'
+import { initials } from '@/shared/format/initials'
 import { logoSrc } from './accountProfileService'
 import './profile.css'
 import { useAccountProfile, type ProfileField } from './useAccountProfile'
@@ -141,6 +142,7 @@ export function ProfileView() {
           currentImageUrl={logoSrc(profile.logoUrl)}
           uploadLabel="Save logo"
           successMessage="Logo saved."
+          placeholder={initials(profile.companyName || profile.displayName) || 'No image'}
           onUpload={account.uploadLogo}
           getErrorMessage={() => "Couldn't upload the logo. Your current logo is unchanged."}
         />
