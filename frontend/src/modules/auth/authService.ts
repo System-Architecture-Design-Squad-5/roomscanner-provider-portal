@@ -1,11 +1,13 @@
 import { API_PATHS } from '@/shared/config/urls'
 import { httpClient } from '@/shared/http/httpClient'
 import { tokenStore } from '@/shared/http/tokenStore'
+import type { ProviderProfile } from '@/state/profileSlice'
+import type { SsoSignUp } from './useRegistration'
 
-// TODO(PP-LOGIN, PP-REG): request and response shapes follow account-service once it exists.
-
+// TODO(contract): confirm against API contract (#189): field names of the sign-in request.
 export interface LoginRequest {
-  email: string
+  /** Email, or phone as +<code><number>. */
+  identifier: string
   password: string
 }
 
@@ -38,6 +40,13 @@ interface TokenResponse {
   accessToken: string
 }
 
+// TODO(contract): confirm against API contract (#187). POST /auth/sso answers with a token for a
+// complete account, or with what is still missing for a new one.
+type SsoResponse = TokenResponse | SsoSignUp
+
+// TODO(contract): confirm against API contract (#192).
+const CURRENT_PROFILE_PATH = `${API_PATHS.accountProfile.accounts}/me`
+
 export const authService = {
   register: (body: RegistrationRequest) => httpClient.post<void>(API_PATHS.auth.register, body),
 
@@ -54,6 +63,16 @@ export const authService = {
     const { accessToken } = await httpClient.post<TokenResponse>(API_PATHS.auth.login, credentials)
     tokenStore.set(accessToken)
   },
+
+  /** Returns the sign-up details when the Google account still has to be completed. */
+  async exchangeSsoCode(code: string, redirectUri: string): Promise<SsoSignUp | null> {
+    const body = await httpClient.post<SsoResponse>(API_PATHS.auth.sso, { code, redirectUri })
+    if (!('accessToken' in body)) return body
+    tokenStore.set(body.accessToken)
+    return null
+  },
+
+  currentProfile: () => httpClient.get<ProviderProfile>(CURRENT_PROFILE_PATH),
 
   async logout(): Promise<void> {
     try {

@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { useAuth } from '@/modules/auth/useAuth'
+import { Button } from '@/headless/button'
+import { useAuth, useSessionRestore } from '@/modules/auth/useAuth'
 import { ErrorBoundary } from './ErrorBoundary'
 import { NAV_ITEMS } from './navigation'
 
@@ -7,6 +8,7 @@ import { NAV_ITEMS } from './navigation'
 export function AppShell() {
   const { isAuthenticated, profile, signOut } = useAuth()
   const location = useLocation()
+  useSessionRestore()
 
   return (
     <div className="shell">
@@ -18,9 +20,9 @@ export function AppShell() {
         {isAuthenticated && (
           <span className="shell__user">
             {profile?.displayName}
-            <button type="button" className="btn btn--secondary" onClick={signOut}>
+            <Button variant="secondary" onPress={signOut}>
               Sign out
-            </button>
+            </Button>
           </span>
         )}
       </header>

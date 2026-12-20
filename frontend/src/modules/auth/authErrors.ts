@@ -7,6 +7,9 @@ import { ApiError, NetworkError, RetryableError } from '@/shared/http/errors'
 export const AUTH_ERROR_CODES = {
   validation: 'VALIDATION_ERROR',
   duplicate: 'STATE_CONFLICT',
+  // TODO(contract): confirm against API contract (#189, #257). No backend sends these yet.
+  locked: 'ACCOUNT_LOCKED',
+  activationRequired: 'ACTIVATION_REQUIRED',
 } as const
 
 const DUPLICATE_MESSAGES: Record<string, string> = {
@@ -44,4 +47,43 @@ export function toFormErrors(error: unknown, fields: readonly string[]): FormErr
   }
   if (Object.keys(result.fields).length === 0) result.message = toMessage(error)
   return result
+}
+
+export interface LoginError {
+  kind: 'credentials' | 'locked' | 'activation' | 'unavailable' | 'other'
+  message: string
+}
+
+function lockedMessage(seconds: number | null) {
+  const minutes = seconds ? Math.ceil(seconds / 60) : 0
+  const wait = minutes ? `in ${minutes} minute${minutes === 1 ? '' : 's'}` : 'later'
+  return `Account locked after 5 failed attempts in 60 seconds. Try again ${wait}.`
+}
+
+export function toLoginError(error: unknown): LoginError {
+  if (!(error instanceof ApiError)) return { kind: 'other', message: toMessage(error) }
+  const retryAfter = error instanceof RetryableError ? error.retryAfterSeconds : null
+  if (error.code === AUTH_ERROR_CODES.locked) {
+    return { kind: 'locked', message: lockedMessage(retryAfter) }
+  }
+  if (error.code === AUTH_ERROR_CODES.activationRequired) {
+    return {
+      kind: 'activation',
+      message: 'Activation required. Open the link in your activation email, then sign in.',
+    }
+  }
+  if (error.status === 401) {
+    return {
+      kind: 'credentials',
+      message: 'Incorrect email, phone or password. Check your details and try again.',
+    }
+  }
+  if ([502, 503, 504].includes(error.status)) {
+    const wait = retryAfter ? ` in ${retryAfter} seconds` : ' in a moment'
+    return {
+      kind: 'unavailable',
+      message: `Sign-in is temporarily unavailable. Your details are fine, please try again${wait}.`,
+    }
+  }
+  return { kind: 'other', message: toMessage(error) }
 }

@@ -5,6 +5,7 @@ import { COUNTRIES } from '@/shared/form/countries'
 import { SelectField, TextField } from '@/shared/form/FormField'
 import { ActivationPending } from './ActivationPending'
 import './auth.css'
+import { GoogleButton } from './GoogleButton'
 import { useRegistration, type RegistrationField, type SsoSignUp } from './useRegistration'
 
 const TEXT_FIELDS: Record<
@@ -99,6 +100,7 @@ export function RegisterForm({ sso }: { sso?: SsoSignUp }) {
           {sso ? 'Finish registration' : 'Create account'}
         </Button>
       </form>
+      {!sso && <GoogleButton />}
       <p>
         Already registered? <Link to="/login">Sign in instead</Link>
       </p>

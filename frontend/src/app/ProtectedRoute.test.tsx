@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react'
 import { Provider } from 'react-redux'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { profileLoaded } from '@/state/profileSlice'
 import { createStore } from '@/state/store'
 import { tokenStore } from '@/shared/http/tokenStore'
@@ -23,13 +23,24 @@ const provider = {
   displayName: 'Hotel A',
 }
 
+beforeEach(() => {
+  // No refresh cookie: restoring the session fails.
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(null, { status: 401 })),
+  )
+})
+afterEach(() => vi.unstubAllGlobals())
+
 describe('ProtectedRoute', () => {
-  it('sends a signed-out user to /login and remembers the page', () => {
+  it('sends a signed-out user to /login and remembers the page', async () => {
     const { router } = renderAt('/bookings?status=PENDING')
 
+    expect(screen.getByRole('status')).toHaveTextContent('Restoring your session')
+    expect(router.state.location.pathname).toBe('/bookings')
+    await screen.findByRole('heading', { name: 'Sign in' })
     expect(router.state.location.pathname).toBe('/login')
     expect(router.state.location.state).toEqual({ from: '/bookings?status=PENDING' })
-    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
   })
 
   it('shows the page and navigation to a signed-in user', () => {
@@ -50,5 +61,21 @@ describe('ProtectedRoute', () => {
     act(() => tokenStore.endSession())
 
     expect(router.state.location.pathname).toBe('/login')
+    expect(screen.getByRole('heading', { name: 'Sign in again' })).toBeInTheDocument()
+    expect(screen.getByText(/Your session expired/)).toBeInTheDocument()
+  })
+
+  it('restores the session on load and stays on the page', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const body = String(input).endsWith('/auth/refresh') ? { accessToken: 't' } : provider
+      return new Response(JSON.stringify(body), { status: 200 })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { router } = renderAt('/branches')
+
+    expect(await screen.findByText('Hotel A')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/branches')
+    tokenStore.clear()
   })
 })
