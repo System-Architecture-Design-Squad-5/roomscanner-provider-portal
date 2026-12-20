@@ -1,11 +1,11 @@
 package com.roomscanner.pp.account.login;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
 import com.roomscanner.pp.account.AuthRedisTestContainer;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -16,8 +16,10 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -72,7 +74,8 @@ class AccountLockoutIT {
     void failuresAgeOutOfTheRollingWindow() {
         UUID provider = UUID.randomUUID();
         String failures = key(provider, "failures");
-        long now = Instant.now().toEpochMilli();
+        long now = admin.execute((RedisCallback<Long>) connection -> connection.serverCommands()
+                .time(TimeUnit.MILLISECONDS));
         admin.opsForZSet().add(failures, "expired", now - 90_000);
         for (int i = 0; i < 3; i++) {
             admin.opsForZSet().add(failures, "recent-" + i, now - 20_000);
@@ -86,24 +89,40 @@ class AccountLockoutIT {
     }
 
     @Test
-    void expiryAndCommittedPasswordResetBothAllowANewWindow() {
-        UUID provider = UUID.randomUUID();
-        for (int i = 0; i < 5; i++) {
-            first.recordFailure(provider);
-        }
+    void redisExpiryClearsTheLockAndStartsAFreshWindow() {
+        UUID provider = lockProvider();
         assertThat(second.isLocked(provider)).isTrue();
         // Assert the real policy TTL in the threshold test; shorten it here to exercise Redis expiry.
-        admin.expire(key(provider, "locked"), Duration.ofMillis(50));
+        assertThat(admin.expire(key(provider, "locked"), Duration.ofMillis(100))).isTrue();
         await().atMost(Duration.ofSeconds(3)).until(() -> !second.isLocked(provider));
         assertThat(second.recordFailure(provider)).isFalse();
-        first.clearAfterPasswordReset(provider);
-        assertThat(admin.hasKey(key(provider, "failures"))).isFalse();
-        for (int i = 0; i < 5; i++) {
-            second.recordFailure(provider);
-        }
-        first.clearAfterPasswordReset(provider);
-        assertThat(second.isLocked(provider)).isFalse();
-        assertThat(second.recordFailure(provider)).isFalse();
+        assertThat(admin.opsForZSet().zCard(key(provider, "failures"))).isEqualTo(1L);
+    }
+
+    @Test
+    void resetCleanupClearsTheLockAndAnyPendingFailureWindow() {
+        UUID lockedProvider = lockProvider();
+        UUID unlockedProvider = UUID.randomUUID();
+        assertThat(second.recordFailure(unlockedProvider)).isFalse();
+        assertThat(admin.hasKey(key(unlockedProvider, "failures"))).isTrue();
+
+        second.clearAfterPasswordReset(lockedProvider);
+        second.clearAfterPasswordReset(unlockedProvider);
+
+        assertThat(first.isLocked(lockedProvider)).isFalse();
+        assertThat(admin.hasKey(key(unlockedProvider, "failures"))).isFalse();
+        assertThat(first.recordFailure(lockedProvider)).isFalse();
+    }
+
+    @Test
+    void gatewayAclCannotReadLockoutKeys() {
+        UUID provider = lockProvider();
+        var gateway = connectAs("api-gateway", AuthRedisTestContainer.GATEWAY_PASSWORD);
+        String revokedKey = "revoked:{" + UUID.randomUUID() + "}";
+        admin.opsForValue().set(revokedKey, "1", Duration.ofMinutes(1));
+        assertThat(gateway.opsForValue().get(revokedKey)).isEqualTo("1");
+        assertThatThrownBy(() -> gateway.opsForValue().get(key(provider, "locked")))
+                .isInstanceOf(DataAccessException.class).hasStackTraceContaining("NOPERM");
     }
 
     @Test
@@ -130,6 +149,15 @@ class AccountLockoutIT {
             assertThat(responses).containsExactlyInAnyOrder(false, false, false, false, true, true, true, true);
         }
         assertThat(second.isLocked(provider)).isTrue();
+    }
+
+    private static UUID lockProvider() {
+        UUID provider = UUID.randomUUID();
+        for (int i = 0; i < 4; i++) {
+            assertThat(first.recordFailure(provider)).isFalse();
+        }
+        assertThat(first.recordFailure(provider)).isTrue();
+        return provider;
     }
 
     private static StringRedisTemplate connectAs(String username, String password) {

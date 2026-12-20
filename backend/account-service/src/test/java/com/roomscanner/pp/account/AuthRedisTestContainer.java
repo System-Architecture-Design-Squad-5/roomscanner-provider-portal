@@ -5,11 +5,12 @@ import java.nio.file.Path;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.MountableFile;
 
-/** Starts Redis with the same ACL and rendering script as the deployed Auth Redis. */
+/** Starts Redis with the deployment ACL, rendering script, and append-only persistence enabled. */
 public final class AuthRedisTestContainer {
 
     public static final String ACCOUNT_PASSWORD = "accountTest";
     public static final String ADMIN_PASSWORD = "adminTest";
+    public static final String GATEWAY_PASSWORD = "gatewayTest";
 
     private AuthRedisTestContainer() { }
 
@@ -20,9 +21,9 @@ public final class AuthRedisTestContainer {
                 .withCopyFileToContainer(MountableFile.forHostPath(config.resolve("auth-redis.acl.template")),
                         "/tmp/auth-redis.acl.template")
                 .withEnv("AUTH_REDIS_ACCOUNT_PASSWORD", ACCOUNT_PASSWORD)
-                .withEnv("AUTH_REDIS_GATEWAY_PASSWORD", "gatewayTest")
+                .withEnv("AUTH_REDIS_GATEWAY_PASSWORD", GATEWAY_PASSWORD)
                 .withEnv("REDIS_ADMIN_PASSWORD", ADMIN_PASSWORD)
-                .withCommand("sh", "/tmp/render-acl.sh", "/tmp/auth-redis.acl.template")
+                .withCommand("sh", "/tmp/render-acl.sh", "/tmp/auth-redis.acl.template", "--appendonly", "yes")
                 .withExposedPorts(6379);
     }
 

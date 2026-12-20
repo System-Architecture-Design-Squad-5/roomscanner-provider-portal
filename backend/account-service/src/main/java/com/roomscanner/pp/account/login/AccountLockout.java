@@ -37,7 +37,8 @@ public class AccountLockout {
 
     /**
      * Records one failed password check and atomically applies the rolling window and lock threshold.
-     * Attempts while locked do not extend the original lock.
+     * Attempts while locked do not extend the original lock. Do not replay this call after an
+     * unconfirmed response: Redis may already have counted the attempt.
      *
      * @param providerId stable account ID, shared by email and phone login
      * @return whether the account is now locked
