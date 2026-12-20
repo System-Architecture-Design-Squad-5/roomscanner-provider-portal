@@ -8,8 +8,11 @@ import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -55,6 +58,17 @@ public class GlobalExceptionHandler {
         return respond(CommonErrorCode.VALIDATION_ERROR, "Malformed request.", List.of());
     }
 
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorBody> handleMethodNotSupported(HttpRequestMethodNotSupportedException e) {
+        ApiError error = ApiError.of(CommonErrorCode.METHOD_NOT_ALLOWED, "Method not allowed.", List.of(), requestId(), now());
+        return ResponseEntity.status(error.getHttpStatus()).headers(e.getHeaders()).body(new ErrorBody(error));
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorBody> handleUnsupportedMedia(HttpMediaTypeNotSupportedException e) {
+        return respond(CommonErrorCode.UNSUPPORTED_MEDIA_TYPE, "Unsupported request content type.", List.of());
+    }
+
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErrorBody> handleNotFound(NoResourceFoundException e) {
         return respond(CommonErrorCode.RESOURCE_NOT_FOUND, "Resource not found.", List.of());
@@ -71,7 +85,11 @@ public class GlobalExceptionHandler {
     }
 
     private static ResponseEntity<ErrorBody> respond(ApiError error) {
-        return ResponseEntity.status(error.getHttpStatus()).body(new ErrorBody(error));
+        var response = ResponseEntity.status(error.getHttpStatus());
+        if (error.getHttpStatus() == 429 && error.getExtensions().get("retryAfterSeconds") instanceof Integer seconds) {
+            response.header(HttpHeaders.RETRY_AFTER, seconds.toString());
+        }
+        return response.body(new ErrorBody(error));
     }
 
     private static String requestId() {

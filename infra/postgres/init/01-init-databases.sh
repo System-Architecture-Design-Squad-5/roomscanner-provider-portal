@@ -3,7 +3,7 @@
 # Runs once, on the first start of an empty postgres volume
 # (docker-entrypoint-initdb.d). Passwords come from the container env (.env).
 #
-#   account_db    account_svc    shard_0, shard_1, global   (hash(email) % 2)
+#   account_db    account_svc    shard_0, shard_1, global
 #   catalogue_db  catalogue_svc  shard_vn, shard_sg, global (branch country)
 #   booking_db    booking_svc    shard_vn, shard_sg, global (primary + redundant instance)
 #   pricing_db    pricing_svc    public
