@@ -24,5 +24,12 @@ class LoginRouting {
                 })));
     }
 
+    /** A mismatched cache entry is rejected now and looked up again on the next attempt. */
+    void invalidateCached(Target target) {
+        if (target.cached()) {
+            cache.forget(target.identifier());
+        }
+    }
+
     record Target(LocalLoginIdentifier identifier, LoginLocation location, boolean cached) { }
 }

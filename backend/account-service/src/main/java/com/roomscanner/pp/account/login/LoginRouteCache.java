@@ -35,6 +35,14 @@ class LoginRouteCache {
         }
     }
 
+    void forget(LocalLoginIdentifier identifier) {
+        try {
+            redis.delete(key(identifier));
+        } catch (DataAccessException unavailable) {
+            // Eviction failure must not turn a route mismatch into a successful credential check.
+        }
+    }
+
     private static Optional<LoginLocation> decode(String encoded) {
         if (encoded == null) {
             return Optional.empty();
