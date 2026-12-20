@@ -12,6 +12,7 @@ class ActivationConfiguration {
         return Clock.systemUTC();
     }
 
+    // This executor is dedicated to SMTP; leave Spring Boot's default application executor alone.
     @Bean(defaultCandidate = false)
     ThreadPoolTaskExecutor activationMailExecutor() {
         var executor = new ThreadPoolTaskExecutor();

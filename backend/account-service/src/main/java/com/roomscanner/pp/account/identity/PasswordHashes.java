@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 @Component
 public final class PasswordHashes {
 
+    /** Work limit on plaintext input, counted in UTF-16 code units for both hashing and verification. */
     public static final int MAX_PASSWORD_LENGTH = 256;
 
     private static final int MEMORY_KIB = 19 * 1024;
@@ -39,6 +40,8 @@ public final class PasswordHashes {
      *
      * @param password validated plaintext password, preserved exactly as submitted
      * @return self-contained Argon2id hash, including its salt and work factors
+     * @throws IllegalArgumentException if the password is absent or too long
+     * @throws ApiException if both password work slots are occupied
      */
     public String hash(String password) {
         if (password == null || password.length() > MAX_PASSWORD_LENGTH) {
@@ -53,6 +56,7 @@ public final class PasswordHashes {
      * @param password plaintext password to check
      * @param storedHash encoded hash from the account record
      * @return whether the password matches; false for absent or unsupported inputs
+     * @throws ApiException if verification is needed but both password work slots are occupied
      */
     public boolean matches(String password, String storedHash) {
         return password != null && password.length() <= MAX_PASSWORD_LENGTH && storedHash != null

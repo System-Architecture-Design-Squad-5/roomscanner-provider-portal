@@ -31,7 +31,7 @@ class ActivationMail {
     }
 
     void send(String email, int shardNo, String token) {
-        // A fragment keeps the credential out of frontend web-server access logs and link previews.
+        // The browser does not include the fragment in the HTTP request for the landing page.
         String link = page + "#shard=" + shardNo + "&token=" + token;
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(from);

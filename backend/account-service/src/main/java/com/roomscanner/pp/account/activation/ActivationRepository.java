@@ -24,7 +24,14 @@ class ActivationRepository {
         this.clock = clock;
     }
 
-    /** Consumes the token and activates only the account linked by its stored digest. */
+    /**
+     * Consumes the token and activates the linked account atomically. Confirmation and resend
+     * serialize on the account row, including requests for different tokens on the same account.
+     *
+     * @param shardNo shard to search for the token
+     * @param digest stored token lookup key, not the raw token
+     * @return whether this transaction activated the account
+     */
     @Transactional
     public boolean confirm(int shardNo, String digest) {
         String schema = AccountShard.schemaName(shardNo);
@@ -51,7 +58,12 @@ class ActivationRepository {
         return true;
     }
 
-    /** Issues at most one link per account per cooldown, serialized with activation. */
+    /**
+     * Issues at most one link per account per cooldown, counted from issuance rather than SMTP delivery.
+     *
+     * @param normalizedEmail lookup key value for the local account
+     * @return delivery details, or empty if the account is ineligible or on cooldown
+     */
     @Transactional
     public Optional<Delivery> issueForResend(String normalizedEmail) {
         var directory = jdbc.query("""
@@ -72,6 +84,7 @@ class ActivationRepository {
         }
 
         var now = clock.instant().atOffset(ZoneOffset.UTC);
+        // All current tokens use one fixed lifetime, so expiry minus that lifetime is issuance time.
         boolean coolingDown = Boolean.TRUE.equals(jdbc.queryForObject("""
                 SELECT EXISTS (SELECT 1 FROM %s.provider_activation_token WHERE provider_id = ? AND expires_at > ?)
                 """.formatted(schema), Boolean.class, location.providerId(),

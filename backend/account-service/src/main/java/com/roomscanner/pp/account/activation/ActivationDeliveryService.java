@@ -9,6 +9,7 @@ import org.springframework.core.task.TaskExecutor;
 import org.springframework.core.task.TaskRejectedException;
 import org.springframework.stereotype.Service;
 
+/** Sends activation mail outside the request. Attempts are queued in memory, not guaranteed. */
 @Service
 public class ActivationDeliveryService {
 
@@ -25,12 +26,22 @@ public class ActivationDeliveryService {
         this.mailExecutor = mailExecutor;
     }
 
-    /** Queues delivery after registration has committed. A missed send can be recovered by resend. */
+    /**
+     * Submits the first send without waiting for SMTP. Call only after registration commits;
+     * a missed send can be recovered by resend.
+     *
+     * @param pending committed registration and its in-memory delivery token
+     */
     public void deliver(PendingRegistration pending) {
         enqueue(pending.email(), pending.shardNo(), pending.activationToken());
     }
 
-    /** Queues mail only for a pending account; callers do not get a delivery or existence result. */
+    /**
+     * Submits a fresh link if the account is pending and its cooldown has elapsed. Returning
+     * normally does not disclose whether an account exists or a delivery was queued.
+     *
+     * @param email registration address before normalization
+     */
     public void resend(String email) {
         LoginIdentifiers.normalizeEmail(email)
                 .flatMap(repository::issueForResend)

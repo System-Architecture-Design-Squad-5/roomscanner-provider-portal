@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Public registration and activation endpoints. Responses never include the raw activation token. */
 @RestController
 @RequestMapping(path = "/auth", consumes = MediaType.APPLICATION_JSON_VALUE)
 class RegistrationController {
@@ -30,6 +31,7 @@ class RegistrationController {
         this.delivery = delivery;
     }
 
+    /** Returns accepted for a saved pending registration, not for confirmed email delivery. */
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.ACCEPTED)
     void register(@RequestBody LocalRegistration input) {
@@ -44,6 +46,7 @@ class RegistrationController {
         }
     }
 
+    /** Uses the same response for every syntactically valid address, regardless of account or mail status. */
     @PostMapping("/activate/resend")
     @ResponseStatus(HttpStatus.ACCEPTED)
     void resend(@RequestBody Resend input) {

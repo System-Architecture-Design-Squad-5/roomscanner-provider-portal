@@ -13,6 +13,7 @@ import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.RequestBodyAdviceAdapter;
 
+/** Caps public registration and activation JSON bodies before deserialization. */
 @ControllerAdvice(assignableTypes = RegistrationController.class)
 class RegistrationBodyLimit extends RequestBodyAdviceAdapter {
 
