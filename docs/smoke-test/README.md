@@ -77,6 +77,10 @@ Open topic `rs.search.response.v1` → **Messages**.
 - `rs.search.response.v1` also has the answer for `c0ffee00-…0002`. The broken message was on the same partition just before it, so a bad message does not block the partition. 📸 `4-next-request-answered.png`
 - Consumer group `pp-search-service` has lag 0.
 
+## Feature walkthroughs
+
+- [Provider sign-in lockout](provider-lockout.md)
+
 ## If something fails
 
 | Symptom | Likely cause |

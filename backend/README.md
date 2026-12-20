@@ -57,16 +57,6 @@ Port already taken (e.g. by another project on 8080–8082)? Start that module w
 
 **Token format (for account-service):** compact JWE, `alg=dir`, `enc=A256GCM`, key = base64-decoded `JWE_ENCRYPTION_KEY` (32 bytes). Claims: `sub` = provider ID (forwarded as `X-Provider-Id`), `jti` (revoke by setting `revoked:{jti}` in Auth Redis with a TTL until `exp`), `exp`, `iat`. Public paths without a token: `/auth/login`, `/auth/register`, `/auth/refresh`, `/auth/activate/**`, `/auth/sso/**`, `/webhooks/**`.
 
-## Provider sign-in lockout
-
-The account service stores the lockout in Auth Redis by provider ID, not by email or phone. Five failed password checks in a rolling 60-second window lock the provider for 15 minutes; attempts while locked do not extend the lock. Redis owns the clock and the atomic update. Deploy the updated Auth Redis ACL template and restart Redis to apply the account service's `TIME` permission. Keep Auth Redis private and do not configure eviction of lockout keys. Redis replays the append-only file with the default user's permissions; this user has replay permissions but is disabled and has no password. Do not enable it. The Compose health check authenticates as `account-service`.
-
-Sign-in must deny access if it cannot check the lock or record a failure. A supported password reset should clear the same lock and failure window **after** the new password commits. If the clear cannot be confirmed, do not report that the account was unlocked. This change provides the clear operation, not a password reset flow.
-
-Run `./mvnw -pl account-service -am verify` with JDK 21 and Docker. `AccountLockoutIT` uses the deployment ACL and independent Redis clients to cover the threshold, account isolation, concurrency, and expiry. It also checks that the gateway's Auth Redis user cannot read lockout state. `AuthRedisPersistenceIT` verifies that a restart preserves pending failures and active locks and that unauthenticated connections are refused. The tests assert the 15-minute TTL, then shorten a separate lock to exercise expiry. This is not staging or target deployment evidence.
-
-After #189 wires the policy into deployed sign-in, use disposable accounts in staging and the target Docker environment. Alternate five wrong passwords across the same provider's email and phone within 60 seconds; confirm an unrelated provider is unaffected. Check that correct credentials are denied on both identifiers across available instances, that denied attempts do not extend the lock, and that sign-in succeeds after natural expiry. If a supported password reset is available, verify separately that it clears a new lock without an administrative Redis edit. Record the deployed revision and redacted results on [#257](https://github.com/System-Architecture-Design-Squad-5/roomscanner-provider-portal/issues/257).
-
 ## Build
 
 Needs JDK 21 (`JAVA_HOME`). Maven comes with the wrapper.
