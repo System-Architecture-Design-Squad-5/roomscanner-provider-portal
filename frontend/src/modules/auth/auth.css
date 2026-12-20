@@ -1,0 +1,58 @@
+.auth-card {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.auth-card h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.auth-card p {
+  margin: 0;
+}
+
+.auth-card form {
+  display: grid;
+  gap: 1rem;
+}
+
+.auth-card .btn {
+  justify-content: center;
+  min-height: 2.75rem;
+}
+
+.auth-card a {
+  color: var(--accent);
+}
+
+.auth-alert {
+  padding: 0.625rem 0.75rem;
+  border-radius: 6px;
+  background: #f0f4f8;
+  font-size: 0.875rem;
+}
+
+.auth-alert--success {
+  background: #e4f1e4;
+  color: #205630;
+}
+
+.auth-alert--error {
+  background: #fbe5e2;
+  color: #8c2330;
+}
+
+@media (max-width: 30rem) {
+  .auth-card {
+    padding: 1rem;
+  }
+}

@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/headless/button'
 import { useAuth } from '@/modules/auth/useAuth'
 import { PagePlaceholder } from './PagePlaceholder'
@@ -20,6 +20,9 @@ export function LoginPage() {
       >
         Continue as demo provider
       </Button>
+      <p>
+        New provider? <Link to="/register">Create account</Link>
+      </p>
     </PagePlaceholder>
   )
 }
