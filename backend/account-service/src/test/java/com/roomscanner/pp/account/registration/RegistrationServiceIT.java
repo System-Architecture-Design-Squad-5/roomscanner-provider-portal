@@ -5,8 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -34,6 +35,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -43,6 +45,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -55,10 +58,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -110,6 +114,10 @@ class RegistrationServiceIT {
 
     @MockitoBean
     JavaMailSender mailSender;
+
+    @Autowired
+    @Qualifier("activationMailExecutor")
+    ThreadPoolTaskExecutor mailExecutor;
 
     @Autowired
     JdbcTemplate jdbc;
@@ -282,12 +290,12 @@ class RegistrationServiceIT {
         delivery.deliver(pending);
         assertThat(isActivated(pending)).isFalse();
         delivery.resend(pending.email());
-        verify(mailSender).send(any(SimpleMailMessage.class));
+        verify(mailSender, timeout(5_000)).send(any(SimpleMailMessage.class));
 
         ageTokenPastResendCooldown(pending);
         delivery.resend(" HOTEL@EXAMPLE.COM ");
         var messages = ArgumentCaptor.forClass(SimpleMailMessage.class);
-        verify(mailSender, times(2)).send(messages.capture());
+        verify(mailSender, timeout(5_000).times(2)).send(messages.capture());
         var resent = messages.getValue();
         assertThat(resent.getTo()).containsExactly(pending.email());
         String fragment = resent.getText().lines().filter(line -> line.contains("#shard=")).findFirst().orElseThrow();
@@ -297,7 +305,7 @@ class RegistrationServiceIT {
         assertThat(activation.confirm(pending.shardNo(), newToken)).isTrue();
         assertThat(activation.confirm(pending.shardNo(), pending.activationToken())).isFalse();
         delivery.resend(pending.email());
-        verify(mailSender, times(2)).send(any(SimpleMailMessage.class));
+        assertThat(tokenCount(pending)).isEqualTo(2);
     }
 
     @Test
@@ -318,7 +326,8 @@ class RegistrationServiceIT {
             first.get(15, TimeUnit.SECONDS);
             second.get(15, TimeUnit.SECONDS);
         }
-        verify(mailSender).send(any(SimpleMailMessage.class));
+        assertThat(tokenCount(pending)).isEqualTo(2);
+        verify(mailSender, timeout(5_000)).send(any(SimpleMailMessage.class));
         assertThat(activation.confirm(pending.shardNo(), pending.activationToken())).isTrue();
     }
 
@@ -328,7 +337,7 @@ class RegistrationServiceIT {
         mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isAccepted()).andExpect(content().string(""));
         var messages = ArgumentCaptor.forClass(SimpleMailMessage.class);
-        verify(mailSender).send(messages.capture());
+        verify(mailSender, timeout(5_000)).send(messages.capture());
         String link = messages.getValue().getText().lines().filter(line -> line.contains("#shard=")).findFirst().orElseThrow();
         String token = link.split("&token=", 2)[1];
         String confirm = json.writeValueAsString(Map.of("shardNo", 0, "token", token));
@@ -345,6 +354,83 @@ class RegistrationServiceIT {
                     .andExpect(status().isAccepted()).andExpect(content().string(""));
         }
         assertRegistrationCounts(1);
+    }
+
+    @Test
+    void returnsAcceptedWhileSmtpIsStillBlocked() throws Exception {
+        var sending = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var sent = new CountDownLatch(1);
+        doAnswer(call -> {
+            sending.countDown();
+            try {
+                assertThat(release.await(20, TimeUnit.SECONDS)).isTrue();
+                return null;
+            } finally {
+                sent.countDown();
+            }
+        }).when(mailSender).send(any(SimpleMailMessage.class));
+
+        String body = json.writeValueAsString(registration("hotel@example.com", "+6512345678"));
+        try (var requests = Executors.newSingleThreadExecutor()) {
+            try {
+                var response = requests.submit(() -> mvc.perform(post("/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON).content(body)).andReturn());
+                assertThat(sending.await(10, TimeUnit.SECONDS)).isTrue();
+                var result = response.get(5, TimeUnit.SECONDS);
+                assertThat(result.getResponse().getStatus()).isEqualTo(202);
+                assertThat(result.getResponse().getContentAsString()).isEmpty();
+                assertRegistrationCounts(1);
+            } finally {
+                release.countDown();
+            }
+            assertThat(sent.await(5, TimeUnit.SECONDS)).isTrue();
+        }
+    }
+
+    @Test
+    void saturatedMailExecutorLeavesRegistrationRecoverableByResend() throws Exception {
+        int workers = mailExecutor.getMaxPoolSize();
+        int capacity = mailExecutor.getQueueCapacity();
+        var occupied = new CountDownLatch(workers);
+        var release = new CountDownLatch(1);
+        var drained = new CountDownLatch(capacity);
+        String email = "hotel@example.com";
+        try {
+            for (int i = 0; i < workers; i++) {
+                mailExecutor.execute(() -> {
+                    occupied.countDown();
+                    try {
+                        release.await(20, TimeUnit.SECONDS);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                });
+            }
+            assertThat(occupied.await(5, TimeUnit.SECONDS)).isTrue();
+            for (int i = 0; i < capacity; i++) {
+                mailExecutor.execute(drained::countDown);
+            }
+
+            String body = json.writeValueAsString(registration(email, "+6512345678"));
+            mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isAccepted()).andExpect(content().string(""));
+            verifyNoInteractions(mailSender);
+            assertRegistrationCounts(1);
+        } finally {
+            release.countDown();
+        }
+        assertThat(drained.await(5, TimeUnit.SECONDS)).isTrue();
+
+        UUID providerId = jdbc.queryForObject("SELECT provider_id FROM global.shard_directory WHERE lookup_key = ?",
+                UUID.class, "email:" + email);
+        ageTokenPastResendCooldown(AccountShard.forNormalizedEmail(email), providerId);
+        mvc.perform(post("/auth/activate/resend").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("email", email))))
+                .andExpect(status().isAccepted()).andExpect(content().string(""));
+        var message = ArgumentCaptor.forClass(SimpleMailMessage.class);
+        verify(mailSender, timeout(5_000)).send(message.capture());
+        assertThat(message.getValue().getTo()).containsExactly(email);
     }
 
     @ParameterizedTest
@@ -385,6 +471,7 @@ class RegistrationServiceIT {
         mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content(atLimits))
                 .andExpect(status().isAccepted());
         assertRegistrationCounts(1);
+        verify(mailSender, timeout(5_000)).send(any(SimpleMailMessage.class));
     }
 
     @Test
@@ -403,9 +490,18 @@ class RegistrationServiceIT {
     }
 
     private void ageTokenPastResendCooldown(PendingRegistration pending) {
-        jdbc.update("UPDATE " + AccountShard.schemaName(pending.shardNo())
+        ageTokenPastResendCooldown(pending.shardNo(), pending.providerId());
+    }
+
+    private void ageTokenPastResendCooldown(int shardNo, UUID providerId) {
+        jdbc.update("UPDATE " + AccountShard.schemaName(shardNo)
                 + ".provider_activation_token SET expires_at = expires_at - interval '1 minute' WHERE provider_id = ?",
-                pending.providerId());
+                providerId);
+    }
+
+    private long tokenCount(PendingRegistration pending) {
+        return jdbc.queryForObject("SELECT count(*) FROM " + AccountShard.schemaName(pending.shardNo())
+                + ".provider_activation_token WHERE provider_id = ?", Long.class, pending.providerId());
     }
 
     private boolean isActivated(PendingRegistration pending) {
