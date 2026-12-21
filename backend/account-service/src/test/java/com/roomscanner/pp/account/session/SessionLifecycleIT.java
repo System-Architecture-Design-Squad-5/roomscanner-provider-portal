@@ -175,6 +175,27 @@ class SessionLifecycleIT {
     }
 
     @Test
+    void ambiguousBrowserCookiesAndOriginsLeaveBothSessionsUntouched() throws Exception {
+        var first = sessions.startLocal(UUID.randomUUID());
+        var second = sessions.startLocal(UUID.randomUUID());
+        String one = first.refreshCookie().getValue();
+        String two = second.refreshCookie().getValue();
+        Cookie firstCookie = new Cookie(ProviderSessions.REFRESH_COOKIE, one);
+        Cookie secondCookie = new Cookie(ProviderSessions.REFRESH_COOKIE, two);
+        String beforeOne = redis.opsForValue().get(refreshKey(one));
+        String beforeTwo = redis.opsForValue().get(refreshKey(two));
+
+        for (String path : new String[] {"/auth/refresh", "/auth/logout"}) {
+            mvc.perform(post(path).header(HttpHeaders.ORIGIN, ORIGIN).cookie(firstCookie, secondCookie))
+                    .andExpect(status().isUnauthorized()).andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
+            mvc.perform(post(path).header(HttpHeaders.ORIGIN, ORIGIN, "https://other.example").cookie(firstCookie))
+                    .andExpect(status().isForbidden()).andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
+        }
+        assertThat(redis.opsForValue().get(refreshKey(one))).isEqualTo(beforeOne);
+        assertThat(redis.opsForValue().get(refreshKey(two))).isEqualTo(beforeTwo);
+    }
+
+    @Test
     void loginIsStrictAndBoundedBeforeAuthentication() throws Exception {
         mvc.perform(post("/auth/login").header(HttpHeaders.ORIGIN, ORIGIN).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"identifier\":123,\"password\":\"example\"}"))
