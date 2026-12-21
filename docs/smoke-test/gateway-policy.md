@@ -6,7 +6,7 @@ From `backend/`, with JDK 21 and Docker:
 ./mvnw -pl api-gateway -am -Dit.test=GatewayRoutingIT,GatewayAuthIT -Dfailsafe.failIfNoSpecifiedTests=false verify
 ```
 
-The tests use a real gateway and Redis with a controlled discovery client and service. They check a discovered REST route, `429` with `Retry-After`, controlled `503` when the route has no instance, and the configured login breaker settings. This is local policy verification, not real Eureka or target deployment evidence.
+The tests use a real gateway and Redis with a controlled discovery client and service. They check a discovered REST route, `429` with `Retry-After`, controlled `503` when the route has no instance, and the login breaker. The recovery test uses the configured 30-second open interval rather than shortening it: a recovered destination is not called while open, the first two successful probes leave the breaker half-open, and the third closes it. Allow at least 30 extra seconds for this test. This is local policy verification with a fixture backend, not real account authentication, Eureka or target deployment evidence.
 
 | Policy | Required behavior |
 | --- | --- |

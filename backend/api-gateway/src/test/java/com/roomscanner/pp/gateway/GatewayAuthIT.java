@@ -1,7 +1,5 @@
 package com.roomscanner.pp.gateway;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import com.nimbusds.jose.EncryptionMethod;
 import com.nimbusds.jose.JWEAlgorithm;
 import com.nimbusds.jose.JWEHeader;
@@ -60,13 +58,13 @@ class GatewayAuthIT extends GatewayTestSupport {
         String second = "Bearer " + token(UUID.randomUUID().toString(), "quota-two", Instant.now().plusSeconds(900));
         for (int i = 0; i < 100; i++) {
             client.get().uri(i % 2 == 0 ? "/bookings/ping" : "/accounts/ping")
-                    .header(HttpHeaders.AUTHORIZATION, first).exchange().expectStatus().isOk();
+                    .header(HttpHeaders.AUTHORIZATION, first).exchange().expectStatus().isOk().expectBody();
         }
         client.get().uri("/rooms/ping").header(HttpHeaders.AUTHORIZATION, first).exchange()
                 .expectStatus().isEqualTo(429)
-                .expectHeader().value(HttpHeaders.RETRY_AFTER, value -> assertThat(Integer.parseInt(value)).isBetween(1, 60));
+                .expectHeader().valuesMatch(HttpHeaders.RETRY_AFTER, "[1-9]|[1-5][0-9]|60").expectBody();
         client.get().uri("/rooms/ping").header(HttpHeaders.AUTHORIZATION, second).exchange()
-                .expectStatus().isOk().expectHeader().valueEquals("X-RateLimit-Remaining", "99");
+                .expectStatus().isOk().expectHeader().valueEquals("X-RateLimit-Remaining", "99").expectBody();
     }
 
     @Test

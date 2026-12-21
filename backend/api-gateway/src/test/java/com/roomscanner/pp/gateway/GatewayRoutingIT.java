@@ -1,11 +1,14 @@
 package com.roomscanner.pp.gateway;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import java.time.Duration;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
@@ -13,6 +16,12 @@ import org.springframework.http.HttpStatus;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class GatewayRoutingIT extends GatewayTestSupport {
+
+    @BeforeEach
+    void allowTimeForTheGatewayFallback() {
+        // Keep the real HTTP client, with more time than the gateway's five-second time limiter.
+        client = client.mutate().responseTimeout(Duration.ofSeconds(12)).build();
+    }
 
     @Test
     void routesThroughDiscoveryWithTraceIdAndWithoutClientProviderId() {
@@ -121,6 +130,45 @@ class GatewayRoutingIT extends GatewayTestSupport {
                 .expectStatus().isEqualTo(HttpStatus.SERVICE_UNAVAILABLE)
                 .expectBody().jsonPath("$.error.code").isEqualTo("SERVICE_UNAVAILABLE");
         assertThat(LOGIN_CALLS).hasValue(10); // open circuit: the service was not called again
+    }
+
+    @Test
+    void loginCircuitWaitsThenClosesAfterThreeSuccessfulProbes() {
+        LOGIN_STATUS.set(503);
+        client.post().uri("/auth/login").exchange().expectStatus().isEqualTo(HttpStatus.SERVICE_UNAVAILABLE).expectBody();
+        var breaker = circuitBreakers.getCircuitBreakerRegistry().find("login").orElseThrow();
+        var opened = new AtomicLong();
+        var halfOpen = new AtomicLong();
+        breaker.getEventPublisher().onStateTransition(event -> {
+            switch (event.getStateTransition().getToState()) {
+                case OPEN -> opened.set(System.nanoTime());
+                case HALF_OPEN -> halfOpen.set(System.nanoTime());
+                default -> { }
+            }
+        });
+        for (int i = 1; i < 10; i++) {
+            client.post().uri("/auth/login").exchange().expectStatus().isEqualTo(HttpStatus.SERVICE_UNAVAILABLE).expectBody();
+        }
+        assertThat(breaker.getState()).isEqualTo(CircuitBreaker.State.OPEN);
+        LOGIN_STATUS.set(200);
+        // A healthy backend alone must not bypass the 30-second OPEN interval.
+        client.post().uri("/auth/login").exchange().expectStatus().isEqualTo(HttpStatus.SERVICE_UNAVAILABLE).expectBody();
+        assertThat(LOGIN_CALLS).hasValue(10);
+        await().atMost(Duration.ofSeconds(45)).untilAsserted(() -> {
+            assertThat(halfOpen.get()).isNotZero();
+            assertThat(breaker.getState()).isEqualTo(CircuitBreaker.State.HALF_OPEN);
+        });
+        // Measure breaker events, not when the HTTP client finished reading a fallback response.
+        assertThat(opened.get()).isNotZero();
+        assertThat(Duration.ofNanos(halfOpen.get() - opened.get())).isGreaterThanOrEqualTo(Duration.ofSeconds(29));
+
+        for (int i = 0; i < 2; i++) {
+            client.post().uri("/auth/login").exchange().expectStatus().isOk();
+            assertThat(breaker.getState()).isEqualTo(CircuitBreaker.State.HALF_OPEN);
+        }
+        client.post().uri("/auth/login").exchange().expectStatus().isOk();
+        assertThat(breaker.getState()).isEqualTo(CircuitBreaker.State.CLOSED);
+        assertThat(LOGIN_CALLS).hasValue(13);
     }
 
     @Test
