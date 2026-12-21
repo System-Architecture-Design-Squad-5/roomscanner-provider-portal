@@ -39,7 +39,20 @@ public final class RegistrationValidator {
                 input.address(), errors);
 
         String password = input.password();
-        validatePassword(password, input.repeatPassword(), errors);
+        if (password != null && password.length() > PasswordHashes.MAX_PASSWORD_LENGTH) {
+            errors.add(new ErrorDetail("password", "Password is too long (limit: 256 UTF-16 code units)."));
+        } else if (password == null || password.codePointCount(0, password.length()) < 8
+                || password.codePoints().noneMatch(Character::isDigit)
+                || password.codePoints().noneMatch(Character::isUpperCase)
+                || !SPECIAL_CHARACTER.matcher(password).find()) {
+            errors.add(new ErrorDetail("password",
+                    "Use at least 8 characters with a digit, uppercase letter and special character."));
+        }
+        if (input.repeatPassword() == null || input.repeatPassword().isEmpty()
+                || input.repeatPassword().length() > PasswordHashes.MAX_PASSWORD_LENGTH
+                || !input.repeatPassword().equals(password)) {
+            errors.add(new ErrorDetail("repeatPassword", "Repeat the password exactly."));
+        }
         if (!errors.isEmpty()) {
             throw new ApiException(CommonErrorCode.VALIDATION_ERROR, "Invalid registration details.", errors);
         }
@@ -71,22 +84,6 @@ public final class RegistrationValidator {
         String companyName = validateText(rawCompanyName, "companyName", 150, errors);
         String address = validateText(rawAddress, "address", 255, errors);
         return new Profile(phone, countryCode, companyName, address);
-    }
-
-    private static void validatePassword(String password, String repeatPassword, List<ErrorDetail> errors) {
-        if (password != null && password.length() > PasswordHashes.MAX_PASSWORD_LENGTH) {
-            errors.add(new ErrorDetail("password", "Password is too long (limit: 256 UTF-16 code units)."));
-        } else if (password == null || password.codePointCount(0, password.length()) < 8
-                || password.codePoints().noneMatch(Character::isDigit)
-                || password.codePoints().noneMatch(Character::isUpperCase)
-                || !SPECIAL_CHARACTER.matcher(password).find()) {
-            errors.add(new ErrorDetail("password",
-                    "Use at least 8 characters with a digit, uppercase letter and special character."));
-        }
-        if (repeatPassword == null || repeatPassword.isEmpty()
-                || repeatPassword.length() > PasswordHashes.MAX_PASSWORD_LENGTH || !repeatPassword.equals(password)) {
-            errors.add(new ErrorDetail("repeatPassword", "Repeat the password exactly."));
-        }
     }
 
     private static String validateText(String input, String field, int maxLength, List<ErrorDetail> errors) {
