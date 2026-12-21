@@ -82,6 +82,7 @@ Open topic `rs.search.response.v1` → **Messages**.
 ## Feature walkthroughs
 
 - [Provider sign-in lockout](provider-lockout.md)
+- [Provider session issuance, refresh, and logout](provider-sessions.md)
 
 ## If something fails
 
