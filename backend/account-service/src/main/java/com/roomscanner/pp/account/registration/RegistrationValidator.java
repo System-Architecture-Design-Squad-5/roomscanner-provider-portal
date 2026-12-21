@@ -35,19 +35,45 @@ public final class RegistrationValidator {
             errors.add(new ErrorDetail("email", "Use fewer than 255 characters and one @ with a dotted domain. "
                     + "Only letters, digits, hyphens and underscores are allowed in the local part and domain labels."));
         }
-        String phone = LoginIdentifiers.normalizePhone(input.phone()).orElse(null);
+        Profile profile = validateProfile(input.phone(), input.countryOfResidence(), input.companyName(),
+                input.address(), errors);
+
+        String password = input.password();
+        validatePassword(password, input.repeatPassword(), errors);
+        if (!errors.isEmpty()) {
+            throw new ApiException(CommonErrorCode.VALIDATION_ERROR, "Invalid registration details.", errors);
+        }
+        return new Validated(email, profile.phone(), profile.countryOfResidence(), profile.companyName(),
+                profile.address(), password);
+    }
+
+    /** Applies the same non-email profile rules to local and Google onboarding. */
+    public static Profile validateProfile(String phone, String country, String companyName, String address) {
+        List<ErrorDetail> errors = new ArrayList<>();
+        Profile profile = validateProfile(phone, country, companyName, address, errors);
+        if (!errors.isEmpty()) {
+            throw new ApiException(CommonErrorCode.VALIDATION_ERROR, "Invalid provider profile.", errors);
+        }
+        return profile;
+    }
+
+    private static Profile validateProfile(String rawPhone, String rawCountry, String rawCompanyName,
+            String rawAddress, List<ErrorDetail> errors) {
+        String phone = LoginIdentifiers.normalizePhone(rawPhone).orElse(null);
         if (phone == null) {
             errors.add(new ErrorDetail("phone", "Use + followed by a valid calling code and 1 to 12 digits."));
         }
-        String country = input.countryOfResidence() == null ? "" : input.countryOfResidence().strip();
+        String country = rawCountry == null ? "" : rawCountry.strip();
         String countryCode = country.toUpperCase(Locale.ROOT);
         if (!COUNTRY_CODE.matcher(country).matches() || !RESIDENCE_COUNTRIES.contains(countryCode)) {
             errors.add(new ErrorDetail("countryOfResidence", "Select a valid country of residence."));
         }
-        String companyName = validateText(input.companyName(), "companyName", 150, errors);
-        String address = validateText(input.address(), "address", 255, errors);
+        String companyName = validateText(rawCompanyName, "companyName", 150, errors);
+        String address = validateText(rawAddress, "address", 255, errors);
+        return new Profile(phone, countryCode, companyName, address);
+    }
 
-        String password = input.password();
+    private static void validatePassword(String password, String repeatPassword, List<ErrorDetail> errors) {
         if (password != null && password.length() > PasswordHashes.MAX_PASSWORD_LENGTH) {
             errors.add(new ErrorDetail("password", "Password is too long (limit: 256 UTF-16 code units)."));
         } else if (password == null || password.codePointCount(0, password.length()) < 8
@@ -57,15 +83,10 @@ public final class RegistrationValidator {
             errors.add(new ErrorDetail("password",
                     "Use at least 8 characters with a digit, uppercase letter and special character."));
         }
-        if (input.repeatPassword() == null || input.repeatPassword().isEmpty()
-                || input.repeatPassword().length() > PasswordHashes.MAX_PASSWORD_LENGTH
-                || !input.repeatPassword().equals(password)) {
+        if (repeatPassword == null || repeatPassword.isEmpty()
+                || repeatPassword.length() > PasswordHashes.MAX_PASSWORD_LENGTH || !repeatPassword.equals(password)) {
             errors.add(new ErrorDetail("repeatPassword", "Repeat the password exactly."));
         }
-        if (!errors.isEmpty()) {
-            throw new ApiException(CommonErrorCode.VALIDATION_ERROR, "Invalid registration details.", errors);
-        }
-        return new Validated(email, phone, countryCode, companyName, address, password);
     }
 
     private static String validateText(String input, String field, int maxLength, List<ErrorDetail> errors) {
@@ -78,6 +99,8 @@ public final class RegistrationValidator {
         }
         return value;
     }
+
+    public record Profile(String phone, String countryOfResidence, String companyName, String address) { }
 
     /** Normalized registration data. The password remains plaintext until hashed; do not log it. */
     public record Validated(
