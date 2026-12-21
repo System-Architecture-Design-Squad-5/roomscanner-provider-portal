@@ -1,11 +1,14 @@
 package com.roomscanner.pp.gateway;
 
+import static org.mockito.Mockito.doReturn;
+
 import com.nimbusds.jose.EncryptionMethod;
 import com.nimbusds.jose.JWEAlgorithm;
 import com.nimbusds.jose.JWEHeader;
 import com.nimbusds.jose.crypto.DirectEncrypter;
 import com.nimbusds.jwt.EncryptedJWT;
 import com.nimbusds.jwt.JWTClaimsSet;
+import com.roomscanner.pp.gateway.auth.RevocationChecker;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
@@ -16,6 +19,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import reactor.core.publisher.Mono;
 
 /** The token check switched on: JWE {@code dir} + {@code A256GCM}, revocation on Auth Redis. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -26,6 +31,8 @@ class GatewayAuthIT extends GatewayTestSupport {
     static {
         new SecureRandom().nextBytes(KEY);
     }
+
+    @MockitoSpyBean RevocationChecker revocation;
 
     @DynamicPropertySource
     static void auth(DynamicPropertyRegistry registry) {
@@ -93,7 +100,19 @@ class GatewayAuthIT extends GatewayTestSupport {
     }
 
     @Test
-    void loginNeedsNoToken() {
+    void cookieBasedSessionEndpointsDoNotRequireAnAccessTokenAtTheGateway() {
         client.post().uri("/auth/login").exchange().expectStatus().isOk();
+        client.post().uri("/auth/refresh").exchange().expectStatus().isOk();
+        client.post().uri("/auth/logout").exchange().expectStatus().isNoContent();
+    }
+
+    @Test
+    void unavailableRevocationStateFailsClosedWithServiceUnavailable() throws Exception {
+        doReturn(Mono.error(new IllegalStateException("Test Redis outage")))
+                .when(revocation).isRevoked("jti-outage");
+        client.get().uri("/bookings/ping")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token("p1", "jti-outage", Instant.now().plusSeconds(900)))
+                .exchange().expectStatus().isEqualTo(503)
+                .expectBody().jsonPath("$.error.code").isEqualTo("SERVICE_UNAVAILABLE");
     }
 }
