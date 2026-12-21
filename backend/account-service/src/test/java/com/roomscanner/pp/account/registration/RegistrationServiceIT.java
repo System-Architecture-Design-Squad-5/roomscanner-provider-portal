@@ -134,8 +134,8 @@ class RegistrationServiceIT {
     void clearRegistrations() {
         jdbc.execute("""
                 TRUNCATE global.shard_directory,
-                         shard_0.provider_activation_token, shard_0.provider_account,
-                         shard_1.provider_activation_token, shard_1.provider_account
+                         shard_0.provider_password_reset, shard_0.provider_activation_token, shard_0.provider_account,
+                         shard_1.provider_password_reset, shard_1.provider_activation_token, shard_1.provider_account
                 """);
     }
 
