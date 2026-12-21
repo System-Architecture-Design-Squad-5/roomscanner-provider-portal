@@ -33,6 +33,14 @@ public final class AccessTokenIssuer {
 
     /** Issues one token for a provider the caller has already authenticated. The role is set by this service. */
     public IssuedAccessToken issueForProvider(UUID providerId) {
+        return issue(providerId, null);
+    }
+
+    IssuedAccessToken issueForGoogleProvider(UUID providerId, String googleSubject) {
+        return issue(providerId, Objects.requireNonNull(googleSubject, "Google subject is required"));
+    }
+
+    private IssuedAccessToken issue(UUID providerId, String googleSubject) {
         Objects.requireNonNull(providerId, "Provider ID is required");
         // Match JWT NumericDate precision so expiry metadata and the serialized claim agree.
         Instant issuedAt = clock.instant().truncatedTo(ChronoUnit.SECONDS);
@@ -43,9 +51,11 @@ public final class AccessTokenIssuer {
                 .jwtID(tokenId)
                 .issueTime(Date.from(issuedAt))
                 .expirationTime(Date.from(expiresAt))
-                .claim("role", PROVIDER_ROLE)
-                .build();
-        var token = new EncryptedJWT(HEADER, claims);
+                .claim("role", PROVIDER_ROLE);
+        if (googleSubject != null) {
+            claims.claim("google_sub", googleSubject);
+        }
+        var token = new EncryptedJWT(HEADER, claims.build());
         try {
             token.encrypt(encrypter);
             return new IssuedAccessToken(token.serialize(), tokenId, expiresAt);

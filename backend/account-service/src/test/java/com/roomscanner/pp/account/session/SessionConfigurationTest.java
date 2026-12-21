@@ -1,17 +1,22 @@
 package com.roomscanner.pp.account.session;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Base64;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 class SessionConfigurationTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
-            .withUserConfiguration(SessionConfiguration.class);
+            .withUserConfiguration(SessionConfiguration.class)
+            .withBean(ObjectMapper.class, ObjectMapper::new)
+            .withBean(StringRedisTemplate.class, () -> mock(StringRedisTemplate.class));
 
     @Test
     void issuerIsDisabledByDefaultWithoutAKey() {
