@@ -1,12 +1,12 @@
 # Google provider onboarding (#187)
 
-This checkpoint has an internal identity verifier and onboarding persistence. It does **not** expose a Google callback, accept a browser ID token, or issue an application session.
+This checkpoint has internal authorization-code exchange, identity verification, and onboarding persistence. It does **not** expose a Google callback, accept a browser ID token, or issue an application session.
 
 From `backend/` with JDK 21 and Docker:
 
 ```sh
 ./mvnw -pl account-service -am \
-  -Dtest=GoogleIdentityVerifierTest,RegistrationValidatorTest -Dsurefire.failIfNoSpecifiedTests=false \
+  -Dtest=GoogleAuthorizationFlowTest,GoogleIdentityVerifierTest,RegistrationValidatorTest -Dsurefire.failIfNoSpecifiedTests=false \
   -Dit.test=GoogleOnboardingIT,RegistrationServiceIT -Dfailsafe.failIfNoSpecifiedTests=false verify
 ```
 
@@ -14,4 +14,6 @@ The verifier checks Google's signature, accepted issuers, configured client ID, 
 
 New users provide only phone, residence, company, and address. The pending result contains the verified email, missing field names and an opaque 15-minute ticket. The database stores just the ticket digest. Completing onboarding consumes the ticket, reserves the identifiers and creates one active, passwordless profile in one transaction. A conflict rolls back the account and the ticket consumption. Never record tickets, codes, or tokens in logs or evidence.
 
-Before exposing routes, agree the frontend/server contract with #188/#191. The current browser flow does not supply a server-owned authorization attempt. Introduce a short-lived, browser-bound, single-use attempt with state, nonce and PKCE; exchange the code server-side against the configured redirect URI. Call #190's session handoff only after verifying and resolving the Google subject. Verify new, returning, expired and mismatched attempts with configured Google test credentials and the actual browser on staging and the target deployment.
+The internal coordinator creates a ten-minute, browser-bound attempt with state, nonce and S256 PKCE. It stores state and browser-binding digests, and keeps the nonce and PKCE verifier server-side. A callback consumes the attempt before sending the code to Google's fixed token endpoint with the configured redirect URI; replay and browser mismatches do not reach Google. An unavailable token exchange requires starting a new attempt. The local tests use mock HTTP exchange and signed verifier fixtures, not Google's live service.
+
+Before exposing routes, agree the new start/callback contract with #188/#191. The existing browser flow creates only client-side state. A server adapter must rate-limit attempt creation, set the binding in a short-lived host-only `Secure`, `HttpOnly`, `SameSite=Lax` cookie and clear it after completion; never put the binding in a redirect or response body. Accept the code and state from the approved frontend, not a user-selected redirect URI, and call #190's session handoff only after verification and local onboarding. Verify new, returning, expired and mismatched attempts with configured Google test credentials and the actual browser on staging and the target deployment.

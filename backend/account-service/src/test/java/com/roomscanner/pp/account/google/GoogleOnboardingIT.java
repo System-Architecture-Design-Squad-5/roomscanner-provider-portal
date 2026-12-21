@@ -38,7 +38,21 @@ class GoogleOnboardingIT {
     }
 
     @Autowired GoogleOnboarding onboarding;
+    @Autowired GoogleAuthorizationAttempts authorization;
     @Autowired JdbcTemplate jdbc;
+
+    @Test
+    void authorizationAttemptsAreBrowserBoundSingleUseAndExpiring() {
+        var first = authorization.create();
+        var other = authorization.create();
+        assertThat(authorization.take(first.state(), other.browserBinding())).isEmpty();
+        var consumed = authorization.take(first.state(), first.browserBinding()).orElseThrow();
+        assertThat(consumed.nonce()).isEqualTo(first.nonce());
+        assertThat(consumed.pkceVerifier()).hasSize(43).isNotEqualTo(first.codeChallenge());
+        assertThat(authorization.take(first.state(), first.browserBinding())).isEmpty();
+        jdbc.update("UPDATE global.provider_google_authorization_attempt SET expires_at = CURRENT_TIMESTAMP - INTERVAL '1 minute'");
+        assertThat(authorization.take(other.state(), other.browserBinding())).isEmpty();
+    }
 
     @Test
     void onlyRequestsMissingFieldsAndReturnsToTheSamePasswordlessAccount() {
