@@ -1,5 +1,5 @@
-import { PagePlaceholder } from './PagePlaceholder'
+import { ProfileView } from '@/modules/account-profile/ProfileView'
 
 export function ProfilePage() {
-  return <PagePlaceholder title="Profile" requirements={['PP-PROFILE']} module="account-profile" />
+  return <ProfileView />
 }

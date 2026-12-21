@@ -1,0 +1,28 @@
+.uploader {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.uploader p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.uploader__image {
+  width: 10rem;
+  height: 10rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.uploader__image--empty {
+  display: grid;
+  place-items: center;
+  font-size: 0.875rem;
+}
+
+.uploader__error {
+  color: var(--danger);
+}
