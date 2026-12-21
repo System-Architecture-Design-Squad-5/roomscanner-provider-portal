@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Repository
@@ -65,11 +66,26 @@ class PasswordResetRepository {
         return Optional.of(new Delivery(location.shardNo(), emails.getFirst(), token.value(), expiresAt.toInstant()));
     }
 
+    /** A cheap preflight before Argon2. Redemption still checks these conditions under lock. */
+    boolean isUsable(int shardNo, String credential) {
+        var digest = PasswordResetTokens.digest(credential);
+        if (digest.isEmpty() || (shardNo != 0 && shardNo != 1)) {
+            return false;
+        }
+        var now = clock.instant().atOffset(ZoneOffset.UTC);
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM %1$s.provider_password_reset r JOIN %1$s.provider_account a
+                    ON a.provider_id = r.provider_id WHERE r.token_hash = ? AND r.used_at IS NULL
+                    AND r.issued_at <= ? AND r.expires_at > ?
+                    AND a.activated AND a.password_hash IS NOT NULL AND a.google_subject IS NULL)
+                """.formatted(AccountShard.schemaName(shardNo)), Boolean.class, digest.get(), now, now));
+    }
+
     /**
-     * Atomically consumes the link and replaces an existing local password. The caller supplies a validated
-     * and encoded password, not plaintext. Any lockout cleanup must run only after the transaction commits.
+     * Atomically consumes the link and replaces the password in a dedicated transaction. A successful
+     * return to the application service is the commit boundary before the separate Redis operation.
      */
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public Optional<UUID> consume(int shardNo, String credential, String passwordHash) {
         var digest = PasswordResetTokens.digest(credential);
         if (digest.isEmpty() || (shardNo != 0 && shardNo != 1)) {

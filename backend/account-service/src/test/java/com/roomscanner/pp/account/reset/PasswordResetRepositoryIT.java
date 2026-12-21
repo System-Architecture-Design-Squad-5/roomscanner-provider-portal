@@ -7,8 +7,11 @@ import com.roomscanner.pp.account.activation.ActivationService;
 import com.roomscanner.pp.account.activation.ActivationTokens;
 import com.roomscanner.pp.account.identity.AccountShard;
 import com.roomscanner.pp.account.identity.PasswordHashes;
+import com.roomscanner.pp.common.error.ApiException;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
@@ -19,6 +22,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
@@ -132,6 +136,58 @@ class PasswordResetRepositoryIT {
                 .isInstanceOf(DataIntegrityViolationException.class);
         assertThat(hashes.matches("Original42!", storedHash(provider))).isTrue();
         assertThat(resets.consume(0, reset.credential(), hashes.hash("NewPassword42!"))).contains(provider.id());
+    }
+
+    @Test
+    void requestReturnsNormallyForAnyAddressAndOnlyQueuesAnEligibleDelivery() {
+        var local = provider(0, true, hashes.hash("Original42!"), null);
+        var pending = provider(1, false, hashes.hash("Original42!"), null);
+        List<PasswordResetRepository.Delivery> queued = new ArrayList<>();
+        var service = new PasswordResetService(resets, hashes, queued::add, id -> { });
+        service.request(null);
+        service.request("unknown@example.test");
+        service.request(pending.email());
+        service.request(local.email().toUpperCase(java.util.Locale.ROOT));
+        service.request(local.email());
+        assertThat(queued).singleElement().extracting(PasswordResetRepository.Delivery::email).isEqualTo(local.email());
+    }
+
+    @Test
+    void clearsOnlyAfterCommitAndNeverForInvalidOrReplayedLinks() {
+        var local = provider(1, true, hashes.hash("Original42!"), null);
+        var reset = resets.issue(local.email()).orElseThrow();
+        List<UUID> cleared = new ArrayList<>();
+        var service = new PasswordResetService(resets, hashes, ignored -> { }, id -> {
+            assertThat(hashes.matches("NewPassword42!", storedHash(local))).isTrue();
+            cleared.add(id);
+        });
+        assertThatThrownBy(() -> service.confirm(1, reset.credential(), "invalid", "invalid"))
+                .isInstanceOf(ApiException.class);
+        assertThat(service.confirm(0, reset.credential(), "NewPassword42!", "NewPassword42!"))
+                .isEqualTo(PasswordResetService.Result.INVALID_LINK);
+        assertThat(cleared).isEmpty();
+        assertThat(service.confirm(1, reset.credential(), "NewPassword42!", "NewPassword42!"))
+                .isEqualTo(PasswordResetService.Result.PASSWORD_CHANGED);
+        assertThat(service.confirm(1, reset.credential(), "Other42!", "Other42!"))
+                .isEqualTo(PasswordResetService.Result.INVALID_LINK);
+        assertThat(cleared).containsExactly(local.id());
+    }
+
+    @Test
+    void reportsUnconfirmedCleanupWithoutRollingBackOrRetryingTheCommittedChange() {
+        var local = provider(0, true, hashes.hash("Original42!"), null);
+        var reset = resets.issue(local.email()).orElseThrow();
+        List<UUID> attempts = new ArrayList<>();
+        var service = new PasswordResetService(resets, hashes, ignored -> { }, id -> {
+            attempts.add(id);
+            throw new DataAccessResourceFailureException("fixture cleanup unavailable");
+        });
+        assertThat(service.confirm(0, reset.credential(), "NewPassword42!", "NewPassword42!"))
+                .isEqualTo(PasswordResetService.Result.PASSWORD_CHANGED_UNLOCK_UNCONFIRMED);
+        assertThat(hashes.matches("NewPassword42!", storedHash(local))).isTrue();
+        assertThat(service.confirm(0, reset.credential(), "NewPassword42!", "NewPassword42!"))
+                .isEqualTo(PasswordResetService.Result.INVALID_LINK);
+        assertThat(attempts).containsExactly(local.id());
     }
 
     private Optional<UUID> consumeAfter(CountDownLatch ready, PasswordResetRepository.Delivery reset, String hash)
