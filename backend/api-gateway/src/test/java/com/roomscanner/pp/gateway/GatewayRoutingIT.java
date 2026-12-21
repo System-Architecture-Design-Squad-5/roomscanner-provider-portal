@@ -2,6 +2,9 @@ package com.roomscanner.pp.gateway;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
+import java.time.Duration;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -63,6 +66,48 @@ class GatewayRoutingIT extends GatewayTestSupport {
         }
         client.post().uri("/auth/login").exchange().expectStatus().isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
         assertThat(LOGIN_CALLS).hasValue(20);
+    }
+
+    @Test
+    void loginAndRegistrationShareTheAnonymousQuota() {
+        LOGIN_STATUS.set(401);
+        for (int i = 0; i < 10; i++) {
+            client.post().uri("/auth/login").exchange().expectStatus().isUnauthorized();
+            client.post().uri("/auth/register").exchange().expectStatus().isAccepted();
+        }
+        client.post().uri("/auth/register").exchange()
+                .expectStatus().isEqualTo(HttpStatus.TOO_MANY_REQUESTS)
+                .expectHeader().value("Retry-After", v -> assertThat(Integer.parseInt(v)).isBetween(1, 60));
+        client.post().uri("/auth/login").exchange().expectStatus().isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+    }
+
+    @Test
+    void loginCircuitUsesTheReportedPolicyAndOpensAtFiveFailuresOutOfTen() {
+        LOGIN_STATUS.set(401);
+        for (int i = 0; i < 5; i++) {
+            client.post().uri("/auth/login").exchange().expectStatus().isUnauthorized();
+        }
+        var registry = circuitBreakers.getCircuitBreakerRegistry();
+        var breaker = registry.find("login").orElseThrow();
+        var config = breaker.getCircuitBreakerConfig();
+        assertThat(config.getSlidingWindowType()).isEqualTo(CircuitBreakerConfig.SlidingWindowType.COUNT_BASED);
+        assertThat(config.getSlidingWindowSize()).isEqualTo(10);
+        assertThat(config.getMinimumNumberOfCalls()).isEqualTo(10);
+        assertThat(config.getFailureRateThreshold()).isEqualTo(50);
+        assertThat(config.getWaitIntervalFunctionInOpenState().apply(1)).isEqualTo(Duration.ofSeconds(30).toMillis());
+        assertThat(config.getPermittedNumberOfCallsInHalfOpenState()).isEqualTo(3);
+        assertThat(breaker.getMetrics().getNumberOfFailedCalls()).isZero();
+
+        LOGIN_STATUS.set(503);
+        for (int i = 0; i < 4; i++) {
+            client.post().uri("/auth/login").exchange().expectStatus().isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+        }
+        assertThat(breaker.getState()).isEqualTo(CircuitBreaker.State.CLOSED);
+        client.post().uri("/auth/login").exchange().expectStatus().isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+        assertThat(breaker.getState()).isEqualTo(CircuitBreaker.State.OPEN);
+        LOGIN_STATUS.set(200);
+        client.post().uri("/auth/login").exchange().expectStatus().isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+        assertThat(LOGIN_CALLS).hasValue(10);
     }
 
     @Test
