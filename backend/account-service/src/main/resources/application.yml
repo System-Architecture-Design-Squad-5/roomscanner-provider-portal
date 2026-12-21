@@ -41,6 +41,9 @@ spring:
       password: ${AUTH_REDIS_ACCOUNT_PASSWORD}
 
 pp:
+  sessions:
+    enabled: ${ACCOUNT_SESSIONS_ENABLED:false}
+    encryption-key: ${JWE_ENCRYPTION_KEY:}
   activation:
     frontend-origin: ${ACTIVATION_FRONTEND_ORIGIN:http://localhost:5173}
     mail-from: ${MAIL_FROM:no-reply@pp.roomscanner.local}
