@@ -1,0 +1,165 @@
+package com.roomscanner.pp.account.reset;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.roomscanner.pp.account.activation.ActivationService;
+import com.roomscanner.pp.account.activation.ActivationTokens;
+import com.roomscanner.pp.account.identity.AccountShard;
+import com.roomscanner.pp.account.identity.PasswordHashes;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+@SpringBootTest
+@ActiveProfiles("test")
+@Testcontainers
+class PasswordResetRepositoryIT {
+
+    @Container
+    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
+            .withInitScript("test-schemas.sql");
+
+    @DynamicPropertySource
+    static void database(DynamicPropertyRegistry registry) {
+        registry.add("ACCOUNT_DB_URL", POSTGRES::getJdbcUrl);
+        registry.add("ACCOUNT_DB_USER", POSTGRES::getUsername);
+        registry.add("ACCOUNT_DB_PASSWORD", POSTGRES::getPassword);
+    }
+
+    @Autowired PasswordResetRepository resets;
+    @Autowired ActivationService activation;
+    @Autowired PasswordHashes hashes;
+    @Autowired JdbcTemplate jdbc;
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 1})
+    void updatesTheRecordedShardOnceAndNeverStoresTheRawCredential(int shardNo) {
+        var provider = provider(shardNo, true, hashes.hash("Original42!"), null);
+        var reset = resets.issue(provider.email()).orElseThrow();
+        assertThat(reset.shardNo()).isEqualTo(shardNo);
+        assertThat(reset.email()).isEqualTo(provider.email());
+        String stored = jdbc.queryForObject("SELECT token_hash FROM " + provider.schema()
+                + ".provider_password_reset WHERE provider_id = ?", String.class, provider.id());
+        assertThat(PasswordResetTokens.digest(reset.credential())).contains(stored);
+        assertThat(stored).isNotEqualTo(reset.credential());
+        assertThat(reset.toString()).doesNotContain(reset.credential(), reset.email());
+        String newHash = hashes.hash("NewPassword42!");
+        assertThat(resets.consume(1 - shardNo, reset.credential(), newHash)).isEmpty();
+        assertThat(resets.consume(shardNo, reset.credential(), newHash)).contains(provider.id());
+        assertThat(resets.consume(shardNo, reset.credential(), hashes.hash("Other42!"))).isEmpty();
+        assertThat(hashes.matches("NewPassword42!", storedHash(provider))).isTrue();
+        assertThat(hashes.matches("Original42!", storedHash(provider))).isFalse();
+    }
+
+    @Test
+    void ineligibleAccountsAndActivationCredentialsCannotResetPasswords() {
+        var pending = provider(0, false, hashes.hash("Original42!"), null);
+        var google = provider(0, true, null, "google-test-subject");
+        assertThat(resets.issue(pending.email())).isEmpty();
+        assertThat(resets.issue(google.email())).isEmpty();
+        assertThat(resets.issue("unknown@example.test")).isEmpty();
+        var local = provider(0, true, hashes.hash("Original42!"), null);
+        var reset = resets.issue(local.email()).orElseThrow();
+        var activationToken = ActivationTokens.issue(Instant.now());
+        jdbc.update("INSERT INTO shard_0.provider_activation_token (token_hash, provider_id, expires_at) VALUES (?, ?, ?)",
+                activationToken.digest(), pending.id(), activationToken.expiresAt().atOffset(ZoneOffset.UTC));
+        assertThat(activation.confirm(0, reset.credential())).isFalse();
+        assertThat(resets.consume(0, activationToken.value(), hashes.hash("NewPassword42!"))).isEmpty();
+        assertThat(activation.confirm(0, activationToken.value())).isTrue();
+        assertThat(storedHash(google)).isNull();
+    }
+
+    @Test
+    void cooldownDoesNotInvalidateExistingLinksAndExpiredLinksCannotChangeThePassword() {
+        var provider = provider(0, true, hashes.hash("Original42!"), null);
+        var reset = resets.issue(provider.email()).orElseThrow();
+        assertThat(resets.issue(provider.email())).isEmpty();
+        jdbc.update("""
+                UPDATE shard_0.provider_password_reset SET issued_at = CURRENT_TIMESTAMP - INTERVAL '31 minutes',
+                    expires_at = CURRENT_TIMESTAMP - INTERVAL '1 minute' WHERE provider_id = ?
+                """, provider.id());
+        assertThat(resets.consume(0, reset.credential(), hashes.hash("NewPassword42!"))).isEmpty();
+        assertThat(hashes.matches("Original42!", storedHash(provider))).isTrue();
+        assertThat(resets.issue(provider.email())).isPresent();
+    }
+
+    @Test
+    void competingLinksCanChangeThePasswordOnlyOnce() throws Exception {
+        var provider = provider(1, true, hashes.hash("Original42!"), null);
+        var first = resets.issue(provider.email()).orElseThrow();
+        jdbc.update("""
+                UPDATE shard_1.provider_password_reset SET issued_at = CURRENT_TIMESTAMP - INTERVAL '2 minutes'
+                WHERE provider_id = ?
+                """, provider.id());
+        var second = resets.issue(provider.email()).orElseThrow();
+        String firstHash = hashes.hash("FirstPass42!");
+        String secondHash = hashes.hash("SecondPass42!");
+        var ready = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var a = pool.submit(() -> consumeAfter(ready, first, firstHash));
+            var b = pool.submit(() -> consumeAfter(ready, second, secondHash));
+            ready.countDown();
+            var firstResult = a.get(10, TimeUnit.SECONDS);
+            var secondResult = b.get(10, TimeUnit.SECONDS);
+            assertThat(firstResult.isPresent()).isNotEqualTo(secondResult.isPresent());
+            assertThat(storedHash(provider)).isEqualTo(firstResult.isPresent() ? firstHash : secondHash);
+        }
+    }
+
+    @Test
+    void aFailedPasswordWriteRollsBackTokenConsumption() {
+        var provider = provider(0, true, hashes.hash("Original42!"), null);
+        var reset = resets.issue(provider.email()).orElseThrow();
+        assertThatThrownBy(() -> resets.consume(0, reset.credential(), "x".repeat(256)))
+                .isInstanceOf(DataIntegrityViolationException.class);
+        assertThat(hashes.matches("Original42!", storedHash(provider))).isTrue();
+        assertThat(resets.consume(0, reset.credential(), hashes.hash("NewPassword42!"))).contains(provider.id());
+    }
+
+    private Optional<UUID> consumeAfter(CountDownLatch ready, PasswordResetRepository.Delivery reset, String hash)
+            throws InterruptedException {
+        if (!ready.await(10, TimeUnit.SECONDS)) {
+            throw new IllegalStateException("Concurrent reset fixture did not start");
+        }
+        return resets.consume(reset.shardNo(), reset.credential(), hash);
+    }
+
+    private Provider provider(int shardNo, boolean activated, String hash, String googleSubject) {
+        UUID id = UUID.randomUUID();
+        String email = id + "@example.test";
+        String schema = AccountShard.schemaName(shardNo);
+        jdbc.update("""
+                INSERT INTO %s.provider_account (provider_id, email, phone, country_of_residence, company_name,
+                    address, password_hash, google_subject, activated)
+                VALUES (?, ?, ?, 'VN', 'Fixture', 'Fixture address', ?, ?, ?)
+                """.formatted(schema), id, email, "+84" + id.toString().substring(0, 8), hash, googleSubject, activated);
+        jdbc.update("INSERT INTO global.shard_directory (lookup_key, provider_id, shard_no) VALUES (?, ?, ?)",
+                "email:" + email, id, shardNo);
+        return new Provider(id, email, schema);
+    }
+
+    private String storedHash(Provider provider) {
+        return jdbc.queryForObject("SELECT password_hash FROM " + provider.schema() + ".provider_account WHERE provider_id = ?",
+                String.class, provider.id());
+    }
+
+    private record Provider(UUID id, String email, String schema) { }
+}
