@@ -1,0 +1,14 @@
+/* Space Grotesk, the font of RoomScanner-v31.html. Licence: space-grotesk-OFL.txt. */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-weight: 100 500;
+  font-display: swap;
+  src: url('./space-grotesk-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-weight: 600 900;
+  font-display: swap;
+  src: url('./space-grotesk-700.woff2') format('woff2');
+}
