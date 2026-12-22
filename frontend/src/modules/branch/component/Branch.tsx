@@ -4,12 +4,21 @@ import BranchCard from './BranchCard'
 import BranchForm from './BranchForm'
 
 export interface BranchProps {
-  onViewRooms: (branchId: number) => void
+  onViewRooms: (branchId: string) => void
 }
 
 function Branch({ onViewRooms }: BranchProps) {
-  const { branches, isFormOpen, draft, formError, openForm, closeForm, updateDraft, saveBranch } =
-    useBranches()
+  const {
+    branches,
+    loadError,
+    isFormOpen,
+    draft,
+    formError,
+    openForm,
+    closeForm,
+    updateDraft,
+    saveBranch,
+  } = useBranches()
 
   return (
     <section className="min-h-full bg-[#f1f0eb] py-6 md:py-8">
@@ -24,6 +33,12 @@ function Branch({ onViewRooms }: BranchProps) {
             + Add branch
           </button>
         </div>
+
+        {loadError && (
+          <p className="mb-4 text-sm text-[#a62031]" role="alert">
+            {loadError}
+          </p>
+        )}
 
         <DataTable
           rows={branches}

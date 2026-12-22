@@ -8,6 +8,7 @@ import EditRoom from './EditRoom'
 function Room() {
   const {
     rooms,
+    loadError,
     dialog,
     activeRoom,
     draft,
@@ -50,6 +51,12 @@ function Room() {
             + Add room
           </button>
         </div>
+
+        {loadError && (
+          <p className="mb-4 text-sm text-[#a62031]" role="alert">
+            {loadError}
+          </p>
+        )}
 
         {/* Room cards */}
         <DataTable

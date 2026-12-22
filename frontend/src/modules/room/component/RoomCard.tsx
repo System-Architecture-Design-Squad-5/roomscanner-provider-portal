@@ -1,29 +1,29 @@
-import { useState } from "react";
-import type { Room } from "../model/room.types";
+import { useState } from 'react'
+import type { Room } from '../model/room.types'
 
 interface RoomCardProps {
-  room: Room;
-  onView: (roomId: number) => void;
+  room: Room
+  onView: (roomId: string) => void
 }
 
 function RoomCard({ room, onView }: RoomCardProps) {
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const [previousImageIndex, setPreviousImageIndex] = useState(0);
-  const [slideDirection, setSlideDirection] = useState<"left" | "right">("right");
-  const [hasChangedImage, setHasChangedImage] = useState(false);
-  const imageCount = room.images.length;
-  const currentImageIndex = imageCount > 0 ? activeImageIndex % imageCount : 0;
+  const [activeImageIndex, setActiveImageIndex] = useState(0)
+  const [previousImageIndex, setPreviousImageIndex] = useState(0)
+  const [slideDirection, setSlideDirection] = useState<'left' | 'right'>('right')
+  const [hasChangedImage, setHasChangedImage] = useState(false)
+  const imageCount = room.images.length
+  const currentImageIndex = imageCount > 0 ? activeImageIndex % imageCount : 0
   const imageAnimationClass = hasChangedImage
-    ? slideDirection === "right"
-      ? "animate-[room-image-slide-from-right_200ms_ease-out]"
-      : "animate-[room-image-slide-from-left_200ms_ease-out]"
-    : "";
+    ? slideDirection === 'right'
+      ? 'animate-[room-image-slide-from-right_200ms_ease-out]'
+      : 'animate-[room-image-slide-from-left_200ms_ease-out]'
+    : ''
 
   function changeImage(direction: -1 | 1) {
-    setPreviousImageIndex(currentImageIndex);
-    setSlideDirection(direction > 0 ? "right" : "left");
-    setHasChangedImage(true);
-    setActiveImageIndex((index) => (index + direction + imageCount) % imageCount);
+    setPreviousImageIndex(currentImageIndex)
+    setSlideDirection(direction > 0 ? 'right' : 'left')
+    setHasChangedImage(true)
+    setActiveImageIndex((index) => (index + direction + imageCount) % imageCount)
   }
 
   return (
@@ -59,8 +59,8 @@ function RoomCard({ room, onView }: RoomCardProps) {
               type="button"
               aria-label={`Previous image for ${room.name}`}
               onClick={(event) => {
-                event.stopPropagation();
-                changeImage(-1);
+                event.stopPropagation()
+                changeImage(-1)
               }}
               className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 p-0 text-[#20262e] shadow transition hover:bg-white"
             >
@@ -79,8 +79,8 @@ function RoomCard({ room, onView }: RoomCardProps) {
               type="button"
               aria-label={`Next image for ${room.name}`}
               onClick={(event) => {
-                event.stopPropagation();
-                changeImage(1);
+                event.stopPropagation()
+                changeImage(1)
               }}
               className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 p-0 text-[#20262e] shadow transition hover:bg-white"
             >
@@ -113,25 +113,17 @@ function RoomCard({ room, onView }: RoomCardProps) {
             {room.providerName} · {room.location}
           </p>
 
-          <h3 className="mt-2 text-lg font-bold text-[#20262e]">
-            {room.name}
-          </h3>
+          <h3 className="mt-2 text-lg font-bold text-[#20262e]">{room.name}</h3>
 
-          <p className="mt-1 text-sm text-[#737780]">
-            {room.type}
-          </p>
+          <p className="mt-1 text-sm text-[#737780]">{room.type}</p>
         </div>
 
         {/* Price and details */}
         <div className="flex items-center justify-between border-t border-[#e8e7e1] pt-4">
           <div>
-            <p className="text-xl font-bold text-[#20262e]">
-              ${room.price.toFixed(2)}
-            </p>
+            <p className="text-xl font-bold text-[#20262e]">${room.price.toFixed(2)}</p>
 
-            <p className="text-xs text-[#737780]">
-              Per night
-            </p>
+            <p className="text-xs text-[#737780]">Per night</p>
           </div>
 
           <button
@@ -144,7 +136,7 @@ function RoomCard({ room, onView }: RoomCardProps) {
         </div>
       </div>
     </article>
-  );
+  )
 }
 
-export default RoomCard;
+export default RoomCard

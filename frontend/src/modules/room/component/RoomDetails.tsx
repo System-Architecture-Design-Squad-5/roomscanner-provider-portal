@@ -3,8 +3,8 @@ import type { Room } from '../model/room.types'
 interface RoomDetailsProps {
   room: Room
   onClose: () => void
-  onEdit: (roomId: number) => void
-  onDelete: (roomId: number) => void
+  onEdit: (roomId: string) => void
+  onDelete: (roomId: string) => void
   onViewBooking: (bookingId: number) => void
 }
 
@@ -186,7 +186,6 @@ function RoomDetails({ room, onClose, onEdit, onDelete, onViewBooking }: RoomDet
           </div>
         </div>
       </section>
-
     </div>
   )
 }

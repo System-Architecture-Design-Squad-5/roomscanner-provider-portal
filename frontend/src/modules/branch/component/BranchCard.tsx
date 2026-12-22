@@ -3,7 +3,7 @@ import { getBranchCountry } from '../hooks/useBranches'
 
 interface BranchCardProps {
   branch: Branch
-  onViewRooms: (branchId: number) => void
+  onViewRooms: (branchId: string) => void
 }
 
 function BranchCard({ branch, onViewRooms }: BranchCardProps) {

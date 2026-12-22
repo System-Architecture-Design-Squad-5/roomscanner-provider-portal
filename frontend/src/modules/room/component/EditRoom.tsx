@@ -168,6 +168,60 @@ function EditRoom({
             </label>
           </div>
 
+          <label className={labelClassName}>
+            Maximum occupancy
+            <input
+              className={`mt-[5px] ${controlClassName}`}
+              name="maxOccupancy"
+              type="number"
+              value={values.maxOccupancy}
+              min="1"
+              step="1"
+              required
+              onChange={(event) => onChange({ maxOccupancy: Number(event.target.value) })}
+            />
+          </label>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <label className={labelClassName}>
+              Room size (m²)
+              <input
+                className={`mt-[5px] ${controlClassName}`}
+                name="sizeSqm"
+                type="number"
+                value={values.sizeSqm}
+                min="0.1"
+                step="0.1"
+                required
+                onChange={(event) => onChange({ sizeSqm: Number(event.target.value) })}
+              />
+            </label>
+            <label className={labelClassName}>
+              Bed count
+              <input
+                className={`mt-[5px] ${controlClassName}`}
+                name="bedCount"
+                type="number"
+                value={values.bedCount}
+                min="1"
+                step="1"
+                required
+                onChange={(event) => onChange({ bedCount: Number(event.target.value) })}
+              />
+            </label>
+          </div>
+
+          <label className={labelClassName}>
+            Description
+            <textarea
+              className={`mt-[5px] ${controlClassName}`}
+              name="description"
+              value={values.description}
+              rows={3}
+              onChange={(event) => onChange({ description: event.target.value })}
+            />
+          </label>
+
           {amenities.map((amenity) => (
             <label
               key={amenity}

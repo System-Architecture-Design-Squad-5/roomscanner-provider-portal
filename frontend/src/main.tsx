@@ -20,6 +20,6 @@ createRoot(document.getElementById('root')!).render(
     </Provider> */}
 
     {/* <Room></Room> */}
-    <Branch onViewRooms={(branchId: number) => {}}></Branch>
+    <Branch onViewRooms={(_branchId: string) => {}}></Branch>
   </StrictMode>,
 )

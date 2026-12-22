@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react'
+import { branchService } from '../service/branchService'
+import type { BranchCountry } from '../model/branch.types'
 import type { Branch, BranchFormValues } from '../model/branch.types'
-
-const initialBranches: Branch[] = [
-  { id: 1, name: 'Coral Bay', city: 'Da Nang', address: '18 Vo Nguyen Giap' },
-  { id: 2, name: 'Old Town', city: 'Hoi An', address: '24 Tran Phu' },
-]
 
 const emptyDraft: BranchFormValues = {
   name: '',
@@ -12,17 +9,53 @@ const emptyDraft: BranchFormValues = {
   city: 'Da Nang',
 }
 
-export const branchCities = ['Da Nang', 'Hoi An', 'Bangkok', 'Phuket']
+export const branchCities = ['Da Nang', 'Hoi An', 'Singapore']
 
 export function getBranchCountry(city: string) {
-  return branchCities.indexOf(city) < 2 ? 'Vietnam' : 'Thailand'
+  if (city === 'Da Nang' || city === 'Hoi An') return 'Vietnam'
+  if (city === 'Singapore') return 'Singapore'
+  return 'Unknown'
+}
+
+function getBranchCountryCode(city: string): BranchCountry | null {
+  if (city === 'Da Nang' || city === 'Hoi An') return 'VN'
+  if (city === 'Singapore') return 'SG'
+  return null
 }
 
 function useBranches() {
-  const [branches, setBranches] = useState(initialBranches)
+  const [branches, setBranches] = useState<Branch[]>([])
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [draft, setDraft] = useState<BranchFormValues>(emptyDraft)
   const [formError, setFormError] = useState('')
+  const [loadError, setLoadError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadBranches() {
+      try {
+        const [vietnamBranches, singaporeBranches] = await Promise.all([
+          branchService.list('VN'),
+          branchService.list('SG'),
+        ])
+
+        if (!cancelled) {
+          setBranches([...vietnamBranches, ...singaporeBranches])
+          setLoadError('')
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setLoadError(error instanceof Error ? error.message : 'Could not load branches.')
+        }
+      }
+    }
+
+    void loadBranches()
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     if (!isFormOpen) return
@@ -52,7 +85,7 @@ function useBranches() {
     setFormError('')
   }
 
-  function saveBranch() {
+  async function saveBranch() {
     if (!draft.name.trim()) {
       setFormError('Branch name is required.')
       return
@@ -66,13 +99,29 @@ function useBranches() {
       return
     }
 
-    const id = Math.max(0, ...branches.map((branch) => branch.id)) + 1
-    setBranches((current) => [...current, { ...draft, id, name: draft.name.trim(), address: draft.address.trim() }])
-    closeForm()
+    const country = getBranchCountryCode(draft.city)
+    if (!country) {
+      setFormError('Choose a city in Vietnam or Singapore.')
+      return
+    }
+
+    try {
+      const branch = await branchService.create({
+        ...draft,
+        name: draft.name.trim(),
+        address: draft.address.trim(),
+        country,
+      })
+      setBranches((current) => [...current, branch])
+      closeForm()
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : 'Could not save branch.')
+    }
   }
 
   return {
     branches,
+    loadError,
     isFormOpen,
     draft,
     formError,
