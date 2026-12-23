@@ -219,6 +219,11 @@ public class QuoteHoldService {
         return view(quote, discounts.findById(quote.getQuoteId()).orElse(null), room, true);
     }
 
+    /** The quote and its price. Call inside a transaction in the quote's shard. */
+    QuoteHolds.Held describe(Quote quote, RoomInventory room) {
+        return view(quote, discounts.findById(quote.getQuoteId()).orElse(null), room, false);
+    }
+
     /** Releases the hold if this call is the one that moves the quote out of ACTIVE. */
     private boolean release(Quote quote, QuoteStatus to) {
         if (quotes.leaveActive(quote.getQuoteId(), to) == 0) {

@@ -95,6 +95,11 @@ public class BranchInfo {
         return timeZone;
     }
 
+    /** The branch's public desk phone (the receptionist contact in a booking reply). */
+    public String getBranchPhone() {
+        return branchPhone;
+    }
+
     public LocalTime getCheckInTime() {
         return checkInTime;
     }
