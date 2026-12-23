@@ -16,7 +16,7 @@ With the [#257](https://github.com/System-Architecture-Design-Squad-5/roomscanne
 
 | Test | Evidence |
 | --- | --- |
-| `LocalLoginIT` | With PostgreSQL and Auth Redis, both identifiers use the recorded shard. A disposable provider is denied through both identifiers while pending and returns the same principal through both after activation. The tests exercise both shards, route cache misses and hits, stale routes, Google-only accounts, mixed failures, and authentication after lock expiry. |
+| `LocalLoginIT` | With PostgreSQL and Auth Redis, both identifiers use the recorded shard on a cold cache even when the other shard's account table is unavailable. The tests also cover warm routes, stale routes, pending activation, Google-only accounts, mixed failures, the 15-minute lock TTL, and sign-in after expiry. |
 | `LoginRoutingTest` and `LocalAuthenticationTest` | An unknown identifier does not query a shard; a warm route does not read the directory. A stale route is rejected without a shard scan. A lock or unavailable lockout state prevents authentication, including when a lock is reached during password verification. Exhausted password-work capacity is not a failed password attempt. |
 | `AccountLockoutIT` and `AuthRedisPersistenceIT` | The [shared lockout tests](provider-lockout.md) cover the threshold, independent Redis clients, the real TTL, expiry, and restart. A shortened TTL in local tests exercises expiration; it is not a deployed 15-minute walkthrough. |
 

@@ -12,6 +12,7 @@ import com.roomscanner.pp.account.registration.LocalRegistration;
 import com.roomscanner.pp.account.registration.RegistrationService;
 import com.roomscanner.pp.account.registration.RegistrationService.PendingRegistration;
 import java.time.Duration;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -23,6 +24,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -139,6 +141,42 @@ class LocalLoginIT {
     }
 
     @Test
+    @Transactional
+    void coldLoginUsesTheRecordedShardEvenWhenThePlacementShardIsUnavailable() {
+        String email = "moved-account@example.com";
+        String phone = "+6501234578";
+        var pending = register(email, phone, PASSWORD);
+        assertThat(activation.confirm(pending.shardNo(), pending.activationToken())).isTrue();
+        int recordedShard = 1 - pending.shardNo();
+        String originalSchema = AccountShard.schemaName(pending.shardNo());
+        String recordedSchema = AccountShard.schemaName(recordedShard);
+        jdbc.update("""
+                INSERT INTO %s.provider_account
+                    (provider_id, email, phone, country_of_residence, company_name, address, activated, password_hash)
+                SELECT provider_id, email, phone, country_of_residence, company_name, address, activated, password_hash
+                FROM %s.provider_account WHERE provider_id = ?
+                """.formatted(recordedSchema, originalSchema), pending.providerId());
+        assertThat(jdbc.update("UPDATE global.shard_directory SET shard_no = ? WHERE provider_id = ?",
+                recordedShard, pending.providerId())).isEqualTo(2);
+        // The test transaction restores the table. An accidental probe fails rather than returning an empty row.
+        jdbc.execute("ALTER TABLE " + originalSchema + ".provider_account RENAME TO unavailable_account");
+
+        String emailKey = "shard:email:" + email;
+        String phoneKey = "shard:phone:" + phone;
+        try {
+            assertThat(redis.hasKey(emailKey)).isFalse();
+            assertThat(redis.hasKey(phoneKey)).isFalse();
+            var expected = new LocalAuthentication.Principal(pending.providerId(), recordedShard);
+            assertThat(authentication.authenticate(" MOVED-ACCOUNT@EXAMPLE.COM ", PASSWORD)).isEqualTo(expected);
+            assertThat(authentication.authenticate(" " + phone + " ", PASSWORD)).isEqualTo(expected);
+            assertThat(redis.opsForValue().get(emailKey)).isEqualTo(pending.providerId() + ":" + recordedShard);
+            assertThat(redis.opsForValue().get(phoneKey)).isEqualTo(pending.providerId() + ":" + recordedShard);
+        } finally {
+            redis.delete(List.of(emailKey, phoneKey));
+        }
+    }
+
+    @Test
     void mixedIdentifiersLockTheSameProviderUntilExpiryAndLeaveOtherProvidersAlone() {
         String email = "mixed-lockout@example.com";
         String phone = "+6501234576";
@@ -160,8 +198,9 @@ class LocalLoginIT {
         assertThat(authentication.authenticate(otherEmail, PASSWORD))
                 .isEqualTo(new LocalAuthentication.Principal(other.providerId(), other.shardNo()));
 
-        // #257 checks the configured TTL; shorten this disposable lock to exercise service recovery.
+        // Check the configured TTL, then shorten this disposable lock to exercise recovery.
         String lock = "lockout:{" + pending.providerId() + "}:locked";
+        assertThat(redis.getExpire(lock, TimeUnit.MILLISECONDS)).isBetween(890_000L, 900_000L);
         assertThat(redis.expire(lock, Duration.ofMillis(100))).isTrue();
         await().atMost(Duration.ofSeconds(3)).until(() -> !redis.hasKey(lock));
         assertThat(authentication.authenticate(email, PASSWORD)).isEqualTo(principal);
