@@ -2,6 +2,7 @@ package com.roomscanner.pp.account.session;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -111,6 +112,29 @@ class SessionLifecycleIT {
             assertThat(redis.opsForValue().get(key)).isNotNull().doesNotContain(credential, access(result));
             assertThat(redis.getExpire(key, TimeUnit.SECONDS)).isBetween(604_790L, 604_800L);
         }
+    }
+
+    @Test
+    void profileReturnsTheSignedInProvidersOwnAccountWithoutSecrets() throws Exception {
+        var pending = registration.register(new LocalRegistration("session-me@example.com", "+6501234589", "VN",
+                "Room Co", "12 Main St", PASSWORD, PASSWORD));
+        String id = pending.providerId().toString();
+        mvc.perform(get("/accounts/me").header("X-Provider-Id", id)).andExpect(status().isUnauthorized());
+        assertThat(activation.confirm(pending.shardNo(), pending.activationToken())).isTrue();
+
+        MvcResult result = mvc.perform(get("/accounts/me").header("X-Provider-Id", id)).andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
+                .andExpect(jsonPath("$.providerId").value(id))
+                .andExpect(jsonPath("$.email").value("session-me@example.com"))
+                .andExpect(jsonPath("$.phone").value("+6501234589"))
+                .andExpect(jsonPath("$.countryOfResidence").value("VN"))
+                .andExpect(jsonPath("$.displayName").value("Room Co"))
+                .andExpect(jsonPath("$.authProvider").value("LOCAL")).andReturn();
+        assertThat(result.getResponse().getContentAsString()).doesNotContainIgnoringCase("password");
+
+        mvc.perform(get("/accounts/me")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/accounts/me").header("X-Provider-Id", UUID.randomUUID().toString()))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
