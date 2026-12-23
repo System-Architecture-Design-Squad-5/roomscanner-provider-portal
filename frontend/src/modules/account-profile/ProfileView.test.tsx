@@ -206,12 +206,20 @@ describe('logo', () => {
     })
     const store = renderProfile()
     await screen.findByRole('button', { name: 'Edit profile' })
+    expect(screen.getByRole('img', { name: 'Saved company logo' })).toHaveAttribute(
+      'src',
+      provider.logoUrl,
+    )
 
     await chooseLogo()
     await userEvent.click(screen.getByRole('button', { name: 'Upload Images' }))
 
     await vi.waitFor(() =>
       expect(store.getState().profile.profile?.logoUrl).toBe('https://cdn.example.com/n.png'),
+    )
+    expect(screen.getByRole('img', { name: 'Saved company logo' })).toHaveAttribute(
+      'src',
+      'https://cdn.example.com/n.png',
     )
     expect(sent(fetchMock, 'PUT')[0][1]?.body).toBeInstanceOf(FormData)
   })

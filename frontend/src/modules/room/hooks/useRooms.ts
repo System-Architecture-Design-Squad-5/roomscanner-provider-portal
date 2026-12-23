@@ -9,6 +9,7 @@ import type { Room, RoomBranchOption, RoomDialog, RoomFormValues } from '../mode
 const USE_MOCK_DATA = true
 
 const newRoomDraft: RoomFormValues = {
+  branchId: '',
   name: '',
   providerName: '',
   location: '',
@@ -26,6 +27,7 @@ const newRoomDraft: RoomFormValues = {
 
 function getFormValues(room: Room): RoomFormValues {
   return {
+    branchId: room.branchId,
     name: room.name,
     providerName: room.providerName,
     location: room.location,
@@ -178,6 +180,7 @@ function useRooms() {
     }
     setDraft({
       ...newRoomDraft,
+      branchId: selectedBranch.branchId,
       providerName: selectedBranch.providerName,
       location: selectedBranch.location,
       features: [],
@@ -218,11 +221,12 @@ function useRooms() {
     setFormError('')
   }
 
-  function selectBranch(providerName: string) {
-    const branch = roomBranches.find((item) => item.providerName === providerName)
-    if (!branch) throw new Error(`Branch ${providerName} was not found.`)
+  function selectBranch(branchId: string) {
+    const branch = branchesForForm.find((item) => item.branchId === branchId)
+    if (!branch) throw new Error(`Branch ${branchId} was not found.`)
 
     updateDraft({
+      branchId: branch.branchId,
       providerName: branch.providerName,
       location: branch.location,
     })
@@ -273,7 +277,7 @@ function useRooms() {
     }
 
     if (dialog.type === 'create') {
-      const branch = roomBranches.find((item) => item.providerName === draft.providerName)
+      const branch = branchesForForm.find((item) => item.branchId === draft.branchId)
       if (!branch) {
         setFormError('Choose a valid branch.')
         return

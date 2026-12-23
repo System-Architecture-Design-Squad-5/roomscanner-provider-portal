@@ -9,7 +9,7 @@ interface EditRoomProps {
   clearPhotos: boolean
   onClose: () => void
   onChange: (changes: Partial<RoomFormValues>) => void
-  onBranchChange: (providerName: string) => void
+  onBranchChange: (branchId: string) => void
   onFeatureToggle: (feature: string) => void
   onClearPhotosChange: (checked: boolean) => void
   onSave: () => void
@@ -101,18 +101,18 @@ function EditRoom({
               <select
                 className={`${selectClassName} disabled:cursor-not-allowed disabled:bg-[#f1f0eb] disabled:text-[#737780] disabled:opacity-100`}
                 name="branch"
-                value={values.providerName}
+                value={values.branchId}
                 disabled={!isNew}
                 onChange={(event) => onBranchChange(event.target.value)}
               >
                 {isNew ? (
                   branches.map((branch) => (
-                    <option key={branch.providerName} value={branch.providerName}>
+                    <option key={branch.branchId} value={branch.branchId}>
                       {branch.name}
                     </option>
                   ))
                 ) : (
-                  <option value={values.providerName}>
+                  <option value={values.branchId}>
                     {values.providerName} · {values.location}
                   </option>
                 )}

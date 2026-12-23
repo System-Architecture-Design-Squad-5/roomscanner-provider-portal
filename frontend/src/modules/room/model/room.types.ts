@@ -28,6 +28,7 @@ export interface Room {
 
 export type RoomFormValues = Pick<
   Room,
+  | 'branchId'
   | 'name'
   | 'providerName'
   | 'location'
