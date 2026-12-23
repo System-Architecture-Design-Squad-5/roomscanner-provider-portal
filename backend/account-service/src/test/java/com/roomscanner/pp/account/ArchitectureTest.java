@@ -27,7 +27,13 @@ class ArchitectureTest {
     static final ArchRule CONTROLLERS_DONT_USE_REPOSITORIES = LayeringRules.CONTROLLERS_DONT_USE_REPOSITORIES;
 
     @ArchTest
+    static final ArchRule KAFKA_LISTENERS_DONT_USE_REPOSITORIES = LayeringRules.KAFKA_LISTENERS_DONT_USE_REPOSITORIES;
+
+    @ArchTest
     static final ArchRule KAFKA_LISTENERS_IN_KAFKA = LayeringRules.KAFKA_LISTENERS_IN_KAFKA;
+
+    @ArchTest
+    static final ArchRule KAFKA_LISTENER_CLASSES_IN_KAFKA = LayeringRules.KAFKA_LISTENER_CLASSES_IN_KAFKA;
 
     @ArchTest
     static final ArchRule REPOSITORIES_IN_REPOSITORY = LayeringRules.REPOSITORIES_IN_REPOSITORY;

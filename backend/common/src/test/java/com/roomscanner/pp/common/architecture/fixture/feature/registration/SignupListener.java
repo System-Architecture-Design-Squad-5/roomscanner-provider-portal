@@ -6,6 +6,7 @@ import org.springframework.kafka.annotation.KafkaListener;
 public class SignupListener {
 
     @KafkaListener(topics = "pp.signup")
+    @KafkaListener(topics = "pp.signup.retry")
     public void on(String message) {
     }
 }

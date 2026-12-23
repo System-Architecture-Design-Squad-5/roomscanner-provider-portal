@@ -11,6 +11,7 @@ import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.properties.CanBeAnnotated;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 import java.util.Arrays;
@@ -30,8 +31,8 @@ import java.util.stream.Collectors;
  *   <li>{@code repository}: data access (Spring Data repositories)</li>
  *   <li>{@code domain}: entities and value types</li>
  * </ul>
- * A layer a service doesn't have yet is skipped. {@link #LAYERS} only sees code inside these packages, so
- * {@link #CONTROLLERS_DONT_USE_REPOSITORIES} checks controllers wherever they are (e.g. in a feature package).
+ * A layer a service doesn't have yet is skipped. {@link #LAYERS} only checks dependencies between layer packages.
+ * The direct repository rules for controllers and Kafka listeners also check dependencies outside those packages.
  *
  * <p>A service that runs the rules one by one instead of {@code ArchTests.in(LayeringRules.class)} must add each
  * new rule here to its own {@code ArchitectureTest} too.
@@ -54,6 +55,14 @@ public final class LayeringRules {
             assignableTo("org.springframework.data.repository.Repository")
                     .or(metaAnnotatedWith("org.springframework.stereotype.Repository").forSubtype())
                     .as("are repositories");
+
+    private static final DescribedPredicate<CanBeAnnotated> KAFKA_LISTENER =
+            metaAnnotatedWith("org.springframework.kafka.annotation.KafkaListener")
+                    .or(metaAnnotatedWith("org.springframework.kafka.annotation.KafkaListeners"));
+
+    private static final DescribedPredicate<JavaClass> KAFKA_LISTENER_CLASSES = DescribedPredicate.describe(
+            "are Kafka listener classes", type -> KAFKA_LISTENER.test(type)
+                    || type.getMethods().stream().anyMatch(KAFKA_LISTENER));
 
     private LayeringRules() {
     }
@@ -86,8 +95,15 @@ public final class LayeringRules {
             .because("controllers go through an application service, in every package (BE-M02)");
 
     @ArchTest
+    public static final ArchRule KAFKA_LISTENERS_DONT_USE_REPOSITORIES = noClasses()
+            .that(KAFKA_LISTENER_CLASSES)
+            .should().dependOnClassesThat(REPOSITORIES)
+            .allowEmptyShould(true)
+            .because("Kafka listeners go through an application service, in every package (BE-M02)");
+
+    @ArchTest
     public static final ArchRule KAFKA_LISTENERS_IN_KAFKA = methods()
-            .that().areAnnotatedWith("org.springframework.kafka.annotation.KafkaListener")
+            .that(KAFKA_LISTENER.forSubtype())
             .should().beDeclaredInClassesThat().resideInAPackage(KAFKA)
             .allowEmptyShould(true)
             .because("Kafka listeners are the interface layer");
@@ -95,7 +111,7 @@ public final class LayeringRules {
     /** {@code @KafkaListener} on a class (with {@code @KafkaHandler} methods), which the method rule can't see. */
     @ArchTest
     public static final ArchRule KAFKA_LISTENER_CLASSES_IN_KAFKA = classes()
-            .that().areAnnotatedWith("org.springframework.kafka.annotation.KafkaListener")
+            .that(KAFKA_LISTENER.forSubtype())
             .should().resideInAPackage(KAFKA)
             .allowEmptyShould(true)
             .because("Kafka listeners are the interface layer");

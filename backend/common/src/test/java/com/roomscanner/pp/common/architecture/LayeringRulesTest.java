@@ -62,6 +62,31 @@ class LayeringRulesTest {
     }
 
     @Test
+    void kafkaListenersCannotUseRepositoriesOutsideTheLayerPackages() {
+        JavaClasses listeners = new ClassFileImporter().importPackages(FIXTURES + "bad.kafka", FIXTURES + "feature");
+
+        assertThat(LayeringRules.LAYERS.evaluate(listeners).hasViolation()).isFalse();
+        EvaluationResult result = LayeringRules.KAFKA_LISTENERS_DONT_USE_REPOSITORIES.evaluate(listeners);
+
+        assertThat(result.getFailureReport().getDetails())
+                .anySatisfy(detail -> assertThat(detail).contains("MethodListener.repository", "SignupRepository"))
+                .anySatisfy(detail -> assertThat(detail).contains("ClassListener.dao", "SignupDao"));
+    }
+
+    @Test
+    void classAndMethodKafkaListenersMustLiveInKafka() {
+        JavaClasses misplaced = new ClassFileImporter().importPackages(FIXTURES + "feature");
+        JavaClasses correctlyPlaced = new ClassFileImporter().importPackages(FIXTURES + "bad.kafka");
+
+        assertThat(LayeringRules.KAFKA_LISTENERS_IN_KAFKA.evaluate(misplaced).getFailureReport().getDetails())
+                .anySatisfy(detail -> assertThat(detail).contains("feature.registration.SignupListener.on"));
+        assertThat(LayeringRules.KAFKA_LISTENER_CLASSES_IN_KAFKA.evaluate(misplaced).getFailureReport().getDetails())
+                .anySatisfy(detail -> assertThat(detail).contains("feature.registration.SignupEvents"));
+        assertThat(LayeringRules.KAFKA_LISTENERS_IN_KAFKA.evaluate(correctlyPlaced).hasViolation()).isFalse();
+        assertThat(LayeringRules.KAFKA_LISTENER_CLASSES_IN_KAFKA.evaluate(correctlyPlaced).hasViolation()).isFalse();
+    }
+
+    @Test
     void aNamedControllerCanBeExemptedFromThePackageRuleButNoOther() {
         JavaClasses feature = new ClassFileImporter().importPackages(FIXTURES + "feature");
         String signup = "com.roomscanner.pp.common.architecture.fixture.feature.registration.SignupController";
