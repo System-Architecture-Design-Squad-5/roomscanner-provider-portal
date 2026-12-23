@@ -1,4 +1,192 @@
 @import "tailwindcss";
+/* Base styles, following RoomScanner-v31.html (white palette). */
+@import './shared/theme/theme.css';
+
+:root {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  line-height: 1.5;
+  color: #171717;
+  background: #fff;
+  --accent: #171717;
+  --danger: #a62031;
+  --border: #ebebeb;
+  --muted: #6b6b6b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid #855100;
+  outline-offset: 2px;
+}
+
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.shell__header,
+.shell__nav,
+.shell__main {
+  width: min(92%, 1250px);
+  margin: 0 auto;
+}
+
+.shell__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 74px;
+  padding: 0.75rem 0;
+}
+
+.shell__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.625rem;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+
+.shell__status-link {
+  margin-left: auto;
+  margin-right: 0.5rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.shell__user {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.shell__avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: #f7f7f7;
+  object-fit: cover;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.shell__signout {
+  padding: 0.5rem;
+  border-color: transparent;
+}
+
+.shell__nav {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  padding: 0.4375rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.shell__nav a {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  padding: 0.75rem 0.5rem;
+  border-radius: 6px;
+  color: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.shell__nav a:hover {
+  background: #f5f5f5;
+}
+
+.shell__nav a.active {
+  background: #171717;
+  color: #fff;
+}
+
+.shell__nav a:focus-visible {
+  outline-offset: -3px;
+}
+
+.shell__main {
+  padding: 1.5rem 0 3rem;
+}
+
+@media (max-width: 58rem) {
+  .shell__nav a {
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 38rem) {
+  .shell__name {
+    display: none;
+  }
+
+  .shell__brand {
+    font-size: 1.25rem;
+  }
+}
+
+.page__placeholder {
+  color: #627d98;
+}
+
+.page-error {
+  padding: 1rem;
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn--secondary {
+  background: #fff;
+  border-color: var(--border);
+  color: inherit;
+}
+
+.btn--danger {
+  background: var(--danger);
+  color: #fff;
+}
 
 @keyframes room-image-slide-from-right {
   from {
@@ -18,4 +206,35 @@
   to {
     transform: translateX(0);
   }
+}
+.toast button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.status-table {
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.status-table th,
+.status-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.status--up {
+  color: #047857;
+  font-weight: 600;
+}
+
+.status--down {
+  color: var(--danger);
+  font-weight: 600;
 }

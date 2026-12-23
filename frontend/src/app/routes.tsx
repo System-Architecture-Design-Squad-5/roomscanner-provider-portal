@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom'
+import { ActivatePage } from '@/pages/ActivatePage'
 import { BookingListPage } from '@/pages/BookingListPage'
 import { BranchesPage } from '@/pages/BranchesPage'
 import { DiscountsPage } from '@/pages/DiscountsPage'
@@ -14,6 +15,7 @@ import { RoomsPage } from '@/pages/RoomsPage'
 import { SsoCallbackPage } from '@/pages/SsoCallbackPage'
 import { AppShell } from './AppShell'
 import { ProtectedRoute } from './ProtectedRoute'
+import { StatusPage } from './status/StatusPage'
 
 const protect = (page: ReactNode) => <ProtectedRoute>{page}</ProtectedRoute>
 
@@ -25,8 +27,10 @@ export const routes: RouteObject[] = [
 
       // Public
       { path: 'register', element: <RegisterPage /> },
+      { path: 'auth/activate', element: <ActivatePage /> }, // link in the activation email
       { path: 'login', element: <LoginPage /> },
       { path: 'sso/callback', element: <SsoCallbackPage /> }, // = GOOGLE_REDIRECT_URI
+      { path: 'status', element: <StatusPage /> }, // backend smoke test; remove with the ping endpoints
 
       // Signed in
       { path: 'profile', element: protect(<ProfilePage />) },

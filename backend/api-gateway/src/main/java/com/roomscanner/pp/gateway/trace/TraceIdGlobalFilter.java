@@ -21,6 +21,11 @@ public class TraceIdGlobalFilter implements GlobalFilter, Ordered {
         UUID traceId = TraceContext.parse(exchange.getRequest().getHeaders().getFirst(GatewayHeaders.TRACE_ID));
         String value = (traceId != null ? traceId : UUID.randomUUID()).toString();
         exchange.getResponse().getHeaders().set(GatewayHeaders.TRACE_ID, value);
+        // The service answers with the same X-Trace-Id and the proxy adds its headers to ours: keep one value.
+        exchange.getResponse().beforeCommit(() -> {
+            exchange.getResponse().getHeaders().set(GatewayHeaders.TRACE_ID, value);
+            return Mono.empty();
+        });
         return chain.filter(exchange.mutate()
                 .request(r -> r.headers(h -> h.set(GatewayHeaders.TRACE_ID, value)))
                 .build());

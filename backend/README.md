@@ -16,6 +16,16 @@ Spring Boot 3.5 · Spring Cloud 2025.0 · Java 21 · Maven multi-module. Matches
 
 The six services are skeletons: configuration, Flyway baseline, health check and one `GET <base>/ping` endpoint that proves routing (`/accounts/ping`, `/branches/ping`, `/bookings/ping`, `/discounts/ping`, `/pms/ping`; event-notification: `http://localhost:8085/events/ping`). Delete `web/PingController` once a service has real endpoints.
 
+Kafka listeners so far (skeletons, proven by the [smoke test](../docs/smoke-test/README.md)):
+
+| Service | Topic | Group | Does |
+|---|---|---|---|
+| catalogue-search | `rs.search.request.v1` | `pp-search-service` | Answers CP on `rs.search.response.v1`: empty `SEARCH_PROVIDERS` / `LIST_ROOMS` results, `RESOURCE_NOT_FOUND` for `GET_BRANCH` / `GET_ROOM` until the catalogue has data |
+| booking-payment | `pp.room.events.v1` | `pp-booking-service` | Logs room events |
+| pricing-discount | `pp.room.events.v1` | `pp-pricing-service` | Logs room events |
+
+One consumer group per service: all instances of a service share it, so each message is handled once per service.
+
 ## Run locally
 
 1. Infra up and `.env` filled in (root [README](../README.md#quick-start-local-infrastructure)). Services read the repo-root `.env` themselves (`local` profile), from any working directory.
@@ -25,6 +35,7 @@ The six services are skeletons: configuration, Flyway baseline, health check and
    ```bash
    ./mvnw -pl discovery-server spring-boot:run
    ./mvnw -pl api-gateway spring-boot:run
+   ./mvnw -pl account-service spring-boot:run
    ./mvnw -pl booking-payment-service spring-boot:run
    SERVER_PORT=8093 ./mvnw -pl booking-payment-service spring-boot:run   # second booking instance (PP-BOOK-U01)
    ```
@@ -38,14 +49,14 @@ Port already taken (e.g. by another project on 8080–8082)? Start that module w
 | Concern | Setting |
 |---|---|
 | Routing | `lb://<service>` through Eureka; routes in `api-gateway/src/main/resources/application.yml` |
-| Rate limit (BE-U04) | Scope: per provider (per client IP before sign-in), all routes together. Threshold: **100 requests in any 60 s** (sliding window). Login and register: **20 per 60 s per IP**. Over the limit: `429` with `Retry-After`. State in Cache Redis `request_rate_limiter.*`. |
+| Rate limit (BE-U04) | Scope: per provider (per client IP before sign-in), all routes together. Threshold: **100 requests in any 60 s** (sliding window). Login and register: **20 per 60 s per IP**. Activation confirm and resend: a separate **10 per 60 s per IP**. Over the limit: `429` with `Retry-After`. State in Cache Redis `request_rate_limiter.*`. |
 | Login circuit breaker | 10-call window, opens at 50 % failures (5xx and timeouts only; `401` is not a failure), 30 s open, 3 trial calls. Open: `503 SERVICE_UNAVAILABLE`. |
 | No instance / service down | `503 SERVICE_UNAVAILABLE` in the standard error format. GET requests retry another instance. |
 | Trace ID | `X-Trace-Id` created if missing, passed to the service and returned to the client |
 | CORS | `GATEWAY_ALLOWED_ORIGINS` (default `http://localhost:5173`), credentials allowed |
 | Access token | `GATEWAY_AUTH_ENABLED=false` until account-service issues tokens. When on: `Authorization: Bearer <JWE>`, else `401`. Any client-sent `X-Provider-Id` is always removed. |
 
-**Token format (for account-service):** compact JWE, `alg=dir`, `enc=A256GCM`, key = base64-decoded `JWE_ENCRYPTION_KEY` (32 bytes). Claims: `sub` = provider ID (forwarded as `X-Provider-Id`), `jti` (revoke by setting `revoked:{jti}` in Auth Redis with a TTL until `exp`), `exp`, `iat`. Public paths without a token: `/auth/login`, `/auth/register`, `/auth/refresh`, `/auth/activate/**`, `/auth/sso/**`, `/webhooks/**`.
+**Token format (for account-service):** compact JWE, `alg=dir`, `enc=A256GCM`, key = base64-decoded `JWE_ENCRYPTION_KEY` (32 bytes). Claims: `sub` = provider ID (forwarded as `X-Provider-Id`), `jti` (revoke by setting `revoked:{jti}` in Auth Redis with a TTL until `exp`), `exp`, `iat`. Public paths without a token: `/auth/login`, `/auth/register`, `/auth/refresh`, `/auth/activate/confirm`, `/auth/activate/resend`, `/auth/sso/**`, `/webhooks/**`.
 
 ## Build
 
@@ -68,6 +79,14 @@ Coverage report: `<module>/target/site/jacoco/index.html`.
 - Schema changes go through Flyway migrations in `src/main/resources/db/migration` (sharded services: `db/migration/shard` and `db/migration/global`).
 - Every service except discovery-server: Eureka client, Actuator `/actuator/health`, Bean Validation and the `common` module.
 - Tests: `*Test` for unit tests, `*IT` for tests that need Docker.
+
+## Provider account registration
+
+See the [API and Mailpit walkthrough](../docs/smoke-test/provider-registration.md) for registration, email activation, and resend.
+
+Local registration trims the email and lowercases it with `Locale.ROOT`. Rendezvous hashing scores each stable account shard (`shard_0`, `shard_1`) with `SHA-256(UTF-8 normalized email || 0x00 || UTF-8 shard ID)`. The largest unsigned digest wins; ties go to the lower shard number. Residence country, phone calling code, and host addresses do not affect placement.
+
+Use the same rule when an email change requires recalculating placement. Login uses the existing directory mapping to find the stored account. Adding a shard changes placement for new writes; existing accounts stay on their recorded shards until explicitly migrated.
 
 ## The `common` module
 
@@ -137,6 +156,7 @@ pp:
       security-protocol: ${KAFKA_SECURITY_PROTOCOL}      # PLAINTEXT locally, SASL_SSL deployed
       sasl-username: ${KAFKA_SASL_USERNAME:}
       sasl-password: ${KAFKA_SASL_PASSWORD:}
+      auto-startup: true                                 # tests without a broker set false
     pms:
       enabled: false                                     # PMS phase B
   sharding:                                              # account, catalogue, booking only

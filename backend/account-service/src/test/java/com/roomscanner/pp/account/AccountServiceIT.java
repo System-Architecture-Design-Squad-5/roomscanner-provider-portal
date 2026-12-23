@@ -28,6 +28,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 class AccountServiceIT {
 
     @Container
+    @SuppressWarnings("resource") // the with...() call returns the same container; @Testcontainers stops it
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
             .withInitScript("test-schemas.sql");
 
@@ -62,6 +63,20 @@ class AccountServiceIT {
                     "SELECT count(*) FROM " + schema + ".flyway_schema_history WHERE success", Integer.class);
             assertThat(applied).as(schema).isGreaterThanOrEqualTo(1);
         }
+    }
+
+    @Test
+    void registrationTablesAreInTheirOwnedSchemas() {
+        assertThat(jdbc.queryForList("""
+                SELECT table_schema || '.' || table_name
+                  FROM information_schema.tables
+                 WHERE table_name IN ('provider_account', 'provider_activation_token', 'shard_directory')
+                """, String.class)).containsExactlyInAnyOrder(
+                "shard_0.provider_account",
+                "shard_0.provider_activation_token",
+                "shard_1.provider_account",
+                "shard_1.provider_activation_token",
+                "global.shard_directory");
     }
 
     @Test

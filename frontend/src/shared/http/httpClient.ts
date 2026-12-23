@@ -28,6 +28,7 @@ const NO_REFRESH_PATHS: string[] = [
   API_PATHS.auth.register,
   API_PATHS.auth.refresh,
   API_PATHS.auth.logout,
+  API_PATHS.auth.sso,
 ]
 
 let refreshInFlight: Promise<boolean> | null = null
