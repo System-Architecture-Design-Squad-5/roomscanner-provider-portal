@@ -1,4 +1,4 @@
-package com.roomscanner.pp.account.session;
+package com.roomscanner.pp.account.web;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
 import com.roomscanner.pp.account.identity.PasswordHashes;
 import com.roomscanner.pp.account.login.LocalAuthentication;
+import com.roomscanner.pp.account.session.ProviderSessions;
 import com.roomscanner.pp.common.error.ApiException;
 import com.roomscanner.pp.common.error.CommonErrorCode;
 import jakarta.servlet.http.Cookie;

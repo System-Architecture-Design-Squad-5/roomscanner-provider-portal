@@ -22,7 +22,7 @@ public final class ProviderSessions {
         this.store = store;
     }
 
-    SessionGrant startLocal(UUID providerId) {
+    public SessionGrant startLocal(UUID providerId) {
         return start(providerId, null);
     }
 
@@ -34,7 +34,7 @@ public final class ProviderSessions {
         return start(providerId, verifiedGoogleSubject);
     }
 
-    SessionGrant refresh(String cookie) {
+    public SessionGrant refresh(String cookie) {
         RefreshCredential current = requireCredential(cookie);
         Snapshot snapshot = requireSession(current);
         UUID providerId = snapshot.state().providerId();
@@ -47,7 +47,7 @@ public final class ProviderSessions {
         return grant(next, access);
     }
 
-    ResponseCookie logout(String cookie) {
+    public ResponseCookie logout(String cookie) {
         RefreshCredential credential = requireCredential(cookie);
         if (!store.end(credential.sessionId(), requireSession(credential))) {
             throw invalid();
