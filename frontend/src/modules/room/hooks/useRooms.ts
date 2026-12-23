@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { useAppDispatch, useAppSelector } from '@/state/hooks'
+import { activeBranchSelected } from '@/state/activeBranchSlice'
 import { branchService } from '@/modules/branch/service/branchService'
 import { mockRoomBranches, mockRooms } from '../mockData'
 import { roomService } from '../service/roomService'
@@ -41,6 +43,8 @@ function getFormValues(room: Room): RoomFormValues {
 }
 
 function useRooms() {
+  const dispatch = useAppDispatch()
+  const activeBranchSelection = useAppSelector((state) => state.activeBranch.selection)
   const [rooms, setRooms] = useState<Room[]>(USE_MOCK_DATA ? mockRooms : [])
   const [roomBranches, setRoomBranches] = useState<RoomBranchOption[]>(
     USE_MOCK_DATA ? mockRoomBranches : [],
@@ -91,8 +95,49 @@ function useRooms() {
     }
   }, [])
 
+  useEffect(() => {
+    if (activeBranchSelection || !roomBranches.length) return
+    const firstBranch = roomBranches[0]
+    dispatch(
+      activeBranchSelected({
+        id: firstBranch.branchId,
+        country: firstBranch.country,
+        name: firstBranch.name,
+        city: firstBranch.location,
+      }),
+    )
+  }, [activeBranchSelection, dispatch, roomBranches])
+
+  const visibleRooms = activeBranchSelection
+    ? rooms.filter(
+        (room) =>
+          room.branchId === activeBranchSelection.id &&
+          room.country === activeBranchSelection.country,
+      )
+    : []
+  const activeBranch =
+    roomBranches.find(
+      (branch) =>
+        branch.branchId === activeBranchSelection?.id &&
+        branch.country === activeBranchSelection.country,
+    ) ??
+    (activeBranchSelection
+      ? {
+          branchId: activeBranchSelection.id,
+          country: activeBranchSelection.country,
+          name: activeBranchSelection.name,
+          providerName: activeBranchSelection.name,
+          location: activeBranchSelection.city,
+        }
+      : undefined)
+  const branchesForForm =
+    activeBranch && !roomBranches.some((branch) => branch.branchId === activeBranch.branchId)
+      ? [...roomBranches, activeBranch]
+      : roomBranches
   const selectedRoom =
-    dialog && 'roomId' in dialog ? (rooms.find((room) => room.id === dialog.roomId) ?? null) : null
+    dialog && 'roomId' in dialog
+      ? (visibleRooms.find((room) => room.id === dialog.roomId) ?? null)
+      : null
   const activeRoom = selectedRoom
     ? {
         ...selectedRoom,
@@ -126,15 +171,15 @@ function useRooms() {
   }
 
   function openAddRoom() {
-    const firstBranch = roomBranches[0]
-    if (!firstBranch) {
+    const selectedBranch = activeBranch ?? roomBranches[0]
+    if (!selectedBranch) {
       setLoadError('Create a branch before adding rooms.')
       return
     }
     setDraft({
       ...newRoomDraft,
-      providerName: firstBranch.providerName,
-      location: firstBranch.location,
+      providerName: selectedBranch.providerName,
+      location: selectedBranch.location,
       features: [],
       images: [],
     })
@@ -332,8 +377,9 @@ function useRooms() {
   }
 
   return {
-    rooms,
-    roomBranches,
+    rooms: visibleRooms,
+    roomBranches: branchesForForm,
+    activeBranch,
     loadError,
     dialog,
     activeRoom,

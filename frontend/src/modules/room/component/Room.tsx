@@ -9,6 +9,7 @@ function Room() {
   const {
     rooms,
     loadError,
+    activeBranch,
     dialog,
     activeRoom,
     draft,
@@ -39,7 +40,9 @@ function Room() {
             <h1 className="text-3xl font-bold tracking-tight text-[#20262e]">Room listings</h1>
 
             <p className="mt-2 text-sm text-[#737780]">
-              Manage your accommodation rooms and listings.
+              {activeBranch
+                ? `Showing rooms for ${activeBranch.name} · ${activeBranch.location}.`
+                : 'Select an active branch from the Branches page to view its rooms.'}
             </p>
           </div>
 

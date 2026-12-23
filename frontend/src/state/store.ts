@@ -1,13 +1,16 @@
 import { configureStore } from '@reduxjs/toolkit'
+import { activeBranchSlice } from './activeBranchSlice'
 import { profileSlice } from './profileSlice'
 
 /**
- * Global store: the saved provider profile only. Everything else (lists, forms, dialogs) lives in
- * module hooks, not here.
+ * Global store for the saved provider profile and the currently selected branch.
  */
 export function createStore() {
   return configureStore({
-    reducer: { profile: profileSlice.reducer },
+    reducer: {
+      profile: profileSlice.reducer,
+      activeBranch: activeBranchSlice.reducer,
+    },
   })
 }
 
