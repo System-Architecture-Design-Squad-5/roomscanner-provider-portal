@@ -6,7 +6,23 @@ import com.roomscanner.pp.common.error.ErrorCode;
 public enum BookingErrorCode implements ErrorCode {
 
     /** Fewer rooms free than requested on some night of the stay (D-05). The error has {@code availableQuantity}. */
-    INSUFFICIENT_AVAILABILITY(409);
+    INSUFFICIENT_AVAILABILITY(409),
+    /** More rooms than guests: {@code quantity > adults + children} (PP-BOOK-S02). */
+    BOOKING_QUANTITY_EXCEEDS_GUESTS(422),
+    /** More guests than the rooms hold: {@code adults + children > quantity × maxOccupancy}. */
+    OCCUPANCY_EXCEEDED(422),
+    /** The quote's hold is no longer active (expired or replaced). */
+    QUOTE_EXPIRED(409),
+    /** The booking doesn't match its quote (customer, room, dates, guests or payment mode), or there is no such quote. */
+    QUOTE_MISMATCH(409),
+    /** The quote already has a different booking. */
+    QUOTE_ALREADY_CONSUMED(409),
+    /** The CP order already paid for another quote. */
+    ORDER_ALREADY_BOUND(409),
+    /** The gateway payment or charge already paid for another quote. */
+    PAYMENT_ALREADY_BOUND(409),
+    /** The payment amount or currency isn't the quote's total. */
+    PAYMENT_AMOUNT_MISMATCH(422);
 
     private final int httpStatus;
 

@@ -46,4 +46,8 @@ public interface QuoteRepository extends JpaRepository<Quote, UUID> {
             update Quote q set q.status = :to
             where q.quoteId = :quoteId and q.status = com.roomscanner.pp.booking.domain.QuoteStatus.ACTIVE""")
     int leaveActive(@Param("quoteId") UUID quoteId, @Param("to") QuoteStatus to);
+
+    /** The quote's room, without loading the quote (so a later read, after locking the room, is fresh). */
+    @Query("select q.roomId from Quote q where q.quoteId = :quoteId")
+    Optional<UUID> findRoomIdOf(@Param("quoteId") UUID quoteId);
 }
