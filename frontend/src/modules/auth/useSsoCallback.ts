@@ -5,7 +5,7 @@ import { useAppDispatch } from '@/state/hooks'
 import { profileLoaded } from '@/state/profileSlice'
 import { toMessage } from './authErrors'
 import { authService } from './authService'
-import { consumeSsoState, googleRedirectUri } from './googleSso'
+import { consumeReturnPath } from './googleSso'
 
 const NOT_COMPLETED = 'Google sign-in was not completed. Please start again.'
 
@@ -23,14 +23,15 @@ export function useSsoCallback() {
     started.current = true
 
     void (async () => {
-      const saved = consumeSsoState(params.get('state'))
+      const from = consumeReturnPath()
+      const state = params.get('state')
       const code = params.get('code')
-      if (!saved || !code) return setError(NOT_COMPLETED)
+      if (!state || !code) return setError(NOT_COMPLETED)
       try {
-        const signUp = await authService.exchangeSsoCode(code, googleRedirectUri())
+        const signUp = await authService.exchangeSsoCode(code, state)
         if (signUp) return navigate('/register', { replace: true, state: { sso: signUp } })
         dispatch(profileLoaded(await authService.currentProfile()))
-        navigate(saved.from ?? '/bookings', { replace: true })
+        navigate(from ?? '/bookings', { replace: true })
       } catch (failure) {
         tokenStore.clear()
         setError(toMessage(failure))

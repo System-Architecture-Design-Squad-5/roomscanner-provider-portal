@@ -59,10 +59,11 @@ describe('activation link', () => {
     renderAt(LINK)
 
     expect(await heading('Activation link not valid')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Send a new link' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Go to sign in' })).toBeInTheDocument()
   })
 
-  it.each(['/auth/activate', '/auth/activate#shard=x&token=a', '/auth/activate#shard=1'])(
+  it.each(['/auth/activate#shard=x&token=a', '/auth/activate#shard=1'])(
     'rejects %s without calling the backend',
     async (entry) => {
       const fetchMock = mockFetch()
@@ -73,6 +74,25 @@ describe('activation link', () => {
       expect(fetchMock).not.toHaveBeenCalled()
     },
   )
+
+  it('sends a new link to someone who has none', async () => {
+    const fetchMock = mockFetch(202)
+    renderAt('/auth/activate')
+    expect(await heading('Activate your account')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send a new link' }))
+    expect(screen.getByText('Email is required')).toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    await userEvent.type(screen.getByLabelText('Email'), 'P@Example.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Send a new link' }))
+
+    expect(await screen.findByText(/a new link is on its way/)).toBeInTheDocument()
+    expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:8080/auth/activate/resend')
+    expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toEqual({
+      email: 'p@example.com',
+    })
+  })
 
   it('checks the same link again when it is opened a second time', async () => {
     const fetchMock = mockFetch(204, 400)

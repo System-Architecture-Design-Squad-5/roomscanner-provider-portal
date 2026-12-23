@@ -34,13 +34,7 @@ export function RegisterForm({ sso }: { sso?: SsoSignUp }) {
   }, [rejections])
 
   if (submitted && !sso) {
-    return (
-      <ActivationPending
-        email={submitted.email}
-        notice={registration.resendNotice}
-        onResend={registration.resend}
-      />
-    )
+    return <ActivationPending email={submitted.email} />
   }
 
   if (submitted) {

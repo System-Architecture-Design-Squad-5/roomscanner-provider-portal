@@ -5,6 +5,8 @@ import { AUTH_ERROR_CODES, toMessage } from './authErrors'
 import { authService, type ActivationRequest } from './authService'
 
 export type ActivationState =
+  /** Opened without a link, e.g. from the sign-in page. */
+  | { status: 'missing' }
   | { status: 'activating' }
   | { status: 'success' }
   /** Invalid, expired or already used: the backend does not say which. */
@@ -22,7 +24,9 @@ function parseFragment(hash: string): ActivationRequest | null {
 export function useActivation() {
   const { pathname, search, hash } = useLocation()
   const navigate = useNavigate()
-  const [state, setState] = useState<ActivationState>({ status: 'activating' })
+  const [state, setState] = useState<ActivationState>({
+    status: hash ? 'activating' : 'missing',
+  })
   const handled = useRef<string>(undefined)
   const link = useRef<ActivationRequest | null>(null)
 
@@ -40,14 +44,13 @@ export function useActivation() {
 
   useEffect(() => {
     // The token works once, so each link is sent once (StrictMode runs effects twice).
-    const first = handled.current === undefined
     if (hash === handled.current) return
     handled.current = hash
-    // An empty fragment after a link was read is our own clean-up below.
-    if (!hash && !first) return
+    // Opened without a link, or our own clean-up below.
+    if (!hash) return
     link.current = parseFragment(hash)
     // Take the token out of the address bar and browser history.
-    if (hash) navigate({ pathname, search }, { replace: true })
+    navigate({ pathname, search }, { replace: true })
     void confirm()
   }, [hash, pathname, search, navigate, confirm])
 

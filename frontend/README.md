@@ -24,7 +24,7 @@ Imports use the `@/` alias for `src/`: `import { httpClient } from '@/shared/htt
 
 `/status` (public, link in the header) pings every service through the gateway: the quickest way to check that the backend is up. It goes away together with the backend ping endpoints.
 
-Until account-service issues tokens, sign-in is a stub: the login page has a **Continue as demo provider** button that puts a demo profile in the store (`modules/auth/useAuth.ts`).
+Sign-in needs account-service, the gateway, Postgres and both Redis instances, with `ACCOUNT_SESSIONS_ENABLED=true`, `GATEWAY_AUTH_ENABLED=true` and a real `JWE_ENCRYPTION_KEY` in the root `.env`. Register at `/register`, then open the activation link in Mailpit (http://localhost:8025). The refresh cookie is `Secure`: Chrome and Firefox accept it on `http://localhost`, Safari does not.
 
 ## Layering rule (from the diagram)
 
@@ -117,7 +117,6 @@ Vite reads the **repo-root** `.env` (`envDir: '..'` in `vite.config.ts`); there 
 | Variable | Example | Used for |
 |---|---|---|
 | `VITE_API_BASE_URL` | `http://localhost:8080` | API Gateway; every backend call |
-| `VITE_GOOGLE_CLIENT_ID` | `…apps.googleusercontent.com` | Google sign-in (PP-LOGIN) |
 | `VITE_CDN_BASE_URL` | `http://localhost:9000/pp-images` | Room and logo images |
 
 Restart `npm run dev` after changing `.env`.

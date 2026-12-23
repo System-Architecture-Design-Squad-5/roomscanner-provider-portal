@@ -29,6 +29,8 @@ const NO_REFRESH_PATHS: string[] = [
   API_PATHS.auth.refresh,
   API_PATHS.auth.logout,
   API_PATHS.auth.sso,
+  API_PATHS.auth.ssoStart,
+  API_PATHS.auth.ssoRegister,
 ]
 
 let refreshInFlight: Promise<boolean> | null = null
@@ -84,6 +86,11 @@ export function refreshAccessToken(): Promise<boolean> {
     }
   })()
   return refreshInFlight
+}
+
+/** Waits for a refresh that is under way, so its new cookie is the one the next call sends. */
+export async function refreshSettled(): Promise<void> {
+  await refreshInFlight
 }
 
 async function toError(response: Response): Promise<ApiError> {

@@ -7,34 +7,16 @@ import {
   profileLoaded,
   restoreFinished,
   sessionExpired,
-  type ProviderProfile,
 } from '@/state/profileSlice'
 import { authService } from './authService'
-
-// TODO(PP-LOGIN): remove with signInStub once account-service can sign in (#189).
-const STUB_PROFILE: ProviderProfile = {
-  providerId: '00000000-0000-0000-0000-000000000000',
-  email: 'demo.provider@example.com',
-  displayName: 'Demo Provider',
-  companyName: 'Demo Provider',
-  phone: '+84912345678',
-  countryOfResidence: 'VN',
-  address: '18 Vo Nguyen Giap',
-  authProvider: 'LOCAL',
-}
 
 export function useAuth() {
   const dispatch = useAppDispatch()
   const { profile, restoring, expired } = useAppSelector((state) => state.profile)
 
-  const signInStub = useCallback(() => dispatch(profileLoaded(STUB_PROFILE)), [dispatch])
+  /** Rejects when the server could not end the session; the user then stays signed in. */
   const signOut = useCallback(async () => {
-    try {
-      await authService.logout()
-    } catch {
-      // Signing out locally must work even when the server cannot be reached.
-    }
-    tokenStore.clear()
+    await authService.logout()
     dispatch(profileCleared())
   }, [dispatch])
 
@@ -43,7 +25,6 @@ export function useAuth() {
     isRestoring: restoring && profile === null,
     sessionExpired: expired,
     profile,
-    signInStub,
     signOut,
   }
 }

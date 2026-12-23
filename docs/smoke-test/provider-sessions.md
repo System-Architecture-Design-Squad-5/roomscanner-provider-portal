@@ -28,9 +28,9 @@ From `backend/` with JDK 21 and Docker:
 
 ## Browser integration handoff (#191/#192)
 
-The frontend from PR #334 already sends `{identifier,password}`, uses `credentials: include`, and keeps its access token in memory. It also requires `GET /accounts/me` after login and silent refresh; if that read fails, the UI clears the token and treats the session as failed. Coordinate that minimal authenticated read with #192 before counting a browser sign-in walkthrough as passing. A `200` from `/auth/login` alone is not enough.
+The frontend from PR #334 already sends `{identifier,password}`, uses `credentials: include`, and keeps its access token in memory. It also requires `GET /accounts/me` after login and silent refresh; if that read fails, the UI clears the token and treats the session as failed. account-service serves that read from the caller's own shard. A `200` from `/auth/login` alone does not make a browser sign-in walkthrough pass.
 
-The current browser has a special `429 ACCOUNT_LOCKED` display, but this backend deliberately gives locked, inactive and wrong-password accounts the same `401`. The browser can still distinguish service failures (`503`) and perimeter throttling (`429`) without exposing a provider's lock status. Verify the intended UI messages with #191 rather than changing the backend to disclose account state.
+This backend deliberately gives locked, inactive and wrong-password accounts the same `401`, so the sign-in page shows one message that names all three causes. The browser still distinguishes service failures (`503`) and perimeter throttling (`429`). When logout fails, the page keeps the user signed in and says so.
 
 For #328, a successful password change and Redis lock cleanup are not the same as revoking existing sessions. This branch revokes the current token on refresh or logout; it does not yet provide a per-provider revocation operation that reset can call. Do not claim reset invalidates existing sessions until that policy and its backend enforcement are implemented and tested.
 

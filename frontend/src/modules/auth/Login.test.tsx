@@ -4,8 +4,10 @@ import { Provider } from 'react-redux'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '@/app/routes'
+import { ToastProvider } from '@/app/ToastProvider'
 import { tokenStore } from '@/shared/http/tokenStore'
 import { createStore } from '@/state/store'
+import { startGoogleSignIn } from './googleSso'
 
 const profile = { providerId: 'p-1', email: 'p@example.com', displayName: 'Hotel A' }
 
@@ -34,7 +36,9 @@ function renderAt(entry: string | { pathname: string; state: unknown }) {
   const store = createStore()
   render(
     <Provider store={store}>
-      <RouterProvider router={router} />
+      <ToastProvider>
+        <RouterProvider router={router} />
+      </ToastProvider>
     </Provider>,
   )
   return { router, store }
@@ -103,7 +107,7 @@ describe('sign-in', () => {
 
   it.each([
     ['wrong credentials', failure(401, 'UNAUTHORIZED'), /Incorrect email, phone or password/],
-    ['activation required', failure(403, 'ACTIVATION_REQUIRED'), /Activation required/],
+    ['why an account may be refused', failure(401, 'UNAUTHORIZED'), /activated first.*15 minutes/],
     [
       'service unavailable',
       { status: 503, headers: { 'Retry-After': '20' } },
@@ -127,22 +131,6 @@ describe('sign-in', () => {
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeEnabled()
   })
 
-  it('blocks sign-in while locked, until another account is typed', async () => {
-    mockApi({
-      '/auth/login': { ...failure(429, 'ACCOUNT_LOCKED'), headers: { 'Retry-After': '900' } },
-    })
-    renderAt('/login')
-
-    await signIn()
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('Try again in 15 minutes')
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled()
-
-    await userEvent.type(screen.getByLabelText('Email or international phone'), 'x')
-
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled()
-  })
-
   it('logs out through the service and clears token and profile', async () => {
     const fetchMock = mockApi()
     const { router, store } = renderAt('/login')
@@ -156,61 +144,97 @@ describe('sign-in', () => {
     expect(store.getState().profile.profile).toBeNull()
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
   })
+
+  it('stays signed in and says so when the server cannot end the session', async () => {
+    mockApi({ '/auth/logout': { status: 503 } })
+    const { store } = renderAt('/login')
+    await signIn()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
+
+    expect(await screen.findByText(/Could not sign you out/)).toBeInTheDocument()
+    expect(store.getState().profile.profile).toEqual(profile)
+    expect(tokenStore.get()).toBe('jwe')
+  })
+
+  it('treats a session that already ended as signed out', async () => {
+    mockApi({ '/auth/logout': { status: 401 } })
+    const { store } = renderAt('/login')
+    await signIn()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
+
+    await vi.waitFor(() => expect(store.getState().profile.profile).toBeNull())
+  })
 })
 
 describe('Google sign-in', () => {
-  const startFlow = async () => {
-    const { startGoogleSignIn } = await import('./googleSso')
-    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'client-1')
-    let url = ''
-    startGoogleSignIn('/rooms', (next) => (url = next))
-    return new URL(url)
+  const GOOGLE_URL = 'https://accounts.google.com/o/oauth2/v2/auth?state=s-1'
+  const started = { '/auth/sso/start': { status: 200, body: { authorizationUrl: GOOGLE_URL } } }
+
+  const startFlow = async (from = '/rooms') => {
+    mockApi(started)
+    const go = vi.fn()
+    await startGoogleSignIn(from, go)
+    return go
   }
 
-  it('redirects to Google with the callback address and a state value', async () => {
-    const url = await startFlow()
-
-    expect(url.origin).toBe('https://accounts.google.com')
-    expect(url.searchParams.get('redirect_uri')).toBe(`${window.location.origin}/sso/callback`)
-    expect(url.searchParams.get('state')).toBeTruthy()
+  it('goes to the address the backend created', async () => {
+    expect(await startFlow()).toHaveBeenCalledWith(GOOGLE_URL)
   })
 
-  it('says so when no client id is configured', async () => {
-    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', '')
-    mockApi()
+  it('shows why Google sign-in cannot start', async () => {
+    const message = 'Google sign-in is not set up in this environment.'
+    mockApi({
+      '/auth/sso/start': {
+        status: 422,
+        body: { error: { code: 'BUSINESS_RULE_VIOLATION', httpStatus: 422, message } },
+      },
+    })
     renderAt('/login')
 
     await userEvent.click(screen.getByRole('button', { name: 'Continue with Google' }))
 
-    expect(screen.getByRole('alert')).toHaveTextContent('not set up')
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
   })
 
-  it('exchanges the code and returns to the remembered page', async () => {
-    const state = (await startFlow()).searchParams.get('state')
-    mockApi({ '/auth/sso': { status: 200, body: { accessToken: 'jwe' } } })
+  it('exchanges code and state, then returns to the remembered page', async () => {
+    await startFlow()
+    const fetchMock = mockApi({ '/auth/sso': { status: 200, body: { accessToken: 'jwe' } } })
 
-    const { router } = renderAt(`/sso/callback?code=abc&state=${state}`)
+    const { router } = renderAt('/sso/callback?code=abc&state=s-1')
 
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/rooms'))
+    expect(JSON.parse(calls(fetchMock, '/auth/sso')[0][1]?.body as string)).toEqual({
+      code: 'abc',
+      state: 's-1',
+    })
+  })
+
+  it('never returns to an address outside the app', async () => {
+    await startFlow('//evil.example')
+    mockApi({ '/auth/sso': { status: 200, body: { accessToken: 'jwe' } } })
+
+    const { router } = renderAt('/sso/callback?code=abc&state=s-1')
+
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/bookings'))
   })
 
   it('asks a new account for its missing details', async () => {
-    const state = (await startFlow()).searchParams.get('state')
     mockApi({
       '/auth/sso': { status: 200, body: { signUpToken: 's', email: 'g@example.com' } },
     })
 
-    renderAt(`/sso/callback?code=abc&state=${state}`)
+    renderAt('/sso/callback?code=abc&state=s-1')
 
     expect(
       await screen.findByRole('heading', { name: 'Complete your profile' }),
     ).toBeInTheDocument()
   })
 
-  it.each(['?code=abc&state=forged', '?error=access_denied', ''])(
+  it.each(['?error=access_denied&state=s-1', '?code=abc', ''])(
     'rejects the callback %s without calling the backend',
     async (query) => {
-      await startFlow()
       const fetchMock = mockApi()
 
       renderAt(`/sso/callback${query}`)
