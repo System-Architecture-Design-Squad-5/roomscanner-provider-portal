@@ -43,6 +43,7 @@
         <aws-sdk.version>2.60.0</aws-sdk.version>
 
         <jacoco.version>0.8.14</jacoco.version>
+        <archunit.version>1.5.1</archunit.version>
     </properties>
 
     <dependencyManagement>
@@ -51,6 +52,20 @@
                 <groupId>com.roomscanner.pp</groupId>
                 <artifactId>common</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+            <!-- common's test classes (shared ArchUnit layering rules), used by each service's ArchitectureTest -->
+            <dependency>
+                <groupId>com.roomscanner.pp</groupId>
+                <artifactId>common</artifactId>
+                <version>${project.version}</version>
+                <type>test-jar</type>
+                <scope>test</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.tngtech.archunit</groupId>
+                <artifactId>archunit-junit5</artifactId>
+                <version>${archunit.version}</version>
+                <scope>test</scope>
             </dependency>
             <dependency>
                 <groupId>org.springframework.cloud</groupId>
