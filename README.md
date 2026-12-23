@@ -83,6 +83,8 @@ docker compose --env-file .env -f infra/docker-compose.yml ps
 
 See [infra/README.md](infra/README.md) for credentials, resetting data and the optional local PMS broker.
 
+To run the whole portal in Docker (every service and the frontend, no IntelliJ or npm), add `--profile apps` and `--build`: see [Run everything in Docker](infra/README.md#run-everything-in-docker-profile-apps).
+
 ## Quick start: backend build
 
 ```bash

@@ -3,6 +3,8 @@ package com.roomscanner.pp.catalogue.web;
 import com.roomscanner.pp.catalogue.application.RoomService;
 import com.roomscanner.pp.catalogue.application.dto.BranchRequests;
 import com.roomscanner.pp.catalogue.application.dto.BranchResponse;
+import com.roomscanner.pp.catalogue.application.dto.RoomRequests;
+import com.roomscanner.pp.catalogue.application.dto.RoomResponse;
 import com.roomscanner.pp.common.error.ApiException;
 import com.roomscanner.pp.common.error.CommonErrorCode;
 import jakarta.validation.Valid;
@@ -20,9 +22,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * RoomController (component diagram T45): branch endpoints under {@code /branches/**}; room endpoints under
- * {@code /rooms/**} follow in #195. Every request names its country (body or {@code ?country=}), so the service
- * opens one shard only. The gateway checks the access token and sets {@code X-Provider-Id}, removing any value the
+ * RoomController (component diagram T45): branches under {@code /branches/**}, a branch's rooms under
+ * {@code /branches/{branchId}/rooms} and single rooms under {@code /rooms/**}, the paths the contract uses
+ * (PP-01). Every request names its country (body or {@code ?country=}), so the service opens one shard only. The gateway checks the access token and sets {@code X-Provider-Id}, removing any value the
  * client sends, so the provider ID never comes from the request body.
  */
 @RestController
@@ -64,6 +66,37 @@ class RoomController {
         return rooms.updateBranch(provider(providerId), country, branchId, request);
     }
 
+    @PostMapping("/branches/{branchId}/rooms")
+    @ResponseStatus(HttpStatus.CREATED)
+    RoomResponse createRoom(@RequestHeader(value = PROVIDER, required = false) String providerId,
+                            @PathVariable UUID branchId,
+                            @RequestParam(required = false) String country,
+                            @Valid @RequestBody RoomRequests.Create request) {
+        return rooms.createRoom(provider(providerId), country, branchId, request);
+    }
+
+    @GetMapping("/branches/{branchId}/rooms")
+    List<RoomResponse> listRooms(@RequestHeader(value = PROVIDER, required = false) String providerId,
+                                 @PathVariable UUID branchId,
+                                 @RequestParam(required = false) String country) {
+        return rooms.listRooms(provider(providerId), country, branchId);
+    }
+
+    @GetMapping("/rooms/{roomId}")
+    RoomResponse getRoom(@RequestHeader(value = PROVIDER, required = false) String providerId,
+                         @PathVariable UUID roomId,
+                         @RequestParam(required = false) String country) {
+        return rooms.getRoom(provider(providerId), country, roomId);
+    }
+
+    @PatchMapping("/rooms/{roomId}")
+    RoomResponse updateRoom(@RequestHeader(value = PROVIDER, required = false) String providerId,
+                            @PathVariable UUID roomId,
+                            @RequestParam(required = false) String country,
+                            @Valid @RequestBody RoomRequests.Update request) {
+        return rooms.updateRoom(provider(providerId), country, roomId, request);
+    }
+
     private static UUID provider(String header) {
         if (header != null && !header.isBlank()) {
             try {
@@ -72,6 +105,6 @@ class RoomController {
                 // falls through to 401
             }
         }
-        throw new ApiException(CommonErrorCode.UNAUTHORIZED, "Sign in to manage branches");
+        throw new ApiException(CommonErrorCode.UNAUTHORIZED, "Sign in to manage branches and rooms");
     }
 }

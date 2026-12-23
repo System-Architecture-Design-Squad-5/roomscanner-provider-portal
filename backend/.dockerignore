@@ -1,0 +1,6 @@
+# Build context for every backend image is this folder (services need the common module).
+**/target/
+**/.idea/
+**/*.iml
+**/.DS_Store
+**/*.log

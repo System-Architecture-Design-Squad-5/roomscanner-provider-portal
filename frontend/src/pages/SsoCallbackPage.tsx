@@ -1,7 +1,5 @@
-import { PagePlaceholder } from './PagePlaceholder'
+import { SsoCallback } from '@/modules/auth/SsoCallback'
 
 export function SsoCallbackPage() {
-  return (
-    <PagePlaceholder title="Signing in with Google" requirements={['PP-LOGIN']} module="auth" />
-  )
+  return <SsoCallback />
 }
