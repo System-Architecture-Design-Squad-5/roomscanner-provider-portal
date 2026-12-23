@@ -1,13 +1,13 @@
-import Button from "../button/Button";
-import useImageUploader from "./useImageUploader";
+import Button from '../button/Button'
+import useImageUploader from './useImageUploader'
 
 interface ImageUploaderProps {
-  maxImage: number;
-  maxFileSize: number;
-  onUpload: (files: File[]) => void | Promise<void>;
-  inputId?: string;
-  inputClassName?: string;
-  disabled?: boolean;
+  maxImage: number
+  maxFileSize: number
+  onUpload: (files: File[]) => void | Promise<void>
+  inputId?: string
+  inputClassName?: string
+  disabled?: boolean
 }
 
 function ImageUploader({
@@ -15,27 +15,19 @@ function ImageUploader({
   maxFileSize,
   onUpload,
   inputId,
-  inputClassName = "",
+  inputClassName = '',
   disabled = false,
 }: ImageUploaderProps) {
-
-  const {
-    images,
-    error,
-    isUploading,
-    handleFileChange,
-    removeImage,
-    handleUpload,
-  } = useImageUploader({
-    maxImage,
-    maxFileSize,
-    onUpload,
-    disabled,
-  });
+  const { images, error, isUploading, handleFileChange, removeImage, handleUpload } =
+    useImageUploader({
+      maxImage,
+      maxFileSize,
+      onUpload,
+      disabled,
+    })
 
   return (
     <div className="w-full space-y-4">
-
       {/* File Selection */}
       <input
         id={inputId}
@@ -45,17 +37,15 @@ function ImageUploader({
         multiple
         disabled={disabled || isUploading}
         onChange={(event) => {
-          handleFileChange(event.target.files);
-          event.target.value = "";
+          handleFileChange(event.target.files)
+          event.target.value = ''
         }}
       />
 
       {/* Image Previews */}
       <div className="flex flex-wrap gap-4">
-
         {images.map((image, index) => (
           <div key={image.previewUrl} className="relative">
-
             <img
               src={image.previewUrl}
               alt={`Preview ${index + 1}`}
@@ -70,10 +60,8 @@ function ImageUploader({
             >
               X
             </button>
-
           </div>
         ))}
-
       </div>
 
       {/* Image Count */}
@@ -82,11 +70,7 @@ function ImageUploader({
       </p>
 
       {/* Error Message */}
-      {error && (
-        <p className="text-sm text-red-600">
-          {error}
-        </p>
-      )}
+      {error && <p className="text-sm text-red-600">{error}</p>}
 
       {/* Upload Button */}
       <Button
@@ -94,9 +78,8 @@ function ImageUploader({
         onPress={handleUpload}
         isDisabled={disabled || isUploading || images.length === 0}
       />
-
     </div>
-  );
+  )
 }
 
-export default ImageUploader;
+export default ImageUploader

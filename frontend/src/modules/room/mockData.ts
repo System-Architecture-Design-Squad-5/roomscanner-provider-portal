@@ -25,9 +25,10 @@ export const mockRooms: Room[] = [
     description: 'A bright suite with a view of the ocean.',
     sizeSqm: 32,
     bedCount: 1,
-    images: ['https://media.istockphoto.com/id/2213411469/photo/photorealistic-3d-render-of-a-premium-hotel-bedroom.jpg?s=612x612&w=0&k=20&c=0orkasa78xjFbY-qiltD58oT6yqhCCeM632clCdpSDo=', 
-      'https://images.pexels.com/photos/34496715/pexels-photo-34496715.jpeg', 
-      'https://sunset.com/wp-content/uploads/room_Appellation-Healdsburg.jpg'
+    images: [
+      'https://media.istockphoto.com/id/2213411469/photo/photorealistic-3d-render-of-a-premium-hotel-bedroom.jpg?s=612x612&w=0&k=20&c=0orkasa78xjFbY-qiltD58oT6yqhCCeM632clCdpSDo=',
+      'https://images.pexels.com/photos/34496715/pexels-photo-34496715.jpeg',
+      'https://sunset.com/wp-content/uploads/room_Appellation-Healdsburg.jpg',
     ],
     features: ['Free WiFi', 'Kitchen'],
     premiumDiscount: 10,
@@ -51,9 +52,10 @@ export const mockRooms: Room[] = [
     description: 'A comfortable twin room overlooking the garden.',
     sizeSqm: 24,
     bedCount: 2,
-    images: ['https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTyZfmJM0GQSL2qZqku4md4j4YJAt2BtmjWI4UoBx0gg&s',
+    images: [
+      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTyZfmJM0GQSL2qZqku4md4j4YJAt2BtmjWI4UoBx0gg&s',
       'https://img.magnific.com/hinh-chup-mien-phi/noi-that-phong-khach-san-nho-voi-giuong-doi-va-phong-tam_1262-12489.jpg?semt=ais_hybrid&w=740&q=80',
-      'https://image-tc.galaxy.tf/wijpeg-6krysbyeuvzqjijxy4qpc7z71/the-londoner-bedroom-king-1_standard.jpg?crop=107%2C0%2C1707%2C1280&width=700'
+      'https://image-tc.galaxy.tf/wijpeg-6krysbyeuvzqjijxy4qpc7z71/the-londoner-bedroom-king-1_standard.jpg?crop=107%2C0%2C1707%2C1280&width=700',
     ],
     features: ['Free WiFi', 'Washing Machine'],
     premiumDiscount: 0,

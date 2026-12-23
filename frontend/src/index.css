@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 /* Base styles, following RoomScanner-v31.html (white palette). */
 @import './shared/theme/theme.css';
 

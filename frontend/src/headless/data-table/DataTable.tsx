@@ -1,23 +1,19 @@
-
-import type { ReactNode } from "react";
-import useDataTable from "./useDataTable";
-import  type {
-  DataTableColumn,
-  SortConfig,
-} from "./useDataTable"
+import type { ReactNode } from 'react'
+import useDataTable from './useDataTable'
+import type { DataTableColumn, SortConfig } from './useDataTable'
 
 interface DataTableProps<T> {
-  rows: T[];
-  columns: DataTableColumn<T>[];
-  onRowClick?: (row: T) => void;
-  isSelectable?: boolean;
-  selectedIds?: (string | number)[];
-  onSelect?: (id: string | number, isSelected: boolean) => void;
-  rowTemplate?: (row: T) => ReactNode;
-  emptyTemplate?: ReactNode;
-  cellTemplate?: (row: T, column: DataTableColumn<T>) => ReactNode;
-  initialSort?: SortConfig<T>;
-  gridColumns?: number;
+  rows: T[]
+  columns: DataTableColumn<T>[]
+  onRowClick?: (row: T) => void
+  isSelectable?: boolean
+  selectedIds?: (string | number)[]
+  onSelect?: (id: string | number, isSelected: boolean) => void
+  rowTemplate?: (row: T) => ReactNode
+  emptyTemplate?: ReactNode
+  cellTemplate?: (row: T, column: DataTableColumn<T>) => ReactNode
+  initialSort?: SortConfig<T>
+  gridColumns?: number
 }
 
 function DataTable<T extends { id: string | number }>({
@@ -33,26 +29,18 @@ function DataTable<T extends { id: string | number }>({
   initialSort,
   gridColumns,
 }: DataTableProps<T>) {
-  const {
-    sortedRows,
-    sortConfig,
-    handleSort,
-    isSelected,
-    handleSelect,
-  } = useDataTable({
+  const { sortedRows, sortConfig, handleSort, isSelected, handleSelect } = useDataTable({
     rows,
     columns,
     selectedIds,
     onSelect,
     initialSort,
-  });
+  })
 
   if (rows.length === 0) {
     return (
-      <div className="p-6 text-center text-gray-500">
-        {emptyTemplate || "No data available."}
-      </div>
-    );
+      <div className="p-6 text-center text-gray-500">{emptyTemplate || 'No data available.'}</div>
+    )
   }
 
   // Card grid layout
@@ -68,16 +56,14 @@ function DataTable<T extends { id: string | number }>({
           <div
             key={row.id}
             onClick={() => onRowClick?.(row)}
-            className={onRowClick ? "cursor-pointer" : ""}
+            className={onRowClick ? 'cursor-pointer' : ''}
           >
             {isSelectable && (
               <input
                 type="checkbox"
                 checked={isSelected(row.id)}
                 onClick={(event) => event.stopPropagation()}
-                onChange={(event) =>
-                  handleSelect(row.id, event.target.checked)
-                }
+                onChange={(event) => handleSelect(row.id, event.target.checked)}
               />
             )}
 
@@ -85,7 +71,7 @@ function DataTable<T extends { id: string | number }>({
           </div>
         ))}
       </div>
-    );
+    )
   }
 
   // Normal table layout
@@ -104,14 +90,13 @@ function DataTable<T extends { id: string | number }>({
                   onClick={() => handleSort(column.key)}
                   className={
                     column.sortable
-                      ? "font-semibold hover:text-blue-600"
-                      : "font-semibold cursor-default"
+                      ? 'font-semibold hover:text-blue-600'
+                      : 'font-semibold cursor-default'
                   }
                 >
                   {column.header}
 
-                  {sortConfig?.key === column.key &&
-                    (sortConfig.direction === "asc" ? " ↑" : " ↓")}
+                  {sortConfig?.key === column.key && (sortConfig.direction === 'asc' ? ' ↑' : ' ↓')}
                 </button>
               </th>
             ))}
@@ -123,9 +108,7 @@ function DataTable<T extends { id: string | number }>({
             <tr
               key={row.id}
               onClick={() => onRowClick?.(row)}
-              className={`border-b ${
-                onRowClick ? "cursor-pointer hover:bg-gray-50" : ""
-              }`}
+              className={`border-b ${onRowClick ? 'cursor-pointer hover:bg-gray-50' : ''}`}
             >
               {isSelectable && (
                 <td className="p-3">
@@ -133,18 +116,14 @@ function DataTable<T extends { id: string | number }>({
                     type="checkbox"
                     checked={isSelected(row.id)}
                     onClick={(event) => event.stopPropagation()}
-                    onChange={(event) =>
-                      handleSelect(row.id, event.target.checked)
-                    }
+                    onChange={(event) => handleSelect(row.id, event.target.checked)}
                   />
                 </td>
               )}
 
               {columns.map((column) => (
                 <td key={String(column.key)} className="p-3">
-                  {cellTemplate
-                    ? cellTemplate(row, column)
-                    : String(row[column.key] ?? "")}
+                  {cellTemplate ? cellTemplate(row, column) : String(row[column.key] ?? '')}
                 </td>
               ))}
             </tr>
@@ -152,7 +131,7 @@ function DataTable<T extends { id: string | number }>({
         </tbody>
       </table>
     </div>
-  );
+  )
 }
 
-export default DataTable;
+export default DataTable

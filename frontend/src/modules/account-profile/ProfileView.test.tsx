@@ -208,10 +208,11 @@ describe('logo', () => {
     await screen.findByRole('button', { name: 'Edit profile' })
 
     await chooseLogo()
-    await userEvent.click(screen.getByRole('button', { name: 'Save logo' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Upload Images' }))
 
-    expect(await screen.findByText('Logo saved.')).toBeInTheDocument()
-    expect(store.getState().profile.profile?.logoUrl).toBe('https://cdn.example.com/n.png')
+    await vi.waitFor(() =>
+      expect(store.getState().profile.profile?.logoUrl).toBe('https://cdn.example.com/n.png'),
+    )
     expect(sent(fetchMock, 'PUT')[0][1]?.body).toBeInstanceOf(FormData)
   })
 
@@ -222,9 +223,9 @@ describe('logo', () => {
     await retype('Address', 'Typed but not saved')
 
     await chooseLogo()
-    await userEvent.click(screen.getByRole('button', { name: 'Save logo' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Upload Images' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Your current logo is unchanged')
+    expect(await screen.findByText('Upload failed. Please try again.')).toBeInTheDocument()
     expect(store.getState().profile.profile?.logoUrl).toBe(provider.logoUrl)
     expect(screen.getByLabelText('Address')).toHaveValue('Typed but not saved')
   })

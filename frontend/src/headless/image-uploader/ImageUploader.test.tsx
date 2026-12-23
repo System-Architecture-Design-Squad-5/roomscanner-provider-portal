@@ -3,13 +3,18 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ImageUploader } from '.'
 
-const png = (name = 'logo.png', size = 2048) =>
+const image = (name = 'photo.png', size = 2048) =>
   new File([new Uint8Array(size)], name, { type: 'image/png' })
 
-function renderUploader(onUpload = vi.fn(() => Promise.resolve())) {
-  render(<ImageUploader label="Logo" currentImageUrl="/old.png" onUpload={onUpload} />)
+function renderUploader(onUpload = vi.fn((_files: File[]) => Promise.resolve())) {
+  render(
+    <>
+      <label htmlFor="photos">Photos</label>
+      <ImageUploader inputId="photos" maxImage={2} maxFileSize={4096} onUpload={onUpload} />
+    </>,
+  )
   const user = userEvent.setup({ applyAccept: false })
-  const choose = (file: File) => user.upload(screen.getByLabelText('Logo file'), file)
+  const choose = (...files: File[]) => user.upload(screen.getByLabelText('Photos'), files)
   return { user, choose, onUpload }
 }
 
@@ -20,65 +25,69 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 describe('ImageUploader', () => {
-  it('previews the chosen file without uploading it', async () => {
+  it('previews selected images without uploading them', async () => {
     const { choose, onUpload } = renderUploader()
 
-    await choose(png())
+    await choose(image())
 
-    expect(screen.getByRole('img')).toHaveAttribute('src', 'blob:preview')
-    expect(screen.getByText('logo.png · 2 KB')).toBeInTheDocument()
-    expect(screen.getByText('Preview only. Not saved yet.')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Preview 1' })).toHaveAttribute('src', 'blob:preview')
+    expect(screen.getByText('1 / 2 images selected')).toBeInTheDocument()
     expect(onUpload).not.toHaveBeenCalled()
   })
 
   it.each([
-    ['a wrong type', new File(['x'], 'a.gif', { type: 'image/gif' })],
-    ['a file that is too large', png('big.png', 5 * 1024 * 1024 + 1)],
-  ])('refuses %s and keeps the current image', async (_name, file) => {
+    ['a non-image file', new File(['x'], 'notes.txt', { type: 'text/plain' })],
+    ['a file that is too large', image('large.png', 4097)],
+  ])('rejects %s', async (_description, file) => {
     const { choose } = renderUploader()
 
     await choose(file)
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Choose a PNG or JPG image under 5 MB')
-    expect(screen.getByRole('img')).toHaveAttribute('src', '/old.png')
-    expect(screen.queryByRole('button', { name: 'Save image' })).not.toBeInTheDocument()
+    expect(
+      screen.getByText(/Only image files are allowed|exceeds the maximum file size/),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
   })
 
-  it('uploads and releases the preview', async () => {
+  it('limits the number of selected images', async () => {
+    const { choose } = renderUploader()
+
+    await choose(image('one.png'), image('two.png'), image('three.png'))
+
+    expect(screen.getAllByRole('img')).toHaveLength(2)
+    expect(screen.getByText('You can only upload up to 2 images.')).toBeInTheDocument()
+  })
+
+  it('uploads the selected files', async () => {
     const { user, choose, onUpload } = renderUploader()
-    const file = png()
+    const file = image()
     await choose(file)
 
-    await user.click(screen.getByRole('button', { name: 'Save image' }))
+    await user.click(screen.getByRole('button', { name: 'Upload Images' }))
 
-    expect(onUpload).toHaveBeenCalledWith(file)
-    expect(await screen.findByText('Image saved.')).toBeInTheDocument()
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview')
+    expect(onUpload).toHaveBeenCalledWith([file])
   })
 
-  it('keeps the file after a failure and retries it', async () => {
-    const onUpload = vi.fn(() => Promise.resolve())
-    onUpload.mockRejectedValueOnce(new Error('offline'))
+  it('keeps selected files after an upload failure so they can be retried', async () => {
+    const onUpload = vi
+      .fn((_files: File[]) => Promise.resolve())
+      .mockRejectedValueOnce(new Error('offline'))
     const { user, choose } = renderUploader(onUpload)
-    await choose(png())
+    await choose(image())
 
-    await user.click(screen.getByRole('button', { name: 'Save image' }))
+    await user.click(screen.getByRole('button', { name: 'Upload Images' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Upload failed')
-    expect(screen.getByRole('img')).toHaveAttribute('src', 'blob:preview')
-
-    await user.click(screen.getByRole('button', { name: 'Try again' }))
-
-    expect(await screen.findByText('Image saved.')).toBeInTheDocument()
-    expect(onUpload).toHaveBeenCalledTimes(2)
+    expect(await screen.findByText('Upload failed. Please try again.')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Preview 1' })).toBeInTheDocument()
   })
 
-  it('can cancel a selection', async () => {
+  it('removes a selected image and releases its preview URL', async () => {
     const { user, choose } = renderUploader()
-    await choose(png())
+    await choose(image())
 
-    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.click(screen.getByRole('button', { name: 'X' }))
 
-    expect(screen.getByRole('img')).toHaveAttribute('src', '/old.png')
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview')
   })
 })

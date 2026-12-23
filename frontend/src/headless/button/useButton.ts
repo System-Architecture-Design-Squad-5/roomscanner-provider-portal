@@ -1,23 +1,25 @@
-import { useState } from "react";
+import { useState } from 'react'
 
 interface UseButtonProps {
-  onPress: () => void | Promise<void>;
-  isDisabled?: boolean;
+  onPress: () => unknown | Promise<unknown>
+  isDisabled?: boolean
 }
 
 function useButton({ onPress, isDisabled = false }: UseButtonProps) {
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false)
 
   async function handlePress() {
     if (isDisabled || isLoading) {
-      return;
+      return
     }
 
     try {
-      setIsLoading(true);
-      await onPress();
+      setIsLoading(true)
+      await onPress()
+    } catch (error) {
+      console.error('Button action failed', error)
     } finally {
-      setIsLoading(false);
+      setIsLoading(false)
     }
   }
 
@@ -25,7 +27,7 @@ function useButton({ onPress, isDisabled = false }: UseButtonProps) {
     isLoading,
     isDisabled: isDisabled || isLoading,
     handlePress,
-  };
+  }
 }
 
-export default useButton;
+export default useButton

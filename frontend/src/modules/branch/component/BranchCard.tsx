@@ -23,9 +23,7 @@ function BranchCard({ branch, onViewRooms }: BranchCardProps) {
         <path d="M3 7.5 14 3l11 4.5" />
       </svg>
 
-      <h2 className="mb-2 text-[22px] font-bold tracking-[-0.8px] text-[#20262e]">
-        {branch.name}
-      </h2>
+      <h2 className="mb-2 text-[22px] font-bold tracking-[-0.8px] text-[#20262e]">{branch.name}</h2>
       <p className="mb-3 break-words text-[15px] leading-relaxed text-[#525b5b]">
         {branch.address}, {branch.city}, {getBranchCountry(branch.city)}
       </p>

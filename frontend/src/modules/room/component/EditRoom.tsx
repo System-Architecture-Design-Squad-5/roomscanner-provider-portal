@@ -1,4 +1,4 @@
-import ImageUploader from '@/headless/image-uploader/imageUploader'
+import { ImageUploader } from '@/headless/image-uploader'
 import type { RoomBranchOption, RoomFormValues } from '../model/room.types'
 
 interface EditRoomProps {
