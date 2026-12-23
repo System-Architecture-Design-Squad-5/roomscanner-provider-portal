@@ -27,7 +27,7 @@ class LoginRouting {
     /** A mismatched cache entry is rejected now and looked up again on the next attempt. */
     void invalidateCached(Target target) {
         if (target.cached()) {
-            cache.forget(target.identifier());
+            cache.forgetIfUnchanged(target.identifier(), target.location());
         }
     }
 

@@ -16,7 +16,10 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: validate
+      # Not "validate": Hibernate validates at startup on a connection without a shard, i.e. the global
+      # schema, where shard tables such as room_inventory don't exist. Flyway owns the schema; the *IT tests
+      # run real queries on each shard and catch entity/table mismatches.
+      ddl-auto: none
   data:
     redis:                                   # Cache Redis
       host: ${CACHE_REDIS_HOST:localhost}
