@@ -8,14 +8,8 @@ import com.roomscanner.pp.account.identity.PasswordHashes;
 import com.roomscanner.pp.account.login.LocalAuthentication;
 import com.roomscanner.pp.common.error.ApiException;
 import com.roomscanner.pp.common.error.CommonErrorCode;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
@@ -36,52 +30,39 @@ class SessionController {
     private final LocalAuthentication local;
     private final ProviderSessions sessions;
     private final ObjectReader loginJson;
-    private final Set<String> allowedOrigins;
+    private final SessionHttp http;
 
-    SessionController(LocalAuthentication local, ProviderSessions sessions, ObjectMapper json,
-            @Value("${pp.sessions.allowed-origins}") String configuredOrigins) {
+    SessionController(LocalAuthentication local, ProviderSessions sessions, ObjectMapper json, SessionHttp http) {
         this.local = local;
         this.sessions = sessions;
         this.loginJson = json.readerFor(JsonNode.class).with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
                 .with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY);
-        this.allowedOrigins = Arrays.stream(configuredOrigins.split(",")).map(String::strip)
-                .filter(origin -> origin.startsWith("https://") || origin.startsWith("http://"))
-                .collect(Collectors.toUnmodifiableSet());
-        if (allowedOrigins.isEmpty()) {
-            throw new IllegalStateException("Account sessions require an allowed frontend origin");
-        }
+        this.http = http;
     }
 
     @PostMapping(path = "/login", consumes = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<AccessResponse> login(@RequestHeader HttpHeaders headers, HttpServletRequest request) {
-        requireOrigin(headers);
+    ResponseEntity<SessionHttp.AccessResponse> login(@RequestHeader HttpHeaders headers, HttpServletRequest request) {
+        http.requireOrigin(headers);
         LoginInput login = readLogin(request);
         if (!(local.authenticate(login.identifier(), login.password()) instanceof LocalAuthentication.Principal principal)) {
             // An anonymous response must not disclose that an identifier belongs to a locked provider.
             throw new ApiException(CommonErrorCode.UNAUTHORIZED, "Invalid sign-in credentials.");
         }
-        return response(sessions.startLocal(principal.providerId()));
+        return http.granted(sessions.startLocal(principal.providerId()));
     }
 
     @PostMapping("/refresh")
-    ResponseEntity<AccessResponse> refresh(@RequestHeader HttpHeaders headers, HttpServletRequest request) {
-        requireOrigin(headers);
-        return response(sessions.refresh(refreshCookie(request)));
+    ResponseEntity<SessionHttp.AccessResponse> refresh(@RequestHeader HttpHeaders headers, HttpServletRequest request) {
+        http.requireOrigin(headers);
+        return http.granted(sessions.refresh(refreshCookie(request)));
     }
 
     @PostMapping("/logout")
     ResponseEntity<Void> logout(@RequestHeader HttpHeaders headers, HttpServletRequest request) {
-        requireOrigin(headers);
+        http.requireOrigin(headers);
         var expiredCookie = sessions.logout(refreshCookie(request));
         return ResponseEntity.noContent().cacheControl(CacheControl.noStore())
                 .header(HttpHeaders.SET_COOKIE, expiredCookie.toString()).build();
-    }
-
-    private void requireOrigin(HttpHeaders headers) {
-        List<String> origins = headers.getOrEmpty(HttpHeaders.ORIGIN);
-        if (origins.size() != 1 || !allowedOrigins.contains(origins.getFirst())) {
-            throw new ApiException(CommonErrorCode.FORBIDDEN, "Session request origin is not allowed.");
-        }
     }
 
     private LoginInput readLogin(HttpServletRequest request) {
@@ -125,38 +106,13 @@ class SessionController {
     }
 
     private static String refreshCookie(HttpServletRequest request) {
-        String found = null;
-        Cookie[] cookies = request.getCookies();
-        if (cookies != null) {
-            for (Cookie cookie : cookies) {
-                if (ProviderSessions.REFRESH_COOKIE.equals(cookie.getName())) {
-                    if (found != null) {
-                        return null; // Ambiguous cookie order must not select a session.
-                    }
-                    found = cookie.getValue();
-                }
-            }
-        }
-        return found;
-    }
-
-    private static ResponseEntity<AccessResponse> response(ProviderSessions.SessionGrant grant) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .header(HttpHeaders.SET_COOKIE, grant.refreshCookie().toString())
-                .body(new AccessResponse(grant.accessToken()));
+        return SessionHttp.singleCookie(request, ProviderSessions.REFRESH_COOKIE);
     }
 
     private record LoginInput(String identifier, String password) {
         @Override
         public String toString() {
             return "LoginInput[redacted]";
-        }
-    }
-
-    record AccessResponse(String accessToken) {
-        @Override
-        public String toString() {
-            return "AccessResponse[redacted]";
         }
     }
 }

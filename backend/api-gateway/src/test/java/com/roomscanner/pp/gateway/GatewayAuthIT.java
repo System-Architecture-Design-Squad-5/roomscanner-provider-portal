@@ -1,5 +1,6 @@
 package com.roomscanner.pp.gateway;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doReturn;
 
 import com.nimbusds.jose.EncryptionMethod;
@@ -9,6 +10,7 @@ import com.nimbusds.jose.crypto.DirectEncrypter;
 import com.nimbusds.jwt.EncryptedJWT;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.roomscanner.pp.gateway.auth.RevocationChecker;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
@@ -119,6 +121,29 @@ class GatewayAuthIT extends GatewayTestSupport {
         client.post().uri("/auth/login").exchange().expectStatus().isOk();
         client.post().uri("/auth/refresh").exchange().expectStatus().isOk();
         client.post().uri("/auth/logout").exchange().expectStatus().isNoContent();
+    }
+
+    @Test
+    void googleSignInIsPublicAndSharesTheLoginIpLimit() {
+        for (String path : new String[] {"/auth/sso/start", "/auth/sso", "/auth/sso/register"}) {
+            client.post().uri(path).exchange().expectStatus().isOk();
+        }
+        for (int i = 0; i < 17; i++) {
+            client.post().uri("/auth/login").exchange().expectStatus().isOk();
+        }
+        client.post().uri("/auth/sso/start").exchange().expectStatus().isEqualTo(429)
+                .expectHeader().exists(HttpHeaders.RETRY_AFTER);
+    }
+
+    @Test
+    void failingGoogleSignInDoesNotStopLocalLogin() {
+        SSO_STATUS.set(503);
+        for (int i = 0; i < 10; i++) {
+            client.post().uri("/auth/sso").exchange().expectStatus().isEqualTo(503);
+        }
+        assertThat(circuitBreakers.getCircuitBreakerRegistry().circuitBreaker("sso").getState())
+                .isEqualTo(CircuitBreaker.State.OPEN);
+        client.post().uri("/auth/login").exchange().expectStatus().isOk();
     }
 
     @Test

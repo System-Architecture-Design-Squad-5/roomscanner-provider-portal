@@ -48,6 +48,23 @@ spring:
                     fallbackUri: forward:/fallback/unavailable
                     statusCodes: [500, 502, 503, 504]   # 401 wrong password is NOT a failure
 
+            - id: account-sso                      # Google sign-in: shares the 20 / 60 s per IP of login
+              uri: lb://account-service
+              predicates:
+                - Path=/auth/sso/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@loginIpKeyResolver}"
+                    rate-limiter: "#{@slidingWindowRateLimiter}"
+                    sliding-window-rate-limiter.limit: 20
+                    sliding-window-rate-limiter.window: 60s
+                - name: CircuitBreaker             # its own breaker: a Google outage must not stop local login
+                  args:
+                    name: sso
+                    fallbackUri: forward:/fallback/unavailable
+                    statusCodes: [500, 502, 503, 504]
+
             - id: account-activation               # confirm/resend: 10 / 60 s per IP
               uri: lb://account-service
               predicates:
@@ -132,7 +149,7 @@ pp:
 resilience4j:
   circuitbreaker:
     instances:
-      login:
+      login: &auth-breaker
         sliding-window-type: COUNT_BASED
         sliding-window-size: 10
         minimum-number-of-calls: 10
@@ -140,10 +157,13 @@ resilience4j:
         wait-duration-in-open-state: 30s
         permitted-number-of-calls-in-half-open-state: 3
         automatic-transition-from-open-to-half-open-enabled: true
+      sso: *auth-breaker
   timelimiter:
     instances:
       login:
         timeout-duration: 5s
+      sso:
+        timeout-duration: 15s                        # account-service waits for Google here
 
 eureka:
   client:
