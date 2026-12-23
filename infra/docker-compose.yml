@@ -3,11 +3,49 @@
 # Run from the repo root:
 #   docker compose --env-file .env -f infra/docker-compose.yml up -d
 #   docker compose --env-file .env -f infra/docker-compose.yml --profile pms up -d   # + local Shared PMS broker
+#   docker compose --env-file .env -f infra/docker-compose.yml --profile apps up -d --build   # + every service and the frontend
+#
+# Without --profile apps only the datastores start, and you run the services from IntelliJ.
 #
 # Production differences (Machines 1-5): Kafka uses SASL_SSL + SCRAM-SHA-512 + ACLs,
 # S3 + CDN replaces the S3 mock, a transactional email API replaces Mailpit.
 
 name: ${COMPOSE_PROJECT_NAME:-pp}
+
+# ---------------------------------------------------------------------------
+# Shared settings for the application containers (profile "apps").
+# Containers reach each other by service name (postgres, kafka:29092, ...), so these
+# override the localhost values that .env holds for running the services from IntelliJ.
+# Each service gets only the settings it uses: no service sees another service's passwords.
+# ---------------------------------------------------------------------------
+x-app: &app
+  profiles: ["apps"]
+  restart: unless-stopped
+
+x-eureka-env: &eureka-env
+  EUREKA_HOST: discovery-server
+  EUREKA_PORT: "8761"
+  EUREKA_USER: ${EUREKA_USER:-eureka}
+  EUREKA_PASSWORD: ${EUREKA_PASSWORD:?set in .env}
+
+x-kafka-env: &kafka-env
+  KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+  KAFKA_SECURITY_PROTOCOL: PLAINTEXT
+
+x-cache-redis-env: &cache-redis-env
+  CACHE_REDIS_HOST: cache-redis
+  CACHE_REDIS_PORT: "6380"
+
+# Datastores and Eureka every backend service waits for before it starts.
+x-service-deps: &service-deps
+  postgres:
+    condition: service_healthy
+  cache-redis:
+    condition: service_healthy
+  kafka-init:
+    condition: service_completed_successfully
+  discovery-server:
+    condition: service_healthy
 
 services:
   # ---------------------------------------------------------------------------
@@ -168,7 +206,7 @@ services:
   # Email Provider stand-in: catches activation emails (UI on :8025)
   # ---------------------------------------------------------------------------
   mailpit:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.34.1
     restart: unless-stopped
     ports:
       - "${MAILPIT_SMTP_PORT:-1025}:1025"
@@ -222,6 +260,163 @@ services:
     volumes:
       - ./kafka:/scripts:ro
     restart: "no"
+
+  # ===========================================================================
+  # Application containers (profile "apps"). Images are built from the Dockerfiles in
+  # backend/<service>/ and frontend/. Only the gateway, Eureka and the frontend publish
+  # host ports; the services are reached through the gateway, as in production.
+  # ===========================================================================
+  discovery-server:
+    <<: *app
+    build:
+      context: ../backend
+      dockerfile: discovery-server/Dockerfile
+    image: pp/discovery-server:local
+    ports:
+      - "${EUREKA_PORT:-8761}:8761"
+    environment:
+      EUREKA_USER: ${EUREKA_USER:-eureka}
+      EUREKA_PASSWORD: ${EUREKA_PASSWORD:?set in .env}
+
+  api-gateway:
+    <<: *app
+    build:
+      context: ../backend
+      dockerfile: api-gateway/Dockerfile
+    image: pp/api-gateway:local
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    depends_on:
+      auth-redis:
+        condition: service_healthy
+      cache-redis:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    environment:
+      <<: [*eureka-env, *cache-redis-env]
+      CACHE_REDIS_GATEWAY_PASSWORD: ${CACHE_REDIS_GATEWAY_PASSWORD:?set in .env}
+      AUTH_REDIS_HOST: auth-redis
+      AUTH_REDIS_PORT: "6379"
+      AUTH_REDIS_GATEWAY_PASSWORD: ${AUTH_REDIS_GATEWAY_PASSWORD:?set in .env}
+      GATEWAY_ALLOWED_ORIGINS: ${GATEWAY_ALLOWED_ORIGINS:-http://localhost:5173}
+      GATEWAY_AUTH_ENABLED: ${GATEWAY_AUTH_ENABLED:-false}
+      JWE_ENCRYPTION_KEY: ${JWE_ENCRYPTION_KEY:-}
+
+  account-service:
+    <<: *app
+    build:
+      context: ../backend
+      dockerfile: account-service/Dockerfile
+    image: pp/account-service:local
+    depends_on:
+      <<: *service-deps
+      auth-redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    environment:
+      <<: [*eureka-env, *kafka-env]
+      ACCOUNT_DB_URL: jdbc:postgresql://postgres:5432/account_db
+      ACCOUNT_DB_USER: ${ACCOUNT_DB_USER:-account_svc}
+      ACCOUNT_DB_PASSWORD: ${ACCOUNT_DB_PASSWORD:?set in .env}
+      AUTH_REDIS_HOST: auth-redis
+      AUTH_REDIS_PORT: "6379"
+      AUTH_REDIS_ACCOUNT_PASSWORD: ${AUTH_REDIS_ACCOUNT_PASSWORD:?set in .env}
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+      MAIL_FROM: ${MAIL_FROM:-no-reply@pp.roomscanner.local}
+      ACTIVATION_FRONTEND_ORIGIN: ${ACTIVATION_FRONTEND_ORIGIN:-http://localhost:5173}
+
+  catalogue-search-service:
+    <<: *app
+    build:
+      context: ../backend
+      dockerfile: catalogue-search-service/Dockerfile
+    image: pp/catalogue-search-service:local
+    depends_on: *service-deps
+    environment:
+      <<: [*eureka-env, *kafka-env, *cache-redis-env]
+      CATALOGUE_DB_URL: jdbc:postgresql://postgres:5432/catalogue_db
+      CATALOGUE_DB_USER: ${CATALOGUE_DB_USER:-catalogue_svc}
+      CATALOGUE_DB_PASSWORD: ${CATALOGUE_DB_PASSWORD:?set in .env}
+      CACHE_REDIS_CATALOGUE_PASSWORD: ${CACHE_REDIS_CATALOGUE_PASSWORD:?set in .env}
+
+  # Two instances, like the booking failover demo (the gateway load-balances through Eureka).
+  booking-payment-service:
+    <<: *app
+    build:
+      context: ../backend
+      dockerfile: booking-payment-service/Dockerfile
+    image: pp/booking-payment-service:local
+    deploy:
+      replicas: 2
+    depends_on: *service-deps
+    environment:
+      <<: [*eureka-env, *kafka-env, *cache-redis-env]
+      BOOKING_DB_URL: jdbc:postgresql://postgres:5432/booking_db
+      BOOKING_DB_USER: ${BOOKING_DB_USER:-booking_svc}
+      BOOKING_DB_PASSWORD: ${BOOKING_DB_PASSWORD:?set in .env}
+      CACHE_REDIS_BOOKING_PASSWORD: ${CACHE_REDIS_BOOKING_PASSWORD:?set in .env}
+
+  pricing-discount-service:
+    <<: *app
+    build:
+      context: ../backend
+      dockerfile: pricing-discount-service/Dockerfile
+    image: pp/pricing-discount-service:local
+    depends_on: *service-deps
+    environment:
+      <<: [*eureka-env, *kafka-env, *cache-redis-env]
+      PRICING_DB_URL: jdbc:postgresql://postgres:5432/pricing_db
+      PRICING_DB_USER: ${PRICING_DB_USER:-pricing_svc}
+      PRICING_DB_PASSWORD: ${PRICING_DB_PASSWORD:?set in .env}
+      CACHE_REDIS_PRICING_PASSWORD: ${CACHE_REDIS_PRICING_PASSWORD:?set in .env}
+
+  event-notification-service:
+    <<: *app
+    build:
+      context: ../backend
+      dockerfile: event-notification-service/Dockerfile
+    image: pp/event-notification-service:local
+    depends_on: *service-deps
+    environment:
+      <<: [*eureka-env, *kafka-env, *cache-redis-env]
+      EVENT_DB_URL: jdbc:postgresql://postgres:5432/event_db
+      EVENT_DB_USER: ${EVENT_DB_USER:-event_svc}
+      EVENT_DB_PASSWORD: ${EVENT_DB_PASSWORD:?set in .env}
+      CACHE_REDIS_EVENT_PASSWORD: ${CACHE_REDIS_EVENT_PASSWORD:?set in .env}
+
+  pms-subscription-service:
+    <<: *app
+    build:
+      context: ../backend
+      dockerfile: pms-subscription-service/Dockerfile
+    image: pp/pms-subscription-service:local
+    depends_on: *service-deps
+    environment:
+      <<: [*eureka-env, *kafka-env, *cache-redis-env]
+      PMS_DB_URL: jdbc:postgresql://postgres:5432/pms_db
+      PMS_DB_USER: ${PMS_DB_USER:-pms_svc}
+      PMS_DB_PASSWORD: ${PMS_DB_PASSWORD:?set in .env}
+      CACHE_REDIS_PMS_PASSWORD: ${CACHE_REDIS_PMS_PASSWORD:?set in .env}
+      PMS_KAFKA_BOOTSTRAP_SERVERS: pms-kafka:29094   # used only once pp.kafka.pms.enabled is true
+
+  # VITE_* values are built into the JavaScript the browser runs, so they are the URLs
+  # the browser uses (localhost), not container names.
+  frontend:
+    <<: *app
+    build:
+      context: ../frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080}
+        VITE_CDN_BASE_URL: ${VITE_CDN_BASE_URL:-http://localhost:9000/pp-images}
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
+    image: pp/frontend:local
+    ports:
+      - "${FRONTEND_PORT:-5173}:8080"
+    depends_on:
+      - api-gateway
 
 volumes:
   postgres-data:
