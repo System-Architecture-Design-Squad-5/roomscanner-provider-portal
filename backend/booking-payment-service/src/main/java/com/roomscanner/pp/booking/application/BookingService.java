@@ -2,7 +2,9 @@ package com.roomscanner.pp.booking.application;
 
 import com.roomscanner.pp.booking.application.dto.BookingCommands;
 import com.roomscanner.pp.booking.application.dto.QuoteHolds;
+import com.roomscanner.pp.booking.domain.ActorType;
 import com.roomscanner.pp.booking.domain.Booking;
+import com.roomscanner.pp.booking.domain.BookingStatusHistory;
 import com.roomscanner.pp.booking.domain.BranchInfo;
 import com.roomscanner.pp.booking.domain.CustomerBookingIndex;
 import com.roomscanner.pp.booking.domain.Payment;
@@ -11,6 +13,7 @@ import com.roomscanner.pp.booking.domain.Quote;
 import com.roomscanner.pp.booking.domain.QuoteStatus;
 import com.roomscanner.pp.booking.domain.RoomInventory;
 import com.roomscanner.pp.booking.repository.BookingRepository;
+import com.roomscanner.pp.booking.repository.BookingStatusHistoryRepository;
 import com.roomscanner.pp.booking.repository.BranchInfoRepository;
 import com.roomscanner.pp.booking.repository.CustomerBookingIndexRepository;
 import com.roomscanner.pp.booking.repository.PaymentBindingRepository;
@@ -23,6 +26,7 @@ import com.roomscanner.pp.common.error.CommonErrorCode;
 import com.roomscanner.pp.common.error.ErrorDetail;
 import com.roomscanner.pp.common.money.Money;
 import com.roomscanner.pp.common.sharding.ShardContext;
+import com.roomscanner.pp.common.types.BookingStatus;
 import com.roomscanner.pp.common.types.PaymentGateway;
 import com.roomscanner.pp.common.types.PaymentMode;
 import com.roomscanner.pp.common.types.PaymentState;
@@ -80,6 +84,7 @@ public class BookingService {
     private final PaymentRepository payments;
     private final PaymentBindingRepository bindings;
     private final CustomerBookingIndexRepository customerIndex;
+    private final BookingStatusHistoryRepository history;
     private final TransactionTemplate tx;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
@@ -88,7 +93,8 @@ public class BookingService {
     public BookingService(QuoteHoldService holds, QuoteRepository quotes, RoomInventoryRepository rooms,
                           RoomNightInventoryRepository nights, BranchInfoRepository branches,
                           BookingRepository bookings, PaymentRepository payments, PaymentBindingRepository bindings,
-                          CustomerBookingIndexRepository customerIndex, TransactionTemplate tx, Clock clock) {
+                          CustomerBookingIndexRepository customerIndex, BookingStatusHistoryRepository history,
+                          TransactionTemplate tx, Clock clock) {
         this.holds = holds;
         this.quotes = quotes;
         this.rooms = rooms;
@@ -98,6 +104,7 @@ public class BookingService {
         this.payments = payments;
         this.bindings = bindings;
         this.customerIndex = customerIndex;
+        this.history = history;
         this.tx = tx;
         this.clock = clock;
     }
@@ -156,6 +163,8 @@ public class BookingService {
                 quote.getQuoteId(), quote.getCountry(), customer.email(), customer.phone(),
                 customer.countryOfResidence(), membership.tier(), membership.status(), membership.validUntil(),
                 blankToNull(request.specialRequest()), now));
+        history.save(new BookingStatusHistory(booking.getBookingId(), BookingStatus.PENDING_APPROVAL,
+                ActorType.CUSTOMER, null, now));
         payments.save(Payment.received(quote.getQuoteId(), quote.getCountry(), payment.gateway(), payment.orderId(),
                 payment.paymentReference(), payment.chargeReference(), paid.amountMinor(), payment.paidAt(),
                 payment.mode() == PaymentMode.ESCROW));

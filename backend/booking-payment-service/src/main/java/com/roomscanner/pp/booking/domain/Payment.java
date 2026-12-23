@@ -77,6 +77,23 @@ public class Payment {
         return payment;
     }
 
+    /** Approval: escrowed money waits for the transfer to the provider (PP-05 step 3, #207). */
+    public void approved() {
+        if (escrowStatus == EscrowReleaseStatus.HELD) {
+            escrowStatus = EscrowReleaseStatus.RELEASE_PENDING;
+        }
+    }
+
+    /**
+     * Cancellation: real money must go back to the customer (D-08), so the return is pending until the refund or
+     * payout task (#243) records its outcome. A simulated payment has nothing to return.
+     */
+    public void cancelled() {
+        if (gateway != PaymentGateway.NONE) {
+            returnPaymentStatus = ReturnPaymentStatus.PENDING;
+        }
+    }
+
     public UUID getQuoteId() {
         return quoteId;
     }

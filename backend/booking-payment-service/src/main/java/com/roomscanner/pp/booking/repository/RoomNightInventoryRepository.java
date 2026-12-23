@@ -47,4 +47,12 @@ public interface RoomNightInventoryRepository extends JpaRepository<RoomNightInv
             where n.roomId = :roomId and n.stayDate >= :from and n.stayDate < :to""")
     int moveHeldToReserved(@Param("roomId") UUID roomId, @Param("from") LocalDate from, @Param("to") LocalDate to,
                            @Param("quantity") int quantity);
+
+    /** Gives back {@code quantity} reserved rooms on every night in {@code [from, to)} (a cancellation, D-08). */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            update RoomNightInventory n set n.reservedQuantity = n.reservedQuantity - :quantity
+            where n.roomId = :roomId and n.stayDate >= :from and n.stayDate < :to""")
+    int releaseReserved(@Param("roomId") UUID roomId, @Param("from") LocalDate from, @Param("to") LocalDate to,
+                        @Param("quantity") int quantity);
 }
