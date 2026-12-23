@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { branchService } from '@/modules/branch/service/branchService'
+import { mockRoomBranches, mockRooms } from '../mockData'
 import { roomService } from '../service/roomService'
 import type { Room, RoomBranchOption, RoomDialog, RoomFormValues } from '../model/room.types'
+
+const USE_MOCK_DATA = true
 
 const newRoomDraft: RoomFormValues = {
   name: '',
@@ -38,8 +41,10 @@ function getFormValues(room: Room): RoomFormValues {
 }
 
 function useRooms() {
-  const [rooms, setRooms] = useState<Room[]>([])
-  const [roomBranches, setRoomBranches] = useState<RoomBranchOption[]>([])
+  const [rooms, setRooms] = useState<Room[]>(USE_MOCK_DATA ? mockRooms : [])
+  const [roomBranches, setRoomBranches] = useState<RoomBranchOption[]>(
+    USE_MOCK_DATA ? mockRoomBranches : [],
+  )
   const [dialog, setDialog] = useState<RoomDialog>(null)
   const [draft, setDraft] = useState<RoomFormValues | null>(null)
   const [formError, setFormError] = useState('')
@@ -47,6 +52,8 @@ function useRooms() {
   const [clearPhotos, setClearPhotos] = useState(false)
 
   useEffect(() => {
+    if (USE_MOCK_DATA) return
+
     let cancelled = false
 
     async function loadRooms() {
@@ -227,6 +234,22 @@ function useRooms() {
         return
       }
 
+      if (USE_MOCK_DATA) {
+        const room: Room = {
+          ...draft,
+          id: crypto.randomUUID(),
+          branchId: branch.branchId,
+          country: branch.country,
+          providerName: branch.providerName,
+          location: branch.location,
+          available: draft.quantity,
+          relatedBookings: [],
+        }
+        setRooms((current) => [...current, room])
+        closeModal()
+        return
+      }
+
       try {
         const room = await roomService.create(branch, draft)
         setRooms((current) => [
@@ -250,6 +273,26 @@ function useRooms() {
       const branch = roomBranches.find((item) => item.branchId === room.branchId)
       if (!branch) {
         setFormError('Could not find the branch for this room.')
+        return
+      }
+
+      if (USE_MOCK_DATA) {
+        setRooms((current) =>
+          current.map((item) =>
+            item.id === room.id
+              ? {
+                  ...item,
+                  ...draft,
+                  branchId: branch.branchId,
+                  country: branch.country,
+                  images: clearPhotos ? [] : draft.images,
+                  relatedBookings: room.relatedBookings,
+                  available: draft.quantity - reservedQuantity,
+                }
+              : item,
+          ),
+        )
+        closeModal()
         return
       }
 

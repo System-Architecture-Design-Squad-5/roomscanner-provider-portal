@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { mockBranches } from '../mockData'
 import { branchService } from '../service/branchService'
 import type { BranchCountry } from '../model/branch.types'
 import type { Branch, BranchFormValues } from '../model/branch.types'
@@ -8,6 +9,8 @@ const emptyDraft: BranchFormValues = {
   address: '',
   city: 'Da Nang',
 }
+
+const USE_MOCK_DATA = true
 
 export const branchCities = ['Da Nang', 'Hoi An', 'Singapore']
 
@@ -24,13 +27,15 @@ function getBranchCountryCode(city: string): BranchCountry | null {
 }
 
 function useBranches() {
-  const [branches, setBranches] = useState<Branch[]>([])
+  const [branches, setBranches] = useState<Branch[]>(USE_MOCK_DATA ? mockBranches : [])
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [draft, setDraft] = useState<BranchFormValues>(emptyDraft)
   const [formError, setFormError] = useState('')
   const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
+    if (USE_MOCK_DATA) return
+
     let cancelled = false
 
     async function loadBranches() {
@@ -102,6 +107,19 @@ function useBranches() {
     const country = getBranchCountryCode(draft.city)
     if (!country) {
       setFormError('Choose a city in Vietnam or Singapore.')
+      return
+    }
+
+    if (USE_MOCK_DATA) {
+      const branch: Branch = {
+        id: crypto.randomUUID(),
+        name: draft.name.trim(),
+        address: draft.address.trim(),
+        city: draft.city,
+        country,
+      }
+      setBranches((current) => [...current, branch])
+      closeForm()
       return
     }
 
