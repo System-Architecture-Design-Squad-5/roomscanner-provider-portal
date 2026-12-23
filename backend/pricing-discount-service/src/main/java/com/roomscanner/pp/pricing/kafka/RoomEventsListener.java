@@ -21,8 +21,9 @@ import org.springframework.stereotype.Component;
 public class RoomEventsListener {
 
     public static final String TOPIC = "pp.room.events.v1";
-    /** Proposed internal event types; catalogue-search-service owns the list. */
-    static final TopicRule RULE = TopicRule.events(TOPIC, "PP", "ROOM_CREATED", "ROOM_UPDATED", "ROOM_ARCHIVED");
+    /** Event types catalogue-search-service publishes on this topic (component diagram T45). */
+    static final TopicRule RULE = TopicRule.events(TOPIC, "PP",
+            "BRANCH_CREATED", "BRANCH_UPDATED", "BRANCH_ARCHIVED", "ROOM_CREATED", "ROOM_UPDATED", "ROOM_ARCHIVED");
 
     private static final Logger log = LoggerFactory.getLogger(RoomEventsListener.class);
 
