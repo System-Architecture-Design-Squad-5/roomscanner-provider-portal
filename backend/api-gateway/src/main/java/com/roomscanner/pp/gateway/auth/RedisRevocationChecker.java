@@ -1,5 +1,6 @@
 package com.roomscanner.pp.gateway.auth;
 
+import java.time.Duration;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
@@ -35,7 +36,7 @@ public class RedisRevocationChecker implements RevocationChecker, DisposableBean
 
     @Override
     public Mono<Boolean> isRevoked(String tokenId) {
-        return redis.hasKey(PREFIX + tokenId);
+        return redis.hasKey(PREFIX + tokenId).timeout(Duration.ofSeconds(1));
     }
 
     @Override

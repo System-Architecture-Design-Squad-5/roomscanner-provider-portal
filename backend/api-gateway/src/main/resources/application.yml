@@ -117,6 +117,7 @@ pp:
         - /auth/login
         - /auth/register
         - /auth/refresh
+        - /auth/logout             # Account service authenticates the refresh cookie and checks Origin.
         - /auth/activate/confirm
         - /auth/activate/resend
         - /auth/sso/**

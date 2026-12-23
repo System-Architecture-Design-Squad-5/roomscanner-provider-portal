@@ -35,10 +35,16 @@ spring:
     redis:                                   # Auth Redis: revocation, refresh sessions, lockout, shard directory
       host: ${AUTH_REDIS_HOST:localhost}
       port: ${AUTH_REDIS_PORT:6379}
+      connect-timeout: 1s
+      timeout: 1s
       username: account-service
       password: ${AUTH_REDIS_ACCOUNT_PASSWORD}
 
 pp:
+  sessions:
+    enabled: ${ACCOUNT_SESSIONS_ENABLED:false}
+    encryption-key: ${JWE_ENCRYPTION_KEY:}
+    allowed-origins: ${GATEWAY_ALLOWED_ORIGINS:http://localhost:5173}
   activation:
     frontend-origin: ${ACTIVATION_FRONTEND_ORIGIN:http://localhost:5173}
     mail-from: ${MAIL_FROM:no-reply@pp.roomscanner.local}
