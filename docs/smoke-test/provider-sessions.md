@@ -26,6 +26,18 @@ From `backend/` with JDK 21 and Docker:
 - `SessionLifecycleIT` uses PostgreSQL and Auth Redis under the deployment ACL. It checks local sign-in before and after activation, lockout rejection, cookie attributes, refresh and logout, replay, expiry, origin enforcement, and concurrent rotation/logout. It also exercises the Google session handoff with a controlled verified-identity fixture, not against Google.
 - `GatewayAuthIT` checks protected-route denial for expired and revoked tokens, controlled failure on unavailable revocation state, and routing of cookie-authenticated session endpoints.
 
+## Check a real gateway
+
+With the gateway and account-service running and a disposable local provider already activated, run from the repo root:
+
+```sh
+python3 docs/smoke-test/tools/provider-sessions.py \
+  --gateway http://localhost:8080 --origin http://localhost:5173 \
+  --email disposable-provider@example.com --phone +6501234567
+```
+
+The probe prompts for the disposable password. Use the deployed HTTPS origins when checking staging or the target deployment. HTTP is only accepted on loopback. The probe checks that email and phone reach the same provider on `/accounts/ping`, then checks that refresh and logout revoke access and reject the old refresh cookie. It prints only pass/fail, not provider IDs or credentials. It checks the cookie attributes and sends the cookie directly, so still verify browser storage, the real Google path, and independent access-token expiry separately.
+
 ## Browser integration handoff (#191/#192)
 
 The frontend from PR #334 already sends `{identifier,password}`, uses `credentials: include`, and keeps its access token in memory. It also requires `GET /accounts/me` after login and silent refresh; if that read fails, the UI clears the token and treats the session as failed. Coordinate that minimal authenticated read with #192 before counting a browser sign-in walkthrough as passing. A `200` from `/auth/login` alone is not enough.
