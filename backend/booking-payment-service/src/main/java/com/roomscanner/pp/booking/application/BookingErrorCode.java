@@ -22,7 +22,9 @@ public enum BookingErrorCode implements ErrorCode {
     /** The gateway payment or charge already paid for another quote. */
     PAYMENT_ALREADY_BOUND(409),
     /** The payment amount or currency isn't the quote's total. */
-    PAYMENT_AMOUNT_MISMATCH(422);
+    PAYMENT_AMOUNT_MISMATCH(422),
+    /** Too late to cancel (D-08): the customer from check-in day, the receptionist from checkout day. */
+    CANCELLATION_WINDOW_CLOSED(409);
 
     private final int httpStatus;
 

@@ -98,6 +98,29 @@ public class Booking {
         return booking;
     }
 
+    /** The receptionist approved it: {@code PENDING_APPROVAL → CONFIRMED}. */
+    public void confirm(Instant now) {
+        moveTo(BookingStatus.CONFIRMED, BookingStatus.PENDING_APPROVAL, now);
+    }
+
+    /** Cancelled by the customer or the receptionist (D-08): {@code PENDING_APPROVAL or CONFIRMED → CANCELLED}. */
+    public void cancel(Instant now) {
+        moveTo(BookingStatus.CANCELLED, null, now);
+    }
+
+    /** Whether it can still be approved or cancelled: {@code CANCELLED} and {@code COMPLETED} are final. */
+    public boolean isOpen() {
+        return status == BookingStatus.PENDING_APPROVAL || status == BookingStatus.CONFIRMED;
+    }
+
+    private void moveTo(BookingStatus to, BookingStatus onlyFrom, Instant now) {
+        if (!isOpen() || (onlyFrom != null && status != onlyFrom)) {
+            throw new IllegalStateException("A " + status + " booking can't become " + to);
+        }
+        status = to;
+        updatedAt = now;
+    }
+
     public UUID getBookingId() {
         return bookingId;
     }
