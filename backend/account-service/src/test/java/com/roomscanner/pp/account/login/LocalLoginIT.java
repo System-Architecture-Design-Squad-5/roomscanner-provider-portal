@@ -237,6 +237,23 @@ class LocalLoginIT {
     }
 
     @Test
+    void rejectingAnOldRouteDoesNotEvictAConcurrentRefill() {
+        String email = "login-refill@example.com";
+        String key = "shard:email:" + email;
+        var pending = register(email, "+6501234579", PASSWORD);
+        redis.opsForValue().set(key, pending.providerId() + ":" + (1 - pending.shardNo()));
+        var stale = routing.resolve(email).orElseThrow();
+        assertThat(stale.cached()).isTrue();
+
+        String fresh = pending.providerId() + ":" + pending.shardNo();
+        redis.opsForValue().set(key, fresh, Duration.ofMinutes(5));
+        routing.invalidateCached(stale);
+
+        assertThat(redis.opsForValue().get(key)).isEqualTo(fresh);
+        assertThat(redis.getExpire(key, TimeUnit.SECONDS)).isBetween(1L, 300L);
+    }
+
+    @Test
     void cachedAccountMustStillOwnTheSuppliedIdentifier() {
         String email = "login-owner@example.com";
         String key = "shard:email:" + email;
