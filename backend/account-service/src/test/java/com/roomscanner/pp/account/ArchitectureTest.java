@@ -9,14 +9,22 @@ import com.tngtech.archunit.lang.ArchRule;
 /**
  * Runs the shared layering rules (common's LayeringRules) on this service's production code (#307).
  *
- * <p>CONTROLLERS_IN_WEB is skipped for now: account-service still groups code by feature (registration/,
- * activation/). #327 moves it into layer packages and turns the rule back on.
+ * <p>One exception: {@code RegistrationController} is still in the {@code registration} feature package, so it is
+ * exempt from the controller-package rule by name. Every other controller is checked. #327 moves it to {@code web}
+ * and removes the exception.
  */
 @AnalyzeClasses(packages = "com.roomscanner.pp.account", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
 
     @ArchTest
     static final ArchRule LAYERS = LayeringRules.LAYERS;
+
+    @ArchTest
+    static final ArchRule CONTROLLERS_IN_WEB =
+            LayeringRules.controllersInWebExcept("com.roomscanner.pp.account.registration.RegistrationController");
+
+    @ArchTest
+    static final ArchRule CONTROLLERS_DONT_USE_REPOSITORIES = LayeringRules.CONTROLLERS_DONT_USE_REPOSITORIES;
 
     @ArchTest
     static final ArchRule KAFKA_LISTENERS_IN_KAFKA = LayeringRules.KAFKA_LISTENERS_IN_KAFKA;

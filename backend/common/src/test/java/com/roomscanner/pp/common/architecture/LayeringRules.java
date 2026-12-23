@@ -1,11 +1,21 @@
 package com.roomscanner.pp.common.architecture;
 
+import static com.tngtech.archunit.base.DescribedPredicate.not;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableTo;
+import static com.tngtech.archunit.core.domain.properties.CanBeAnnotated.Predicates.metaAnnotatedWith;
+import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.nameMatching;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
+import java.util.Arrays;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * The layering every Provider service follows (report §4, BE-S01, BE-M02, BE-M05): interface → application →
@@ -20,7 +30,11 @@ import com.tngtech.archunit.lang.ArchRule;
  *   <li>{@code repository}: data access (Spring Data repositories)</li>
  *   <li>{@code domain}: entities and value types</li>
  * </ul>
- * A layer a service doesn't have yet is skipped.
+ * A layer a service doesn't have yet is skipped. {@link #LAYERS} only sees code inside these packages, so
+ * {@link #CONTROLLERS_DONT_USE_REPOSITORIES} checks controllers wherever they are (e.g. in a feature package).
+ *
+ * <p>A service that runs the rules one by one instead of {@code ArchTests.in(LayeringRules.class)} must add each
+ * new rule here to its own {@code ArchitectureTest} too.
  */
 public final class LayeringRules {
 
@@ -30,6 +44,16 @@ public final class LayeringRules {
     private static final String INTEGRATION = "..integration..";
     private static final String REPOSITORY = "..repository..";
     private static final String DOMAIN = "..domain..";
+
+    /** {@code @RestController} and {@code @Controller} classes (a REST controller is also a controller). */
+    private static final DescribedPredicate<JavaClass> CONTROLLERS =
+            metaAnnotatedWith("org.springframework.stereotype.Controller").forSubtype();
+
+    /** Spring Data repositories and {@code @Repository} classes. */
+    private static final DescribedPredicate<JavaClass> REPOSITORIES =
+            assignableTo("org.springframework.data.repository.Repository")
+                    .or(metaAnnotatedWith("org.springframework.stereotype.Repository").forSubtype())
+                    .as("are repositories");
 
     private LayeringRules() {
     }
@@ -52,17 +76,27 @@ public final class LayeringRules {
                     + "and adapters; entities stay behind DTOs (BE-M02, BE-M05)");
 
     @ArchTest
-    public static final ArchRule CONTROLLERS_IN_WEB = classes()
-            .that().areAnnotatedWith("org.springframework.web.bind.annotation.RestController")
-            .or().areAnnotatedWith("org.springframework.stereotype.Controller")
-            .should().resideInAPackage(WEB)
+    public static final ArchRule CONTROLLERS_IN_WEB = controllersInWebExcept();
+
+    @ArchTest
+    public static final ArchRule CONTROLLERS_DONT_USE_REPOSITORIES = noClasses()
+            .that(CONTROLLERS.as("are controllers"))
+            .should().dependOnClassesThat(REPOSITORIES)
             .allowEmptyShould(true)
-            .because("REST endpoints are the interface layer");
+            .because("controllers go through an application service, in every package (BE-M02)");
 
     @ArchTest
     public static final ArchRule KAFKA_LISTENERS_IN_KAFKA = methods()
             .that().areAnnotatedWith("org.springframework.kafka.annotation.KafkaListener")
             .should().beDeclaredInClassesThat().resideInAPackage(KAFKA)
+            .allowEmptyShould(true)
+            .because("Kafka listeners are the interface layer");
+
+    /** {@code @KafkaListener} on a class (with {@code @KafkaHandler} methods), which the method rule can't see. */
+    @ArchTest
+    public static final ArchRule KAFKA_LISTENER_CLASSES_IN_KAFKA = classes()
+            .that().areAnnotatedWith("org.springframework.kafka.annotation.KafkaListener")
+            .should().resideInAPackage(KAFKA)
             .allowEmptyShould(true)
             .because("Kafka listeners are the interface layer");
 
@@ -79,4 +113,23 @@ public final class LayeringRules {
             .should().resideInAPackage(DOMAIN)
             .allowEmptyShould(true)
             .because("entities are domain types, never returned by the interface layer");
+
+    /**
+     * {@link #CONTROLLERS_IN_WEB} with named exceptions, for a controller that hasn't moved to {@code web} yet. Name
+     * each class fully, and remove it once it has moved, so every new controller is still checked.
+     */
+    public static ArchRule controllersInWebExcept(String... fullyQualifiedClassNames) {
+        DescribedPredicate<JavaClass> checked = CONTROLLERS.as("are controllers");
+        if (fullyQualifiedClassNames.length > 0) {
+            String names = Arrays.stream(fullyQualifiedClassNames).map(Pattern::quote)
+                    .collect(Collectors.joining("|"));
+            checked = CONTROLLERS.and(not(nameMatching(names)))
+                    .as("are controllers other than " + String.join(", ", fullyQualifiedClassNames));
+        }
+        return classes()
+                .that(checked)
+                .should().resideInAPackage(WEB)
+                .allowEmptyShould(true)
+                .because("REST endpoints are the interface layer");
+    }
 }
