@@ -53,6 +53,21 @@ class GatewayAuthIT extends GatewayTestSupport {
     }
 
     @Test
+    void authenticatedQuotaIsSharedAcrossRoutesButNotAcrossProviders() throws Exception {
+        String first = "Bearer " + token(UUID.randomUUID().toString(), "quota-one", Instant.now().plusSeconds(900));
+        String second = "Bearer " + token(UUID.randomUUID().toString(), "quota-two", Instant.now().plusSeconds(900));
+        for (int i = 0; i < 100; i++) {
+            client.get().uri(i % 2 == 0 ? "/bookings/ping" : "/accounts/ping")
+                    .header(HttpHeaders.AUTHORIZATION, first).exchange().expectStatus().isOk().expectBody();
+        }
+        client.get().uri("/rooms/ping").header(HttpHeaders.AUTHORIZATION, first).exchange()
+                .expectStatus().isEqualTo(429)
+                .expectHeader().valuesMatch(HttpHeaders.RETRY_AFTER, "[1-9]|[1-5][0-9]|60").expectBody();
+        client.get().uri("/rooms/ping").header(HttpHeaders.AUTHORIZATION, second).exchange()
+                .expectStatus().isOk().expectHeader().valueEquals("X-RateLimit-Remaining", "99").expectBody();
+    }
+
+    @Test
     void missingTokenIs401InTheStandardFormat() {
         client.get().uri("/bookings/ping").exchange()
                 .expectStatus().isUnauthorized()
