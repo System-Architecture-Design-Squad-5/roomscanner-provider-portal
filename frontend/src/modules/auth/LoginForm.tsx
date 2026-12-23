@@ -8,7 +8,7 @@ import { useAuth } from './useAuth'
 import { useLogin } from './useLogin'
 
 export function LoginForm() {
-  const { isAuthenticated, sessionExpired } = useAuth()
+  const { isAuthenticated, sessionExpired, signInDemo } = useAuth()
   const { values, errors, failure, rejections, setValue, submit } = useLogin()
   const from = (useLocation().state as { from?: string } | null)?.from
   const form = useRef<HTMLFormElement>(null)
@@ -60,6 +60,12 @@ export function LoginForm() {
       <Link className="btn btn--secondary" to="/register">
         Create account
       </Link>
+      {/* Development only: `npm run build` drops this button. */}
+      {import.meta.env.DEV && (
+        <Button variant="secondary" onPress={signInDemo}>
+          Continue as demo provider
+        </Button>
+      )}
       <p>
         No activation email? <Link to="/auth/activate">Get a new link</Link>
       </p>

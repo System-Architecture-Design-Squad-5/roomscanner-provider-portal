@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { act } from 'react'
 import userEvent from '@testing-library/user-event'
 import { Provider } from 'react-redux'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
@@ -155,6 +156,21 @@ describe('sign-in', () => {
     expect(await screen.findByText(/Could not sign you out/)).toBeInTheDocument()
     expect(store.getState().profile.profile).toEqual(profile)
     expect(tokenStore.get()).toBe('jwe')
+  })
+
+  it('opens and leaves the demo without a backend session', async () => {
+    const fetchMock = mockApi({ '/auth/logout': { status: 503 } })
+    const { router, store } = renderAt('/login')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Continue as demo provider' }))
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/bookings'))
+    expect(screen.getByText('Demo Provider')).toBeInTheDocument()
+    act(() => tokenStore.endSession()) // what a 401 from the backend does
+    expect(router.state.location.pathname).toBe('/bookings')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+    await vi.waitFor(() => expect(store.getState().profile.profile).toBeNull())
+    expect(calls(fetchMock, '/auth/logout')).toHaveLength(0)
   })
 
   it('treats a session that already ended as signed out', async () => {

@@ -26,6 +26,8 @@ Imports use the `@/` alias for `src/`: `import { httpClient } from '@/shared/htt
 
 Sign-in needs account-service, the gateway, Postgres and both Redis instances, with `ACCOUNT_SESSIONS_ENABLED=true`, `GATEWAY_AUTH_ENABLED=true` and a real `JWE_ENCRYPTION_KEY` in the root `.env`. Register at `/register`, then open the activation link in Mailpit (http://localhost:8025). The refresh cookie is `Secure`: Chrome and Firefox accept it on `http://localhost`, Safari does not.
 
+To work on a page without the backend, use **Continue as demo provider** on the login page. It exists only in `npm run dev`, has no access token (pages that load data show an error), and is lost on reload.
+
 ## Layering rule (from the diagram)
 
 **Module UI never calls the backend.** UI component → module hook (state + calls) → module service → shared HTTP client → API Gateway.
