@@ -24,7 +24,7 @@ import reactor.core.publisher.Mono;
  *   <li>removes any client-sent {@code X-Provider-Id};</li>
  *   <li>public paths and CORS preflights pass without a token;</li>
  *   <li>otherwise requires {@code Authorization: Bearer <JWE>}, checks it and its revocation, and forwards
- *       {@code X-Provider-Id}. Failures get 401 in the standard error format.</li>
+ *       {@code X-Provider-Id}. Invalid or revoked tokens get 401; unavailable revocation state gets 503.</li>
  * </ol>
  *
  * With {@code pp.gateway.auth.enabled=false} only step 1 runs.
@@ -71,14 +71,18 @@ public class JweAuthenticationFilter implements GlobalFilter, Ordered {
             log.debug("Rejected token: {}", e.getMessage());
             return unauthorized(stripped, "Your session has expired. Please sign in again.");
         }
-        return revocation.isRevoked(token.tokenId()).flatMap(revoked -> {
-            if (Boolean.TRUE.equals(revoked)) {
-                return unauthorized(stripped, "Your session has ended. Please sign in again.");
-            }
-            return chain.filter(stripped.mutate()
-                    .request(r -> r.headers(h -> h.set(GatewayHeaders.PROVIDER_ID, token.providerId())))
-                    .build());
-        });
+        return revocation.isRevoked(token.tokenId())
+                .switchIfEmpty(Mono.error(new IllegalStateException("Missing revocation result")))
+                .onErrorResume(failed -> errors.write(stripped, CommonErrorCode.SERVICE_UNAVAILABLE,
+                        "Session verification is temporarily unavailable.").then(Mono.empty()))
+                .flatMap(revoked -> {
+                    if (revoked) {
+                        return unauthorized(stripped, "Your session has ended. Please sign in again.");
+                    }
+                    return chain.filter(stripped.mutate()
+                            .request(r -> r.headers(h -> h.set(GatewayHeaders.PROVIDER_ID, token.providerId())))
+                            .build());
+                });
     }
 
     private boolean isPublic(ServerWebExchange exchange) {

@@ -327,6 +327,9 @@ services:
       MAIL_PORT: "1025"
       MAIL_FROM: ${MAIL_FROM:-no-reply@pp.roomscanner.local}
       ACTIVATION_FRONTEND_ORIGIN: ${ACTIVATION_FRONTEND_ORIGIN:-http://localhost:5173}
+      ACCOUNT_SESSIONS_ENABLED: ${ACCOUNT_SESSIONS_ENABLED:-false}
+      JWE_ENCRYPTION_KEY: ${JWE_ENCRYPTION_KEY:-}
+      GATEWAY_ALLOWED_ORIGINS: ${GATEWAY_ALLOWED_ORIGINS:-http://localhost:5173}
 
   catalogue-search-service:
     <<: *app

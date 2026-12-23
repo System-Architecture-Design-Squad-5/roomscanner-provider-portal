@@ -36,6 +36,7 @@ docker compose --env-file .env -f infra/docker-compose.yml --profile apps down  
 - **Stop the same services in IntelliJ first.** The gateway, Eureka and the frontend use the same host ports (8080, 8761, 5173). Change `GATEWAY_PORT`, `EUREKA_PORT` or `FRONTEND_PORT` in `.env` if you need both.
 - **The first build takes a few minutes** (Maven and npm downloads). Later builds reuse the download cache.
 - **Only the gateway, Eureka and the frontend have host ports.** The services are reached through the gateway, as in production. `booking-payment-service` runs as two containers.
+- **Enable local provider sessions explicitly.** Set `ACCOUNT_SESSIONS_ENABLED=true`, `GATEWAY_AUTH_ENABLED=true`, a shared `JWE_ENCRYPTION_KEY`, and the approved `GATEWAY_ALLOWED_ORIGINS` in `.env`. Compose passes the same key and origins to account-service and the gateway. See the [session runbook](../docs/smoke-test/provider-sessions.md) for the HTTPS and cookie requirements.
 - **No secrets in the images.** Every password comes from `.env` when a container starts, and each container gets only its own. The frontend's `VITE_*` values are built into the JavaScript, so they must never be secrets.
 - **Rebuilds give the same result.** Base images, Maven (`mvnw`) and npm packages (`package-lock.json`) are pinned.
 - **Build a single image:**
