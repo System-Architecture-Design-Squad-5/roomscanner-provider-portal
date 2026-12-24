@@ -1,11 +1,5 @@
-import { PagePlaceholder } from './PagePlaceholder'
+import Room from '@/modules/room/component/Room'
 
 export function RoomsPage() {
-  return (
-    <PagePlaceholder
-      title="Rooms"
-      requirements={['PP-ROOM-S02 – S06', 'PP-ROOM-M01']}
-      module="room"
-    />
-  )
+  return <Room />
 }
