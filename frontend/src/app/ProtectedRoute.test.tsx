@@ -6,12 +6,15 @@ import { profileLoaded } from '@/state/profileSlice'
 import { createStore } from '@/state/store'
 import { tokenStore } from '@/shared/http/tokenStore'
 import { routes } from './routes'
+import { ToastProvider } from './ToastProvider'
 
 function renderAt(path: string, store = createStore()) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(
     <Provider store={store}>
-      <RouterProvider router={router} />
+      <ToastProvider>
+        <RouterProvider router={router} />
+      </ToastProvider>
     </Provider>,
   )
   return { router, store }
@@ -36,7 +39,7 @@ describe('ProtectedRoute', () => {
   it('sends a signed-out user to /login and remembers the page', async () => {
     const { router } = renderAt('/bookings?status=PENDING')
 
-    expect(screen.getByRole('status')).toHaveTextContent('Restoring your session')
+    expect(screen.getByText(/Restoring your session/)).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/bookings')
     await screen.findByRole('heading', { name: 'Sign in' })
     expect(router.state.location.pathname).toBe('/login')

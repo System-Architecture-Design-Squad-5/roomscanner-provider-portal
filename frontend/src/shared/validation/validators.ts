@@ -33,6 +33,10 @@ export const normalizePhone = (value: string) => value.replace(/[\s().-]/g, '')
 export function validateEmail(value: string): string | undefined {
   const email = value.trim()
   if (!email) return 'Email is required'
+  // PP-REG-M02 is stricter than real email rules, so say what a normal address gets wrong.
+  if (/^[^@\s]*[^@\sA-Za-z0-9_-][^@\s]*@[^@\s]+$/.test(email)) {
+    return 'Before the @, use only letters, numbers, hyphens and underscores (no dots)'
+  }
   if (email.length > MAX_EMAIL || !EMAIL.test(email)) return 'Enter a valid email address'
 }
 

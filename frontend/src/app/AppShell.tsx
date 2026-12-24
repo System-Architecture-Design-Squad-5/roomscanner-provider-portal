@@ -6,13 +6,23 @@ import { initials } from '@/shared/format/initials'
 import { ErrorBoundary } from './ErrorBoundary'
 import { Icon } from './Icon'
 import { NAV_ITEMS } from './navigation'
+import { useToast } from './toastContext'
 
 /** Layout for every page: header, navigation (signed-in only), the page, and toasts. */
 export function AppShell() {
   const { isAuthenticated, profile, signOut } = useAuth()
+  const toast = useToast()
   const location = useLocation()
   useSessionRestore()
   const logo = logoSrc(profile?.logoUrl)
+
+  const handleSignOut = async () => {
+    try {
+      await signOut()
+    } catch {
+      toast.show('Could not sign you out. You are still signed in, please try again.', 'error')
+    }
+  }
 
   return (
     <div className="shell">
@@ -39,7 +49,7 @@ export function AppShell() {
               className="shell__signout"
               aria-label="Sign out"
               title="Sign out"
-              onPress={signOut}
+              onPress={handleSignOut}
             >
               <Icon name="out" size={17} />
             </Button>

@@ -19,6 +19,8 @@ export const API_PATHS = {
     logout: '/auth/logout',
     activate: '/auth/activate',
     sso: '/auth/sso',
+    ssoStart: '/auth/sso/start',
+    ssoRegister: '/auth/sso/register',
   },
   accountProfile: { accounts: '/accounts' },
   pmsSubscription: { pms: '/pms' },

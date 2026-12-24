@@ -24,6 +24,7 @@ abstract class GatewayTestSupport {
     @SuppressWarnings("resource") // the with...() call returns the same container; @Testcontainers stops it
     static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7-alpine").withExposedPorts(6379);
     static final AtomicInteger LOGIN_STATUS = new AtomicInteger(200);
+    static final AtomicInteger SSO_STATUS = new AtomicInteger(200);
     static final AtomicInteger LOGIN_CALLS = new AtomicInteger();
     static final DisposableServer BACKEND;
 
@@ -35,6 +36,11 @@ abstract class GatewayTestSupport {
                     return res.status(LOGIN_STATUS.get()).send();
                 })
                 .post("/auth/register", (req, res) -> res.status(202).send())
+                .post("/auth/sso", (req, res) -> res.status(SSO_STATUS.get()).send())
+                .post("/auth/sso/start", (req, res) -> res.status(SSO_STATUS.get()).send())
+                .post("/auth/sso/register", (req, res) -> res.status(SSO_STATUS.get()).send())
+                .post("/auth/refresh", (req, res) -> res.status(200).send())
+                .post("/auth/logout", (req, res) -> res.status(204).send())
                 .post("/auth/activate/confirm", (req, res) -> res.status(204).send())
                 .post("/auth/activate/resend", (req, res) -> res.status(202).send())
                 .get("/**", (req, res) -> res.header("Content-Type", "application/json")
@@ -70,6 +76,7 @@ abstract class GatewayTestSupport {
         REDIS.execInContainer("redis-cli", "FLUSHALL");
         circuitBreakers.getCircuitBreakerRegistry().getAllCircuitBreakers().forEach(cb -> cb.reset());
         LOGIN_STATUS.set(200);
+        SSO_STATUS.set(200);
         LOGIN_CALLS.set(0);
     }
 }

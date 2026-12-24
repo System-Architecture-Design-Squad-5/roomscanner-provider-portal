@@ -26,6 +26,11 @@ describe('validateEmail', () => {
     'a b@c.com',
     `${'a'.repeat(249)}@b.com`,
   ])('rejects %j', (email) => expect(validateEmail(email)).toBeDefined())
+
+  it('explains that dots before the @ are not allowed', () => {
+    expect(validateEmail('first.last@example.com')).toMatch(/no dots/)
+    expect(validateEmail('hello@coral')).toBe('Enter a valid email address')
+  })
 })
 
 describe('validatePhone', () => {

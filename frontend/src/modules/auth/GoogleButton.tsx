@@ -1,18 +1,28 @@
 import { useState } from 'react'
 import { Button } from '@/headless/button'
+import { toMessage } from './authErrors'
 import { startGoogleSignIn } from './googleSso'
 
 export function GoogleButton({ from }: { from?: string }) {
-  const [unavailable, setUnavailable] = useState(false)
+  const [error, setError] = useState<string>()
+
+  const start = async () => {
+    setError(undefined)
+    try {
+      await startGoogleSignIn(from)
+    } catch (failure) {
+      setError(toMessage(failure))
+    }
+  }
 
   return (
     <>
-      <Button variant="secondary" onPress={() => setUnavailable(!startGoogleSignIn(from))}>
+      <Button variant="secondary" onPress={start} loadingText="Opening Google…">
         Continue with Google
       </Button>
-      {unavailable && (
+      {error && (
         <p className="auth-alert auth-alert--error" role="alert">
-          Google sign-in is not set up in this environment.
+          {error}
         </p>
       )}
     </>

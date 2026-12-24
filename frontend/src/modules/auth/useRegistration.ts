@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { tokenStore } from '@/shared/http/tokenStore'
 import {
   MAX_ADDRESS,
   MAX_COMPANY_NAME,
@@ -11,7 +13,9 @@ import {
   validateRepeatPassword,
   validateText,
 } from '@/shared/validation/validators'
-import { toFormErrors, toMessage } from './authErrors'
+import { useAppDispatch } from '@/state/hooks'
+import { profileLoaded } from '@/state/profileSlice'
+import { toFormErrors } from './authErrors'
 import { authService, type RegistrationRequest } from './authService'
 
 export type RegistrationField = keyof RegistrationRequest
@@ -29,10 +33,7 @@ const LOCAL_FIELDS: RegistrationField[] = [
 /** A Google account never gets an email, password or repeat-password field (PP-REG-U02). */
 const SSO_FIELDS: RegistrationField[] = ['phone', 'countryOfResidence', 'companyName', 'address']
 
-/**
- * What the Google callback hands over when the account is not complete yet.
- * TODO(contract): confirm against API contract (#187).
- */
+/** What the Google callback hands over when the account is not complete yet. */
 export interface SsoSignUp {
   signUpToken: string
   email: string
@@ -73,13 +74,14 @@ export function useRegistration(sso?: SsoSignUp) {
   const fields = sso
     ? SSO_FIELDS.filter((field) => sso.missingFields?.includes(field) ?? true)
     : LOCAL_FIELDS
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
   const [values, setValues] = useState(EMPTY)
   const [errors, setErrors] = useState<Partial<Record<RegistrationField, string>>>({})
   const [formError, setFormError] = useState<string>()
   /** Counts rejected submits, so the form can move focus to the first error each time. */
   const [rejections, setRejections] = useState(0)
   const [submitted, setSubmitted] = useState<{ email: string }>()
-  const [resendNotice, setResendNotice] = useState<{ ok: boolean; message: string }>()
 
   const setValue = (field: RegistrationField, value: string) => {
     setValues((current) => ({ ...current, [field]: value }))
@@ -115,6 +117,13 @@ export function useRegistration(sso?: SsoSignUp) {
           signUpToken: sso.signUpToken,
           ...Object.fromEntries(fields.map((field) => [field, body[field]])),
         })
+        try {
+          dispatch(profileLoaded(await authService.currentProfile()))
+          return navigate('/bookings', { replace: true })
+        } catch {
+          // The account exists, so do not offer the form again; the user can sign in with Google.
+          tokenStore.clear()
+        }
       } else {
         await authService.register(body)
       }
@@ -126,20 +135,6 @@ export function useRegistration(sso?: SsoSignUp) {
     }
   }
 
-  const resend = async () => {
-    if (!submitted) return
-    setResendNotice(undefined)
-    try {
-      await authService.resendActivation(submitted.email)
-      setResendNotice({
-        ok: true,
-        message: 'If this account is waiting for activation, a new link is on its way.',
-      })
-    } catch (error) {
-      setResendNotice({ ok: false, message: toMessage(error) })
-    }
-  }
-
   return {
     fields,
     values,
@@ -147,9 +142,7 @@ export function useRegistration(sso?: SsoSignUp) {
     formError,
     rejections,
     submitted,
-    resendNotice,
     setValue,
     submit,
-    resend,
   }
 }

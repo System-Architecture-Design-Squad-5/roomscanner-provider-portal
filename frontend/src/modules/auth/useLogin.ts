@@ -31,7 +31,7 @@ export function useLogin() {
   const setValue = (field: keyof LoginFields, value: string) => {
     setValues((current) => ({ ...current, [field]: value }))
     setErrors((current) => ({ ...current, [field]: undefined }))
-    // A lock belongs to one account, so another identifier can be tried.
+    // The message was about the previous account.
     if (field === 'identifier') setFailure(undefined)
   }
 

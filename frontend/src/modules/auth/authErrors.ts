@@ -1,15 +1,9 @@
 import { ApiError, NetworkError, RetryableError } from '@/shared/http/errors'
 
-/**
- * Every account-service error code the auth screens react to, and the copy they show. Codes and
- * field names follow backend #186 (branch feat/186-provider-registration).
- */
+/** Every account-service error code the auth screens react to, and the copy they show. */
 export const AUTH_ERROR_CODES = {
   validation: 'VALIDATION_ERROR',
   duplicate: 'STATE_CONFLICT',
-  // TODO(contract): confirm against API contract (#189, #257). No backend sends these yet.
-  locked: 'ACCOUNT_LOCKED',
-  activationRequired: 'ACTIVATION_REQUIRED',
 } as const
 
 const DUPLICATE_MESSAGES: Record<string, string> = {
@@ -50,32 +44,21 @@ export function toFormErrors(error: unknown, fields: readonly string[]): FormErr
 }
 
 export interface LoginError {
-  kind: 'credentials' | 'locked' | 'activation' | 'unavailable' | 'other'
+  kind: 'credentials' | 'unavailable' | 'other'
   message: string
-}
-
-function lockedMessage(seconds: number | null) {
-  const minutes = seconds ? Math.ceil(seconds / 60) : 0
-  const wait = minutes ? `in ${minutes} minute${minutes === 1 ? '' : 's'}` : 'later'
-  return `Account locked after 5 failed attempts in 60 seconds. Try again ${wait}.`
 }
 
 export function toLoginError(error: unknown): LoginError {
   if (!(error instanceof ApiError)) return { kind: 'other', message: toMessage(error) }
   const retryAfter = error instanceof RetryableError ? error.retryAfterSeconds : null
-  if (error.code === AUTH_ERROR_CODES.locked) {
-    return { kind: 'locked', message: lockedMessage(retryAfter) }
-  }
-  if (error.code === AUTH_ERROR_CODES.activationRequired) {
-    return {
-      kind: 'activation',
-      message: 'Activation required. Open the link in your activation email, then sign in.',
-    }
-  }
   if (error.status === 401) {
+    // Wrong password, not activated and locked look the same on purpose: the backend does not
+    // reveal which accounts exist. So the message names every cause.
     return {
       kind: 'credentials',
-      message: 'Incorrect email, phone or password. Check your details and try again.',
+      message:
+        'Incorrect email, phone or password. A new account must be activated first, and 5 failed ' +
+        'attempts within 60 seconds lock an account for 15 minutes.',
     }
   }
   if ([502, 503, 504].includes(error.status)) {

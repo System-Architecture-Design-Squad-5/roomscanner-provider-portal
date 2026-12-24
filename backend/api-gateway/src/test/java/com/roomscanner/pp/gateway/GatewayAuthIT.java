@@ -1,11 +1,16 @@
 package com.roomscanner.pp.gateway;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doReturn;
+
 import com.nimbusds.jose.EncryptionMethod;
 import com.nimbusds.jose.JWEAlgorithm;
 import com.nimbusds.jose.JWEHeader;
 import com.nimbusds.jose.crypto.DirectEncrypter;
 import com.nimbusds.jwt.EncryptedJWT;
 import com.nimbusds.jwt.JWTClaimsSet;
+import com.roomscanner.pp.gateway.auth.RevocationChecker;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
@@ -16,6 +21,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import reactor.core.publisher.Mono;
 
 /** The token check switched on: JWE {@code dir} + {@code A256GCM}, revocation on Auth Redis. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -26,6 +33,8 @@ class GatewayAuthIT extends GatewayTestSupport {
     static {
         new SecureRandom().nextBytes(KEY);
     }
+
+    @MockitoSpyBean RevocationChecker revocation;
 
     @DynamicPropertySource
     static void auth(DynamicPropertyRegistry registry) {
@@ -108,7 +117,42 @@ class GatewayAuthIT extends GatewayTestSupport {
     }
 
     @Test
-    void loginNeedsNoToken() {
+    void cookieBasedSessionEndpointsDoNotRequireAnAccessTokenAtTheGateway() {
         client.post().uri("/auth/login").exchange().expectStatus().isOk();
+        client.post().uri("/auth/refresh").exchange().expectStatus().isOk();
+        client.post().uri("/auth/logout").exchange().expectStatus().isNoContent();
+    }
+
+    @Test
+    void googleSignInIsPublicAndSharesTheLoginIpLimit() {
+        for (String path : new String[] {"/auth/sso/start", "/auth/sso", "/auth/sso/register"}) {
+            client.post().uri(path).exchange().expectStatus().isOk();
+        }
+        for (int i = 0; i < 17; i++) {
+            client.post().uri("/auth/login").exchange().expectStatus().isOk();
+        }
+        client.post().uri("/auth/sso/start").exchange().expectStatus().isEqualTo(429)
+                .expectHeader().exists(HttpHeaders.RETRY_AFTER);
+    }
+
+    @Test
+    void failingGoogleSignInDoesNotStopLocalLogin() {
+        SSO_STATUS.set(503);
+        for (int i = 0; i < 10; i++) {
+            client.post().uri("/auth/sso").exchange().expectStatus().isEqualTo(503);
+        }
+        assertThat(circuitBreakers.getCircuitBreakerRegistry().circuitBreaker("sso").getState())
+                .isEqualTo(CircuitBreaker.State.OPEN);
+        client.post().uri("/auth/login").exchange().expectStatus().isOk();
+    }
+
+    @Test
+    void unavailableRevocationStateFailsClosedWithServiceUnavailable() throws Exception {
+        doReturn(Mono.error(new IllegalStateException("Test Redis outage")))
+                .when(revocation).isRevoked("jti-outage");
+        client.get().uri("/bookings/ping")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token("p1", "jti-outage", Instant.now().plusSeconds(900)))
+                .exchange().expectStatus().isEqualTo(503)
+                .expectBody().jsonPath("$.error.code").isEqualTo("SERVICE_UNAVAILABLE");
     }
 }

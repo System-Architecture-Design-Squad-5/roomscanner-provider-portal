@@ -1,8 +1,11 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Provider } from 'react-redux'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RegisterPage } from '@/pages/RegisterPage'
+import { tokenStore } from '@/shared/http/tokenStore'
+import { createStore } from '@/state/store'
 import type { SsoSignUp } from './useRegistration'
 
 function renderPage(sso?: SsoSignUp) {
@@ -10,10 +13,15 @@ function renderPage(sso?: SsoSignUp) {
     [
       { path: '/register', element: <RegisterPage /> },
       { path: '/login', element: <h1>Sign in</h1> },
+      { path: '/bookings', element: <h1>Bookings</h1> },
     ],
     { initialEntries: [{ pathname: '/register', state: sso ? { sso } : null }] },
   )
-  render(<RouterProvider router={router} />)
+  render(
+    <Provider store={createStore()}>
+      <RouterProvider router={router} />
+    </Provider>,
+  )
 }
 
 function mockFetch(status: number, body?: unknown, headers?: Record<string, string>) {
@@ -44,7 +52,10 @@ async function fillForm() {
 
 const submit = () => userEvent.click(screen.getByRole('button', { name: 'Create account' }))
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  tokenStore.clear()
+})
 
 describe('registration', () => {
   it('asks for exactly the seven local fields', () => {
@@ -180,7 +191,7 @@ describe('Google sign-up', () => {
   const sso = { signUpToken: 'sso-1', email: 'g@example.com' }
 
   it('asks only for the missing details, without email or password', async () => {
-    const fetchMock = mockFetch(204)
+    const fetchMock = mockFetch(200, { accessToken: 'jwe', providerId: 'p-1' })
     renderPage(sso)
     const form = document.querySelector('form')!
 
@@ -191,9 +202,9 @@ describe('Google sign-up', () => {
     await fillDetails()
     await userEvent.click(screen.getByRole('button', { name: 'Finish registration' }))
 
-    expect(
-      await screen.findByRole('heading', { name: 'Registration complete' }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Bookings' })).toBeInTheDocument()
+    expect(tokenStore.get()).toBe('jwe')
+    expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:8080/auth/sso/register')
     expect(sentBody(fetchMock)).toEqual({
       signUpToken: 'sso-1',
       phone: '+84912345678',
@@ -201,6 +212,26 @@ describe('Google sign-up', () => {
       companyName: 'Coral House',
       address: '18 Vo Nguyen Giap',
     })
+  })
+
+  it('does not offer the form again when only the profile could not be loaded', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url.endsWith('/auth/sso/register')
+          ? new Response(JSON.stringify({ accessToken: 'jwe' }))
+          : new Response(null, { status: 503 }),
+      ),
+    )
+    renderPage(sso)
+
+    await fillDetails()
+    await userEvent.click(screen.getByRole('button', { name: 'Finish registration' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Registration complete' }),
+    ).toBeInTheDocument()
+    expect(tokenStore.get()).toBeNull()
   })
 
   it('follows the list of missing fields', () => {
