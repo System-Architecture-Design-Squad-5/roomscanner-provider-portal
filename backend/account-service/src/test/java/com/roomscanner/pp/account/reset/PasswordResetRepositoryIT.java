@@ -3,10 +3,12 @@ package com.roomscanner.pp.account.reset;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.roomscanner.pp.account.AuthRedisTestContainer;
 import com.roomscanner.pp.account.activation.ActivationService;
 import com.roomscanner.pp.account.activation.ActivationTokens;
 import com.roomscanner.pp.account.identity.AccountShard;
 import com.roomscanner.pp.account.identity.PasswordHashes;
+import com.roomscanner.pp.account.login.AccountLockout;
 import com.roomscanner.pp.common.error.ApiException;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -24,10 +26,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
+import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -41,17 +47,26 @@ class PasswordResetRepositoryIT {
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
             .withInitScript("test-schemas.sql");
 
+    @Container
+    @SuppressWarnings("resource") // Testcontainers owns the lifecycle.
+    static final GenericContainer<?> REDIS = AuthRedisTestContainer.create();
+
     @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
+    static void connections(DynamicPropertyRegistry registry) {
         registry.add("ACCOUNT_DB_URL", POSTGRES::getJdbcUrl);
         registry.add("ACCOUNT_DB_USER", POSTGRES::getUsername);
         registry.add("ACCOUNT_DB_PASSWORD", POSTGRES::getPassword);
+        registry.add("AUTH_REDIS_HOST", REDIS::getHost);
+        registry.add("AUTH_REDIS_PORT", () -> REDIS.getMappedPort(6379));
+        registry.add("AUTH_REDIS_ACCOUNT_PASSWORD", () -> AuthRedisTestContainer.ACCOUNT_PASSWORD);
     }
 
     @Autowired PasswordResetRepository resets;
     @Autowired ActivationService activation;
     @Autowired PasswordHashes hashes;
     @Autowired JdbcTemplate jdbc;
+    @Autowired AccountLockout lockout;
+    @Autowired PasswordResetService.LockoutCleanup cleanup;
 
     @ParameterizedTest
     @ValueSource(ints = {0, 1})
@@ -188,6 +203,78 @@ class PasswordResetRepositoryIT {
         assertThat(service.confirm(0, reset.credential(), "NewPassword42!", "NewPassword42!"))
                 .isEqualTo(PasswordResetService.Result.INVALID_LINK);
         assertThat(attempts).containsExactly(local.id());
+    }
+
+    @Test
+    void resetWhileLockedClearsTheLockButAnInvalidOrReplayedLinkDoesNot() {
+        var local = provider(1, true, hashes.hash("Original42!"), null);
+        lockProvider(local.id());
+        List<PasswordResetRepository.Delivery> queued = new ArrayList<>();
+        var service = new PasswordResetService(resets, hashes, queued::add, cleanup);
+
+        service.request(local.email());
+        assertThat(queued).hasSize(1);
+        var reset = queued.getFirst();
+        assertThat(service.confirm(0, reset.credential(), "NewPassword42!", "NewPassword42!"))
+                .isEqualTo(PasswordResetService.Result.INVALID_LINK);
+        assertThat(lockout.isLocked(local.id())).isTrue();
+        assertThat(service.confirm(1, reset.credential(), "NewPassword42!", "NewPassword42!"))
+                .isEqualTo(PasswordResetService.Result.PASSWORD_CHANGED);
+        assertThat(lockout.isLocked(local.id())).isFalse();
+
+        lockProvider(local.id());
+        assertThat(service.confirm(1, reset.credential(), "Other42!", "Other42!"))
+                .isEqualTo(PasswordResetService.Result.INVALID_LINK);
+        assertThat(lockout.isLocked(local.id())).isTrue();
+        assertThat(hashes.matches("NewPassword42!", storedHash(local))).isTrue();
+    }
+
+    @Test
+    void resetStartsAFreshFailureWindowEvenWhenTheAccountWasNotLocked() {
+        var local = provider(0, true, hashes.hash("Original42!"), null);
+        for (int i = 0; i < 4; i++) {
+            assertThat(lockout.recordFailure(local.id())).isFalse();
+        }
+        var reset = resets.issue(local.email()).orElseThrow();
+        var service = new PasswordResetService(resets, hashes, ignored -> { }, cleanup);
+
+        assertThat(service.confirm(0, reset.credential(), "NewPassword42!", "NewPassword42!"))
+                .isEqualTo(PasswordResetService.Result.PASSWORD_CHANGED);
+        lockProvider(local.id());
+    }
+
+    @Test
+    void redisRejectingCleanupLeavesTheNewPasswordCommittedAndTheLockInPlace() {
+        var local = provider(0, true, hashes.hash("Original42!"), null);
+        lockProvider(local.id());
+        var reset = resets.issue(local.email()).orElseThrow();
+        // The gateway Redis user cannot delete account lockout keys. Leave the account connection intact.
+        var restricted = new RedisStandaloneConfiguration(REDIS.getHost(), REDIS.getMappedPort(6379));
+        restricted.setUsername("api-gateway");
+        restricted.setPassword(AuthRedisTestContainer.GATEWAY_PASSWORD);
+        var connection = new LettuceConnectionFactory(restricted);
+        connection.afterPropertiesSet();
+        try {
+            var restrictedLockout = new AccountLockout(new StringRedisTemplate(connection));
+            var restrictedCleanup = new PasswordResetConfiguration().passwordResetLockoutCleanup(restrictedLockout);
+            var service = new PasswordResetService(resets, hashes, ignored -> { }, restrictedCleanup);
+
+            assertThat(service.confirm(0, reset.credential(), "NewPassword42!", "NewPassword42!"))
+                    .isEqualTo(PasswordResetService.Result.PASSWORD_CHANGED_UNLOCK_UNCONFIRMED);
+            assertThat(hashes.matches("NewPassword42!", storedHash(local))).isTrue();
+            assertThat(hashes.matches("Original42!", storedHash(local))).isFalse();
+            assertThat(lockout.isLocked(local.id())).isTrue();
+            assertThat(resets.isUsable(0, reset.credential())).isFalse();
+        } finally {
+            connection.destroy();
+        }
+    }
+
+    private void lockProvider(UUID providerId) {
+        for (int i = 0; i < 4; i++) {
+            assertThat(lockout.recordFailure(providerId)).isFalse();
+        }
+        assertThat(lockout.recordFailure(providerId)).isTrue();
     }
 
     private Optional<UUID> consumeAfter(CountDownLatch ready, PasswordResetRepository.Delivery reset, String hash)
