@@ -31,6 +31,24 @@ class PasswordResetConfiguration {
         return executor;
     }
 
+    @Bean(defaultCandidate = false)
+    @ConditionalOnProperty(name = "pp.password-reset.enabled", havingValue = "true")
+    ThreadPoolTaskExecutor passwordResetRequestExecutor() {
+        var executor = new ThreadPoolTaskExecutor();
+        executor.setThreadNamePrefix("password-reset-request-");
+        executor.setCorePoolSize(1);
+        executor.setMaxPoolSize(1);
+        executor.setQueueCapacity(16);
+        return executor;
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "pp.password-reset.enabled", havingValue = "true")
+    PasswordResetRequests passwordResetRequests(PasswordResetService service,
+            @Qualifier("passwordResetRequestExecutor") ThreadPoolTaskExecutor executor) {
+        return new PasswordResetRequests(service, executor);
+    }
+
     @Bean
     @ConditionalOnProperty(name = "pp.password-reset.enabled", havingValue = "true")
     PasswordResetService passwordResetService(PasswordResetRepository repository, PasswordHashes passwords,

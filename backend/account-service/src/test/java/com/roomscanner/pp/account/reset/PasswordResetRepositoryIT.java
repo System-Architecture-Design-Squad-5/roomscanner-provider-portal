@@ -2,6 +2,12 @@ package com.roomscanner.pp.account.reset;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.timeout;
+import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.roomscanner.pp.account.AuthRedisTestContainer;
 import com.roomscanner.pp.account.activation.ActivationService;
@@ -23,22 +29,30 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.mockito.ArgumentCaptor;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-@SpringBootTest
+@SpringBootTest(properties = "pp.password-reset.enabled=true")
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Testcontainers
 class PasswordResetRepositoryIT {
@@ -67,6 +81,8 @@ class PasswordResetRepositoryIT {
     @Autowired JdbcTemplate jdbc;
     @Autowired AccountLockout lockout;
     @Autowired PasswordResetService.LockoutCleanup cleanup;
+    @Autowired MockMvc mvc;
+    @MockitoBean JavaMailSender mailSender;
 
     @ParameterizedTest
     @ValueSource(ints = {0, 1})
@@ -268,6 +284,33 @@ class PasswordResetRepositoryIT {
         } finally {
             connection.destroy();
         }
+    }
+
+    @Test
+    void publicRequestReturnsTheSameResponseAndCanSendWhileSignInIsLocked() throws Exception {
+        var local = provider(0, true, hashes.hash("Original42!"), null);
+        var pending = provider(1, false, hashes.hash("Original42!"), null);
+        var google = provider(1, true, null, "google-reset-request-fixture");
+        lockProvider(local.id());
+
+        for (String email : List.of("unknown@example.test", pending.email(), google.email(), local.email())) {
+            mvc.perform(post("/auth/password-reset/request").contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"email\":\"" + email + "\"}"))
+                    .andExpect(status().isAccepted())
+                    .andExpect(header().string("Cache-Control", "no-store"))
+                    .andExpect(content().string(""));
+        }
+        var message = ArgumentCaptor.forClass(SimpleMailMessage.class);
+        verify(mailSender, timeout(5000)).send(message.capture());
+        assertThat(message.getValue().getTo()).containsExactly(local.email());
+        assertThat(lockout.isLocked(local.id())).isTrue();
+    }
+
+    @Test
+    void publicRequestRejectsAnOversizedBody() throws Exception {
+        mvc.perform(post("/auth/password-reset/request").contentType(MediaType.APPLICATION_JSON)
+                        .content("{}" + " ".repeat(16 * 1024)))
+                .andExpect(status().isPayloadTooLarge());
     }
 
     private void lockProvider(UUID providerId) {

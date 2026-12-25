@@ -51,6 +51,11 @@ public class KeyResolverConfig {
         return exchange -> Mono.just("activation-ip:" + clientIp(exchange));
     }
 
+    @Bean
+    KeyResolver passwordResetRequestIpKeyResolver() {
+        return exchange -> Mono.just("reset-request-ip:" + clientIp(exchange));
+    }
+
     static String clientIp(ServerWebExchange exchange) {
         InetSocketAddress remote = exchange.getRequest().getRemoteAddress();
         if (remote == null) {

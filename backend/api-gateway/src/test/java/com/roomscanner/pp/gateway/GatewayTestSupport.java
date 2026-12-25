@@ -37,6 +37,7 @@ abstract class GatewayTestSupport {
                 .post("/auth/register", (req, res) -> res.status(202).send())
                 .post("/auth/activate/confirm", (req, res) -> res.status(204).send())
                 .post("/auth/activate/resend", (req, res) -> res.status(202).send())
+                .post("/auth/password-reset/request", (req, res) -> res.status(202).send())
                 .get("/**", (req, res) -> res.header("Content-Type", "application/json")
                         // Like the real services: echo the trace ID (the gateway must not send it twice).
                         .header(GatewayHeaders.TRACE_ID, req.requestHeaders().get(GatewayHeaders.TRACE_ID))

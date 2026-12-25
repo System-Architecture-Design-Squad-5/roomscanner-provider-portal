@@ -60,6 +60,20 @@ spring:
                     sliding-window-rate-limiter.limit: 10
                     sliding-window-rate-limiter.window: 60s
 
+            - id: account-password-reset-request
+              uri: lb://account-service
+              predicates:
+                - Path=/auth/password-reset/request
+                - Method=POST
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@passwordResetRequestIpKeyResolver}"
+                    rate-limiter: "#{@slidingWindowRateLimiter}"
+                    sliding-window-rate-limiter.limit: 5
+                    sliding-window-rate-limiter.window: 60s
+                    sliding-window-rate-limiter.fail-closed: true
+
             - id: account
               uri: lb://account-service
               predicates:
@@ -119,6 +133,7 @@ pp:
         - /auth/refresh
         - /auth/activate/confirm
         - /auth/activate/resend
+        - /auth/password-reset/request
         - /auth/sso/**
         - /webhooks/**
         - /fallback/**
