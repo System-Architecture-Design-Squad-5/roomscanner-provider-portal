@@ -5,6 +5,7 @@ export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localh
 )
 
 export const CDN_BASE_URL = (import.meta.env.VITE_CDN_BASE_URL ?? '').replace(/\/+$/, '')
+export const PASSWORD_RESET_ENABLED = import.meta.env.VITE_PASSWORD_RESET_ENABLED === 'true'
 
 /**
  * API paths per module, relative to API_BASE_URL. They match the gateway routes
@@ -18,6 +19,8 @@ export const API_PATHS = {
     refresh: '/auth/refresh',
     logout: '/auth/logout',
     activate: '/auth/activate',
+    passwordResetRequest: '/auth/password-reset/request',
+    passwordResetConfirm: '/auth/password-reset/confirm',
     sso: '/auth/sso',
   },
   accountProfile: { accounts: '/accounts' },

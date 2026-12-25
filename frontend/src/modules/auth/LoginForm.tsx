@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { Button } from '@/headless/button'
+import { PASSWORD_RESET_ENABLED } from '@/shared/config/urls'
 import { TextField } from '@/shared/form/FormField'
 import './auth.css'
 import { GoogleButton } from './GoogleButton'
+import { resetRequestPage } from './passwordResetService'
 import { useAuth } from './useAuth'
 import { useLogin } from './useLogin'
 
@@ -68,6 +70,7 @@ export function LoginForm() {
           {failure?.kind === 'unavailable' ? 'Try again' : 'Sign in'}
         </Button>
       </form>
+      {PASSWORD_RESET_ENABLED && <Link to={resetRequestPage}>Forgot your password?</Link>}
       <GoogleButton from={from} />
       <Link className="btn btn--secondary" to="/register">
         Create account

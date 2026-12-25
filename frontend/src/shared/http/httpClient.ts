@@ -20,6 +20,7 @@ export interface RequestOptions {
   query?: Query
   headers?: Record<string, string>
   signal?: AbortSignal
+  anonymous?: boolean
 }
 
 /** Auth endpoints answer 401 for bad credentials; refreshing there would be pointless. */
@@ -50,7 +51,7 @@ async function send(
   const headers: Record<string, string> = { Accept: 'application/json', ...options.headers }
   if (body !== undefined && !(body instanceof FormData))
     headers['Content-Type'] = 'application/json'
-  const token = tokenStore.get()
+  const token = options.anonymous ? null : tokenStore.get()
   if (token) headers.Authorization = `Bearer ${token}`
 
   try {
@@ -58,7 +59,7 @@ async function send(
       method,
       headers,
       body: body === undefined || body instanceof FormData ? body : JSON.stringify(body),
-      credentials: 'include',
+      credentials: options.anonymous ? 'omit' : 'include',
       signal: options.signal,
     })
   } catch (error) {
@@ -114,7 +115,7 @@ async function request<T>(
 ): Promise<T> {
   let response = await send(method, path, body, options)
 
-  if (response.status === 401 && !NO_REFRESH_PATHS.includes(path)) {
+  if (response.status === 401 && !options.anonymous && !NO_REFRESH_PATHS.includes(path)) {
     if (await refreshAccessToken()) {
       response = await send(method, path, body, options)
     } else {

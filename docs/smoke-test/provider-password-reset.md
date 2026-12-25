@@ -1,6 +1,6 @@
 # Provider password reset (#328)
 
-The backend reset API is off by default. Set `ACCOUNT_PASSWORD_RESET_ENABLED=true` on account-service only in an isolated test environment. Use the configured activation frontend origin for reset links. Before enabling reset in a shared environment, build the browser screens and agree what happens to existing sessions when the password changes. Reset does not currently revoke those sessions.
+The reset API and browser screens are off by default. For an isolated test, set `ACCOUNT_PASSWORD_RESET_ENABLED=true` on account-service and build or run the frontend with `VITE_PASSWORD_RESET_ENABLED=true`. Use the configured activation frontend origin for reset links. Before enabling reset in a shared environment, agree what happens to existing sessions when the password changes. Reset does not currently revoke those sessions.
 
 To run the focused checks from `backend/` with JDK 21 and Docker:
 
@@ -26,4 +26,10 @@ The routes accept JSON bodies up to 16 KiB. The gateway allows 5 requests and 10
 - Confirmation applies the shared local password policy. The repository checks expiry under the account lock and commits the replacement password and ticket consumption together. Other outstanding links for that account are invalidated by the same commit. Rejecting or replaying a link must not trigger Redis cleanup or issue a session.
 - After PostgreSQL commits, the cleanup adapter calls #257's `AccountLockout.clearAfterPasswordReset(providerId)`. The integration test uses the deployment Redis ACL to check lock and failure-window cleanup, and checks that Redis refusing the delete leaves the new password committed. If Redis does not confirm cleanup, show a distinct outcome: **the password changed, but sign-in may stay locked until natural expiry**. Do not ask the user to resubmit that consumed link and do not blindly replay the Redis operation, since it could erase newer attempts. If access is still needed after the wait, the provider can request a new link. Decide whether and how #190 invalidates sessions issued before the password change before enabling the feature.
 
-Once the browser screens and session policy are ready, verify delivery through the actual mail provider. Test old and new passwords using both identifiers, natural expiry, and a simulated Redis cleanup failure on staging and on the target deployment. Do not publish fixture credentials or count local Testcontainers as deployed evidence.
+## Browser walkthrough
+
+1. On the sign-in page, choose **Forgot your password?** and enter the registered email of an activated local provider. Use a disposable account and repeat with sign-in locked. The same confirmation text should appear for an unknown address.
+2. Open the email from the mail sandbox. Verify the browser removes the fragment without submitting the reset, then enter and repeat the new password. A mismatched repeat should be shown beside that field. A used or expired link should offer a new request.
+3. Verify a successful reset does not sign the browser in. Use the new password to sign in by both email and phone and verify they reach the same provider. The old password must fail. If unlock is unconfirmed, the screen must say that the password changed but sign-in may still be locked.
+
+`PasswordResetRepositoryIT` uses local Mailpit to get and redeem a real SMTP message, then verifies the credential change and Redis unlock. It also drives concurrent HTTP confirmations and checks cleanup runs once. The frontend component tests mock the gateway. Neither result replaces a deployed browser walkthrough, an actual mail-provider check, or the sign-in proof for #257. Record staging and target Docker results with redacted evidence, including natural expiry and the Redis cleanup failure case.
