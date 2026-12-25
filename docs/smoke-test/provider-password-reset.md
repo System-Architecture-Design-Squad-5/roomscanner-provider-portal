@@ -15,7 +15,7 @@ To run the focused checks from `backend/` with JDK 21 and Docker:
 | Route | JSON body | Response |
 |---|---|---|
 | `POST /auth/password-reset/request` | `{ "email": "…" }` | `202`, empty body. It does not confirm eligibility or mail delivery. |
-| `POST /auth/password-reset/confirm` | `{ "shardNo": 0, "token": "…", "password": "…", "confirmation": "…" }` | `200` with `status: PASSWORD_CHANGED` or `PASSWORD_CHANGED_UNLOCK_UNCONFIRMED`. Invalid links and invalid passwords return `400`. No response issues a session. |
+| `POST /auth/password-reset/confirm` | `{ "shardNo": 0, "token": "…", "password": "…", "repeatPassword": "…" }` | `200` with `status: PASSWORD_CHANGED` or `PASSWORD_CHANGED_UNLOCK_UNCONFIRMED`. Invalid links and invalid passwords return `400`. No response issues a session. |
 
 The routes accept JSON bodies up to 16 KiB. The gateway allows 5 requests and 10 confirmations per source IP in separate 60-second windows. It returns `429` with `Retry-After` at the limit, or `503` if Cache Redis cannot enforce the limit. Keep account-service behind the gateway. The application also uses separate bounded queues for account lookup and SMTP, plus a per-account mail cooldown.
 

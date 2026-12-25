@@ -41,7 +41,7 @@ public class PasswordResetController {
         }
         PasswordResetService.Result result;
         try {
-            result = service.confirm(input.shardNo(), input.token(), input.password(), input.confirmation());
+            result = service.confirm(input.shardNo(), input.token(), input.password(), input.repeatPassword());
         } catch (DataAccessException unavailable) {
             // Database exception messages can include request data. Return a generic service error instead.
             throw new ApiException(CommonErrorCode.SERVICE_UNAVAILABLE, "Password reset is temporarily unavailable.");
@@ -56,7 +56,7 @@ public class PasswordResetController {
         return new ApiException(CommonErrorCode.VALIDATION_ERROR, "This password reset link is invalid or no longer usable.");
     }
 
-    record ResetConfirmation(Integer shardNo, String token, String password, String confirmation) {
+    record ResetConfirmation(Integer shardNo, String token, String password, String repeatPassword) {
         @Override
         public String toString() {
             return "ResetConfirmation[redacted]";

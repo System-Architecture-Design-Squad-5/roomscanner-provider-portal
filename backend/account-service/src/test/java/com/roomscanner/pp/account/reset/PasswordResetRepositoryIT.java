@@ -352,11 +352,26 @@ class PasswordResetRepositoryIT {
         confirmThroughHttp(0, reset.credential()).andExpect(status().isBadRequest());
     }
 
+    @Test
+    void publicConfirmationUsesTheRequestFieldNameForPasswordMismatch() throws Exception {
+        var local = provider(0, true, hashes.hash("Original42!"), null);
+        var reset = resets.issue(local.email()).orElseThrow();
+
+        confirmThroughHttp(0, reset.credential(), "OtherPass42!").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.details[0].field").value("repeatPassword"));
+        assertThat(hashes.matches("Original42!", storedHash(local))).isTrue();
+        assertThat(resets.isUsable(0, reset.credential())).isTrue();
+    }
+
     private ResultActions confirmThroughHttp(int shardNo, String token) throws Exception {
+        return confirmThroughHttp(shardNo, token, "NewPassword42!");
+    }
+
+    private ResultActions confirmThroughHttp(int shardNo, String token, String repeatPassword) throws Exception {
         return mvc.perform(post("/auth/password-reset/confirm").contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"shardNo":%d,"token":"%s","password":"NewPassword42!","confirmation":"NewPassword42!"}
-                                """.formatted(shardNo, token)))
+                                {"shardNo":%d,"token":"%s","password":"NewPassword42!","repeatPassword":"%s"}
+                                """.formatted(shardNo, token, repeatPassword)))
                 .andExpect(header().doesNotExist("Set-Cookie"))
                 .andExpect(header().doesNotExist("Authorization"));
     }
