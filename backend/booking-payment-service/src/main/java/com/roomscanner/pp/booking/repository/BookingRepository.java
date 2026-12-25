@@ -2,15 +2,17 @@ package com.roomscanner.pp.booking.repository;
 
 import com.roomscanner.pp.booking.domain.Booking;
 import jakarta.persistence.LockModeType;
+import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 /** Data access for {@code Booking}, in the shard set in {@code ShardContext} by the caller. */
-public interface BookingRepository extends JpaRepository<Booking, UUID> {
+public interface BookingRepository extends JpaRepository<Booking, UUID>, BookingWorkflowQueries {
 
     /** The booking made from this quote, if any (one at most). */
     Optional<Booking> findByQuoteId(UUID quoteId);
@@ -28,4 +30,16 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
     /** The room a booking reserved (through its quote), without loading the booking. */
     @Query("select q.roomId from Booking b, Quote q where q.quoteId = b.quoteId and b.bookingId = :bookingId")
     Optional<UUID> findRoomIdOf(@Param("bookingId") UUID bookingId);
+
+    /**
+     * Archives these bookings from the receptionist's workflow (PP-ROOM-M02) if they are finished and not archived
+     * yet. Only the flag changes: status, {@code updatedAt}, payment and inventory stay as they are.
+     */
+    @Modifying
+    @Query("""
+            update Booking b set b.archivedFromWorkflow = true
+            where b.bookingId in :bookingIds and b.archivedFromWorkflow = false
+              and b.status in (com.roomscanner.pp.common.types.BookingStatus.CANCELLED,
+                               com.roomscanner.pp.common.types.BookingStatus.COMPLETED)""")
+    int archiveFinished(@Param("bookingIds") Collection<UUID> bookingIds);
 }
