@@ -2,11 +2,13 @@ package com.roomscanner.pp.account.reset;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.roomscanner.pp.account.AuthRedisTestContainer;
@@ -45,7 +47,10 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -79,7 +84,7 @@ class PasswordResetRepositoryIT {
     @Autowired ActivationService activation;
     @Autowired PasswordHashes hashes;
     @Autowired JdbcTemplate jdbc;
-    @Autowired AccountLockout lockout;
+    @MockitoSpyBean AccountLockout lockout;
     @Autowired PasswordResetService.LockoutCleanup cleanup;
     @Autowired MockMvc mvc;
     @MockitoBean JavaMailSender mailSender;
@@ -311,6 +316,49 @@ class PasswordResetRepositoryIT {
         mvc.perform(post("/auth/password-reset/request").contentType(MediaType.APPLICATION_JSON)
                         .content("{}" + " ".repeat(16 * 1024)))
                 .andExpect(status().isPayloadTooLarge());
+    }
+
+    @Test
+    void publicConfirmationRejectsInvalidOrReplayedLinksAndNeverIssuesASession() throws Exception {
+        var local = provider(0, true, hashes.hash("Original42!"), null);
+        lockProvider(local.id());
+        var reset = resets.issue(local.email()).orElseThrow();
+
+        confirmThroughHttp(1, reset.credential()).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"));
+        assertThat(hashes.matches("Original42!", storedHash(local))).isTrue();
+        assertThat(lockout.isLocked(local.id())).isTrue();
+
+        confirmThroughHttp(0, reset.credential()).andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(content().json("{\"status\":\"PASSWORD_CHANGED\"}", JsonCompareMode.STRICT));
+        assertThat(hashes.matches("NewPassword42!", storedHash(local))).isTrue();
+        assertThat(lockout.isLocked(local.id())).isFalse();
+        confirmThroughHttp(0, reset.credential()).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void publicConfirmationReportsCommittedPasswordWithUnconfirmedUnlock() throws Exception {
+        var local = provider(0, true, hashes.hash("Original42!"), null);
+        lockProvider(local.id());
+        var reset = resets.issue(local.email()).orElseThrow();
+        doThrow(new DataAccessResourceFailureException("fixture Redis unavailable"))
+                .when(lockout).clearAfterPasswordReset(local.id());
+
+        confirmThroughHttp(0, reset.credential()).andExpect(status().isOk())
+                .andExpect(content().json("{\"status\":\"PASSWORD_CHANGED_UNLOCK_UNCONFIRMED\"}", JsonCompareMode.STRICT));
+        assertThat(hashes.matches("NewPassword42!", storedHash(local))).isTrue();
+        assertThat(lockout.isLocked(local.id())).isTrue();
+        confirmThroughHttp(0, reset.credential()).andExpect(status().isBadRequest());
+    }
+
+    private ResultActions confirmThroughHttp(int shardNo, String token) throws Exception {
+        return mvc.perform(post("/auth/password-reset/confirm").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"shardNo":%d,"token":"%s","password":"NewPassword42!","confirmation":"NewPassword42!"}
+                                """.formatted(shardNo, token)))
+                .andExpect(header().doesNotExist("Set-Cookie"))
+                .andExpect(header().doesNotExist("Authorization"));
     }
 
     private void lockProvider(UUID providerId) {

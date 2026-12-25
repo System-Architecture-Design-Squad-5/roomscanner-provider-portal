@@ -12,8 +12,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 
-/** Application workflow. HTTP wiring requires a real lockout adapter and the public request limits. */
-final class PasswordResetService {
+/** Updates the password before asking Redis to clear the account lockout. */
+public final class PasswordResetService {
 
     private static final Logger LOG = LoggerFactory.getLogger(PasswordResetService.class);
 
@@ -35,7 +35,7 @@ final class PasswordResetService {
         LoginIdentifiers.normalizeEmail(email).flatMap(repository::issue).ifPresent(delivery);
     }
 
-    Result confirm(int shardNo, String ticket, String password, String confirmation) {
+    public Result confirm(int shardNo, String ticket, String password, String confirmation) {
         var errors = PasswordPolicy.errors(password, confirmation);
         if (!errors.isEmpty()) {
             throw new ApiException(CommonErrorCode.VALIDATION_ERROR, "Invalid replacement password.", errors);
@@ -63,7 +63,7 @@ final class PasswordResetService {
         void clear(UUID providerId);
     }
 
-    enum Result {
+    public enum Result {
         INVALID_LINK, PASSWORD_CHANGED, PASSWORD_CHANGED_UNLOCK_UNCONFIRMED
     }
 }

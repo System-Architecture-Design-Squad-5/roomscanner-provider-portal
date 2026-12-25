@@ -33,6 +33,7 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -137,6 +138,14 @@ class RegistrationServiceIT {
                          shard_0.provider_password_reset, shard_0.provider_activation_token, shard_0.provider_account,
                          shard_1.provider_password_reset, shard_1.provider_activation_token, shard_1.provider_account
                 """);
+    }
+
+    @Test
+    void passwordResetEndpointsAreDisabledByDefault() throws Exception {
+        for (String path : List.of("/auth/password-reset/request", "/auth/password-reset/confirm")) {
+            mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                    .andExpect(status().isNotFound());
+        }
     }
 
     @ParameterizedTest
