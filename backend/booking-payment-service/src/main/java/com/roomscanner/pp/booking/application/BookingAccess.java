@@ -3,6 +3,7 @@ package com.roomscanner.pp.booking.application;
 import com.roomscanner.pp.booking.application.dto.BookingDecisions;
 import com.roomscanner.pp.booking.domain.ActorType;
 import com.roomscanner.pp.booking.domain.Booking;
+import com.roomscanner.pp.booking.domain.BookingStatusHistory;
 import com.roomscanner.pp.booking.domain.BranchInfo;
 import com.roomscanner.pp.booking.domain.Payment;
 import com.roomscanner.pp.booking.domain.Quote;
@@ -69,15 +70,20 @@ class BookingAccess {
         Payment payment = payments.findById(quote.getQuoteId()).orElseThrow();
         BookingDecisions.Cancellation cancellation = booking.getStatus() != BookingStatus.CANCELLED ? null
                 : history.findFirstByBookingIdAndToStatusOrderByChangedAtDesc(booking.getBookingId(),
-                                BookingStatus.CANCELLED)
-                        .map(row -> new BookingDecisions.Cancellation(row.getActor() == ActorType.CUSTOMER
-                                ? CancelledBy.CUSTOMER : CancelledBy.RECEPTIONIST, row.getReason(),
-                                row.getChangedAt()))
-                        .orElse(null);
+                        BookingStatus.CANCELLED).map(BookingAccess::cancellation).orElse(null);
         return new BookingDecisions.Outcome(booking.getBookingId(), booking.getBookingCode(), booking.getStatus(),
-                cancellation, new BookingDecisions.PaymentStatus(quote.getPaymentMode(),
-                        payment.getPaymentReference(), payment.getEscrowStatus(), payment.getReturnPaymentStatus()),
-                booking.getUpdatedAt());
+                cancellation, paymentStatus(quote, payment), booking.getUpdatedAt());
+    }
+
+    /** CancellationInfo from the booking's CANCELLED history row. */
+    static BookingDecisions.Cancellation cancellation(BookingStatusHistory row) {
+        return new BookingDecisions.Cancellation(row.getActor() == ActorType.CUSTOMER ? CancelledBy.CUSTOMER
+                : CancelledBy.RECEPTIONIST, row.getReason(), row.getChangedAt());
+    }
+
+    static BookingDecisions.PaymentStatus paymentStatus(Quote quote, Payment payment) {
+        return new BookingDecisions.PaymentStatus(quote.getPaymentMode(), payment.getOrderId(),
+                payment.getPaymentReference(), payment.getEscrowStatus(), payment.getReturnPaymentStatus());
     }
 
     static ApiException notFound() {

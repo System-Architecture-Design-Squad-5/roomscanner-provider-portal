@@ -41,7 +41,7 @@ public final class BookingDecisions {
 
     /** The money side (02-shared-types PaymentInfo, abridged). {@code escrowStatus} is for ESCROW only. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record PaymentStatus(PaymentMode mode, String originalPaymentReference, EscrowReleaseStatus escrowStatus,
-                                ReturnPaymentStatus returnPaymentStatus) {
+    public record PaymentStatus(PaymentMode mode, String orderId, String originalPaymentReference,
+                                EscrowReleaseStatus escrowStatus, ReturnPaymentStatus returnPaymentStatus) {
     }
 }
