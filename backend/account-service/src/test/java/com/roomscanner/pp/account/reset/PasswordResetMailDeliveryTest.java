@@ -11,6 +11,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.core.task.TaskRejectedException;
@@ -50,6 +52,37 @@ class PasswordResetMailDeliveryTest {
                 CLOCK, FROM, ORIGIN);
         rejected.accept(new PasswordResetRepository.Delivery(1, EMAIL, TOKEN, NOW.plusSeconds(90)));
         verifyNoInteractions(sender);
+    }
+
+    @Test
+    void configuredExecutorRejectsInsteadOfSendingOnTheCallerWhenFull() throws InterruptedException {
+        var sender = mock(JavaMailSender.class);
+        var executor = new PasswordResetConfiguration().passwordResetMailExecutor();
+        var started = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        executor.initialize();
+        try {
+            executor.execute(() -> {
+                started.countDown();
+                try {
+                    release.await();
+                } catch (InterruptedException stopped) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+            assertThat(started.await(5, TimeUnit.SECONDS)).isTrue();
+            for (int i = 0; i < 8; i++) {
+                executor.execute(() -> { });
+            }
+
+            var mail = new PasswordResetMailDelivery(sender, executor, CLOCK, FROM, ORIGIN);
+            mail.accept(new PasswordResetRepository.Delivery(1, EMAIL, TOKEN, NOW.plusSeconds(90)));
+            assertThat(executor.getQueueSize()).isEqualTo(8);
+            verifyNoInteractions(sender);
+        } finally {
+            release.countDown();
+            executor.shutdown();
+        }
     }
 
     @Test

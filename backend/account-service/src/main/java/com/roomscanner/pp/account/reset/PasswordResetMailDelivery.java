@@ -13,7 +13,7 @@ import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 
-/** Queues reset mail outside the request. Wire with a bounded reset-only executor when exposing the API. */
+/** Queues reset mail on its own bounded executor. */
 final class PasswordResetMailDelivery implements Consumer<PasswordResetRepository.Delivery> {
 
     private static final Logger LOG = LoggerFactory.getLogger(PasswordResetMailDelivery.class);
