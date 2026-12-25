@@ -2,8 +2,8 @@ package com.roomscanner.pp.account.reset;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.roomscanner.pp.account.AuthRedisTestContainer;
 import com.roomscanner.pp.account.activation.ActivationService;
 import com.roomscanner.pp.account.activation.ActivationTokens;
@@ -18,12 +19,15 @@ import com.roomscanner.pp.account.identity.AccountShard;
 import com.roomscanner.pp.account.identity.PasswordHashes;
 import com.roomscanner.pp.account.login.AccountLockout;
 import com.roomscanner.pp.common.error.ApiException;
+import java.net.URI;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -31,7 +35,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.mockito.ArgumentCaptor;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataAccessResourceFailureException;
@@ -41,18 +44,18 @@ import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactor
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.util.UriComponentsBuilder;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -70,6 +73,11 @@ class PasswordResetRepositoryIT {
     @SuppressWarnings("resource") // Testcontainers owns the lifecycle.
     static final GenericContainer<?> REDIS = AuthRedisTestContainer.create();
 
+    @Container
+    @SuppressWarnings("resource") // Testcontainers owns the lifecycle.
+    static final GenericContainer<?> MAILPIT = new GenericContainer<>("axllent/mailpit:v1.21")
+            .withExposedPorts(1025, 8025).waitingFor(Wait.forHttp("/api/v1/messages").forPort(8025));
+
     @DynamicPropertySource
     static void connections(DynamicPropertyRegistry registry) {
         registry.add("ACCOUNT_DB_URL", POSTGRES::getJdbcUrl);
@@ -78,6 +86,8 @@ class PasswordResetRepositoryIT {
         registry.add("AUTH_REDIS_HOST", REDIS::getHost);
         registry.add("AUTH_REDIS_PORT", () -> REDIS.getMappedPort(6379));
         registry.add("AUTH_REDIS_ACCOUNT_PASSWORD", () -> AuthRedisTestContainer.ACCOUNT_PASSWORD);
+        registry.add("spring.mail.host", MAILPIT::getHost);
+        registry.add("spring.mail.port", () -> MAILPIT.getMappedPort(1025));
     }
 
     @Autowired PasswordResetRepository resets;
@@ -87,7 +97,6 @@ class PasswordResetRepositoryIT {
     @MockitoSpyBean AccountLockout lockout;
     @Autowired PasswordResetService.LockoutCleanup cleanup;
     @Autowired MockMvc mvc;
-    @MockitoBean JavaMailSender mailSender;
 
     @ParameterizedTest
     @ValueSource(ints = {0, 1})
@@ -292,7 +301,7 @@ class PasswordResetRepositoryIT {
     }
 
     @Test
-    void publicRequestReturnsTheSameResponseAndCanSendWhileSignInIsLocked() throws Exception {
+    void publicRequestRespondsUniformlyAndItsDeliveredLinkWorksWhileSignInIsLocked() throws Exception {
         var local = provider(0, true, hashes.hash("Original42!"), null);
         var pending = provider(1, false, hashes.hash("Original42!"), null);
         var google = provider(1, true, null, "google-reset-request-fixture");
@@ -305,10 +314,21 @@ class PasswordResetRepositoryIT {
                     .andExpect(header().string("Cache-Control", "no-store"))
                     .andExpect(content().string(""));
         }
-        var message = ArgumentCaptor.forClass(SimpleMailMessage.class);
-        verify(mailSender, timeout(5000)).send(message.capture());
-        assertThat(message.getValue().getTo()).containsExactly(local.email());
+        var mailpit = RestClient.create("http://" + MAILPIT.getHost() + ":" + MAILPIT.getMappedPort(8025));
+        await().atMost(Duration.ofSeconds(10)).until(() -> mailbox(mailpit).size() == 1);
+        var item = mailbox(mailpit).get(0);
+        assertThat(item.path("To").path(0).path("Address").asText()).isEqualTo(local.email());
+        var message = mailpit.get().uri("/api/v1/message/{id}", item.path("ID").asText()).retrieve().body(JsonNode.class);
+        String link = message.path("Text").asText().lines()
+                .filter(line -> line.startsWith("http://localhost:5173/auth/reset-password#"))
+                .findFirst().orElseThrow(() -> new AssertionError("Reset email did not contain a fragment link"));
+        var fragment = UriComponentsBuilder.newInstance().query(URI.create(link).getRawFragment()).build().getQueryParams();
         assertThat(lockout.isLocked(local.id())).isTrue();
+        confirmThroughHttp(Integer.parseInt(fragment.getFirst("shard")), fragment.getFirst("token"))
+                .andExpect(status().isOk());
+        assertThat(hashes.matches("Original42!", storedHash(local))).isFalse();
+        assertThat(hashes.matches("NewPassword42!", storedHash(local))).isTrue();
+        assertThat(lockout.isLocked(local.id())).isFalse();
     }
 
     @Test
@@ -361,6 +381,37 @@ class PasswordResetRepositoryIT {
                 .andExpect(jsonPath("$.error.details[0].field").value("repeatPassword"));
         assertThat(hashes.matches("Original42!", storedHash(local))).isTrue();
         assertThat(resets.isUsable(0, reset.credential())).isTrue();
+    }
+
+    @Test
+    void concurrentHttpConfirmationsChangeThePasswordAndClearTheLockOnlyOnce() throws Exception {
+        var local = provider(0, true, hashes.hash("Original42!"), null);
+        lockProvider(local.id());
+        var reset = resets.issue(local.email()).orElseThrow();
+        var ready = new CountDownLatch(2);
+        var start = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            Callable<Integer> confirm = () -> {
+                ready.countDown();
+                if (!start.await(10, TimeUnit.SECONDS)) {
+                    throw new IllegalStateException("Concurrent HTTP fixture did not start");
+                }
+                return confirmThroughHttp(0, reset.credential()).andReturn().getResponse().getStatus();
+            };
+            var first = pool.submit(confirm);
+            var second = pool.submit(confirm);
+            assertThat(ready.await(10, TimeUnit.SECONDS)).isTrue();
+            start.countDown();
+            assertThat(List.of(first.get(20, TimeUnit.SECONDS), second.get(20, TimeUnit.SECONDS)))
+                    .containsExactlyInAnyOrder(200, 400);
+        }
+        verify(lockout).clearAfterPasswordReset(local.id());
+        assertThat(hashes.matches("NewPassword42!", storedHash(local))).isTrue();
+        assertThat(lockout.isLocked(local.id())).isFalse();
+    }
+
+    private static JsonNode mailbox(RestClient mailpit) {
+        return mailpit.get().uri("/api/v1/messages").retrieve().body(JsonNode.class).path("messages");
     }
 
     private ResultActions confirmThroughHttp(int shardNo, String token) throws Exception {
