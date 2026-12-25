@@ -1,34 +1,75 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { useButton, type UseButtonOptions } from './useButton'
+import useButton from './useButton'
 
-export interface ButtonProps
-  extends UseButtonOptions, Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick' | 'disabled'> {
+export interface ButtonProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'onClick' | 'disabled' | 'children'
+> {
+  text?: string
+  children?: ReactNode
+  onPress: () => unknown | Promise<unknown>
+  isDisabled?: boolean
+  disabled?: boolean
+  loading?: boolean
+  loadingText?: string
   variant?: 'primary' | 'secondary' | 'danger'
-  /** Shown instead of children while loading. Defaults to the children. */
-  loadingText?: ReactNode
 }
 
 /** Default UI for useButton. Restyle with className, or build your own markup on useButton. */
-export function Button({
-  onPress,
-  disabled,
-  loading,
-  variant = 'primary',
-  loadingText,
-  type = 'button',
-  className,
+function Button({
+  text,
   children,
-  ...rest
+  onPress,
+  isDisabled = false,
+  disabled = false,
+  loading = false,
+  loadingText,
+  variant = 'primary',
+  className = '',
+  type = 'button',
+  ...buttonProps
 }: ButtonProps) {
-  const { isLoading, buttonProps } = useButton({ onPress, disabled, loading })
-  const classes = ['btn', `btn--${variant}`, isLoading && 'btn--loading', className]
-    .filter(Boolean)
-    .join(' ')
+  const {
+    isLoading,
+    isDisabled: effectiveDisabled,
+    handlePress,
+  } = useButton({
+    onPress,
+    isDisabled: isDisabled || disabled || loading,
+  })
+
+  const variants = {
+    primary: 'bg-green-600 hover:bg-green-700',
+    secondary: 'bg-gray-600 hover:bg-gray-700',
+    danger: 'bg-red-600 hover:bg-red-700',
+  }
 
   return (
-    <button {...rest} {...buttonProps} type={type} className={classes}>
-      {isLoading && <span className="btn__spinner" aria-hidden="true" />}
-      {isLoading && loadingText ? loadingText : children}
+    <button
+      {...buttonProps}
+      type={type}
+      onClick={handlePress}
+      disabled={effectiveDisabled}
+      className={`
+        px-4 py-2 rounded-md text-white font-medium
+        transition-colors
+        ${variants[variant]}
+        ${effectiveDisabled ? 'opacity-50 cursor-not-allowed' : ''}
+        ${className}
+      `}
+      aria-busy={isLoading || loading}
+    >
+      {isLoading || loading ? (
+        loadingText ? (
+          loadingText
+        ) : (
+          <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+        )
+      ) : (
+        (text ?? children)
+      )}
     </button>
   )
 }
+
+export default Button

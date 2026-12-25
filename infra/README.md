@@ -16,6 +16,35 @@ docker compose --env-file .env -f infra/docker-compose.yml down               # 
 docker compose --env-file .env -f infra/docker-compose.yml --profile pms down -v  # stop and delete all data
 ```
 
+## Run everything in Docker (profile `apps`)
+
+The `apps` profile also builds and starts every backend service and the frontend, so you can run the whole portal without IntelliJ or npm:
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.yml --profile apps up -d --build   # build and start
+docker compose --env-file .env -f infra/docker-compose.yml --profile apps ps              # wait until all are "healthy"
+docker compose --env-file .env -f infra/docker-compose.yml --profile apps logs -f catalogue-search-service
+docker compose --env-file .env -f infra/docker-compose.yml --profile apps down            # stop, keep data
+```
+
+| Open | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| API gateway | http://localhost:8080 |
+| Eureka dashboard (`EUREKA_USER` / `EUREKA_PASSWORD`) | http://localhost:8761 |
+
+- **Stop the same services in IntelliJ first.** The gateway, Eureka and the frontend use the same host ports (8080, 8761, 5173). Change `GATEWAY_PORT`, `EUREKA_PORT` or `FRONTEND_PORT` in `.env` if you need both.
+- **The first build takes a few minutes** (Maven and npm downloads). Later builds reuse the download cache.
+- **Only the gateway, Eureka and the frontend have host ports.** The services are reached through the gateway, as in production. `booking-payment-service` runs as two containers.
+- **No secrets in the images.** Every password comes from `.env` when a container starts, and each container gets only its own. The frontend's `VITE_*` values are built into the JavaScript, so they must never be secrets.
+- **Rebuilds give the same result.** Base images, Maven (`mvnw`) and npm packages (`package-lock.json`) are pinned.
+- **Build a single image:**
+
+  ```bash
+  docker build -f backend/catalogue-search-service/Dockerfile -t pp/catalogue-search-service backend
+  docker build -t pp/frontend frontend
+  ```
+
 Ports clash with something else on your machine (another Redis or Kafka)? Change the host ports in `.env`: `POSTGRES_PORT`, `AUTH_REDIS_PORT`, `CACHE_REDIS_PORT`, `KAFKA_PORT`, `PMS_KAFKA_PORT`, `KAFKA_UI_PORT`, `S3_PORT`, `MAILPIT_*_PORT`. Then update the matching client settings (`KAFKA_BOOTSTRAP_SERVERS`, `*_DB_URL`).
 
 The Postgres init script runs only when the volume is empty. If you change DB passwords in `.env`, run `down -v` and start again.
@@ -33,6 +62,8 @@ The Postgres init script runs only when the volume is empty. If you change DB pa
 | `image-storage` | 9000 | Image Storage / CDN | Adobe S3Mock: S3 API, bucket `pp-images` created at start, objects readable at `http://localhost:9000/pp-images/<key>`. In memory: data is lost on restart. |
 | `mailpit` | 1025 (SMTP), 8025 (UI) | Email Provider | Activation emails show up in the UI |
 | `pms-kafka` *(profile `pms`)* | 9094 | Shared PMS broker (Machine 5) | Containers use `pms-kafka:29094` |
+| 8 backend services *(profile `apps`)* | 8761 (Eureka), 8080 (gateway) | Machines 1–4 | Built from `backend/<service>/Dockerfile`. Other services have no host port. |
+| `frontend` *(profile `apps`)* | 5173 | Frontend host | nginx serving the Vite build, from `frontend/Dockerfile` |
 
 Why not MinIO: MinIO no longer publishes community Docker images (`minio/minio` and `minio/mc` can't be pulled). The services use the AWS S3 SDK, so any S3-compatible server works. Only `S3_ENDPOINT` changes. Configure the S3 client with **path-style access** (`forcePathStyle(true)`), because the mock has no per-bucket DNS names.
 

@@ -1,2 +1,1 @@
-export { Button, type ButtonProps } from './Button'
-export { useButton, type UseButtonOptions } from './useButton'
+export { default as Button } from './Button'

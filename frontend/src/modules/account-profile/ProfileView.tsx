@@ -4,9 +4,8 @@ import { ImageUploader } from '@/headless/image-uploader'
 import '@/modules/auth/auth.css'
 import { COUNTRIES } from '@/shared/form/countries'
 import { SelectField, TextField } from '@/shared/form/FormField'
-import { initials } from '@/shared/format/initials'
-import { logoSrc } from './accountProfileService'
 import './profile.css'
+import { logoSrc } from './accountProfileService'
 import { useAccountProfile, type ProfileField } from './useAccountProfile'
 
 const LABELS: Record<ProfileField, string> = {
@@ -40,6 +39,8 @@ export function ProfileView() {
 
   if (account.loading) return <p role="status">Loading your profile…</p>
   if (!profile) return null
+
+  const savedLogo = logoSrc(profile.logoUrl)
 
   return (
     <div className="profile">
@@ -137,14 +138,18 @@ export function ProfileView() {
 
       <section className="auth-card" aria-labelledby="logo-title">
         <h2 id="logo-title">Company logo</h2>
+        {savedLogo && (
+          <img src={savedLogo} alt="Saved company logo" className="mb-3 h-24 w-24 object-cover" />
+        )}
+        <label htmlFor="company-logo-file">Company logo file</label>
         <ImageUploader
-          label="Company logo"
-          currentImageUrl={logoSrc(profile.logoUrl)}
-          uploadLabel="Save logo"
-          successMessage="Logo saved."
-          placeholder={initials(profile.companyName || profile.displayName) || 'No image'}
-          onUpload={account.uploadLogo}
-          getErrorMessage={() => "Couldn't upload the logo. Your current logo is unchanged."}
+          inputId="company-logo-file"
+          maxImage={1}
+          maxFileSize={5 * 1024 * 1024}
+          onUpload={(files) => {
+            const file = files[0]
+            return file ? account.uploadLogo(file) : undefined
+          }}
         />
       </section>
     </div>

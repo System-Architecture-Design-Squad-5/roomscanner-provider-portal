@@ -62,11 +62,14 @@ describe('Button', () => {
   })
 
   it('ends loading when the action fails', async () => {
-    const onPress = vi.fn(() => Promise.reject(new Error('boom')))
+    const error = new Error('boom')
+    const onPress = vi.fn(() => Promise.reject(error))
+    const logError = vi.spyOn(console, 'error').mockImplementation(() => {})
     render(<Button onPress={onPress}>Save</Button>)
 
     await userEvent.click(screen.getByRole('button'))
 
     await vi.waitFor(() => expect(screen.getByRole('button')).toHaveAttribute('aria-busy', 'false'))
+    expect(logError).toHaveBeenCalledWith('Button action failed', error)
   })
 })
