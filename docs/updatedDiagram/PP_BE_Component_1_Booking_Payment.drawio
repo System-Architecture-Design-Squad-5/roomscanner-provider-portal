@@ -27,7 +27,7 @@
             <mxGeometry height="120" width="300" x="460" y="960" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="PaymentWebhookController" c4Type="Component" c4Technology="Spring MVC @RestController" c4Description="Stripe and PayPal webhooks: verifies the signature on the raw body, de-duplicates event IDs durably in ProcessedWebhookEvent; records connected-account payout outcomes" id="t44main-webhook">
+        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="PaymentWebhookController" c4Type="Component" c4Technology="Spring MVC @RestController" c4Description="Stripe webhooks: verifies the signature on the raw body, de-duplicates event IDs durably in ProcessedWebhookEvent; records connected-account payout outcomes" id="t44main-webhook">
           <mxCell parent="1" style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;" vertex="1">
             <mxGeometry height="120" width="300" x="460" y="1160" as="geometry" />
           </mxCell>
@@ -65,11 +65,6 @@
         <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="EscrowPaymentAdapter" c4Type="Component" c4Technology="Stripe Java SDK · implements PaymentGateway" c4Description="ESCROW: verifies PaymentIntent and charge, Transfer (key bookingId:release), Transfer reversal, Refund" id="t44main-escrow">
           <mxCell parent="1" style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;" vertex="1">
             <mxGeometry height="120" width="300" x="1760" y="960" as="geometry" />
-          </mxCell>
-        </UserObject>
-        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="DirectPaymentAdapter" c4Type="Component" c4Technology="PayPal REST SDK · implements PaymentGateway" c4Description="DIRECT: verifies the capture and payee, Payouts on cancellation, refund of an unbound capture (D-14)" id="t44main-direct">
-          <mxCell parent="1" style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;" vertex="1">
-            <mxGeometry height="120" width="300" x="1760" y="1160" as="geometry" />
           </mxCell>
         </UserObject>
         <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="OutboxPublisher" c4Type="Component" c4Technology="@Scheduled relay · Spring Kafka producer" c4Description="Sends OutboxEvent rows in sequence per booking and waits for each ack: rs.booking.events.v1, pp.booking.events.v1" id="t44main-outbox">
@@ -145,11 +140,6 @@
         <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="Stripe Connect (sandbox)" c4Type="Software System" c4Technology="Stripe API · squad platform" c4Description="Holds the escrow charge; transfers to the provider's connected account" id="t44main-stripe">
           <mxCell parent="1" style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;" vertex="1">
             <mxGeometry height="125" width="260" x="2600" y="960" as="geometry" />
-          </mxCell>
-        </UserObject>
-        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="PayPal (sandbox)" c4Type="Software System" c4Technology="Payments + Payouts APIs" c4Description="Direct customer-to-provider captures and payouts" id="t44main-paypal">
-          <mxCell parent="1" style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;" vertex="1">
-            <mxGeometry height="125" width="260" x="2600" y="1160" as="geometry" />
           </mxCell>
         </UserObject>
         <mxCell id="t44main-k01" edge="1" parent="1" source="t44main-cp" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#9673a6;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;dashed=1;dashPattern=8 4;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.1156;entryY=0.0;entryDx=0;entryDy=0;" target="t44main-kafka" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Booking requests,&lt;br&gt;membership replies&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Kafka · cp-svc]&lt;/div&gt;">
@@ -246,7 +236,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="t44main-c08" edge="1" parent="1" source="t44main-webhook" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.7917;exitDx=0;exitDy=0;entryX=0.0;entryY=0.7917;entryDx=0;entryDy=0;" target="t44main-cancel" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Payout / refund&lt;br&gt;outcomes&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;">
+        <mxCell id="t44main-c08" edge="1" parent="1" source="t44main-webhook" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.7917;exitDx=0;exitDy=0;entryX=0.0;entryY=0.7917;entryDx=0;entryDy=0;" target="t44main-cancel" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Refund outcomes&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="35" y="20" as="offset" />
           </mxGeometry>
@@ -275,14 +265,6 @@
             <mxPoint x="63" y="-22" as="offset" />
             <Array as="points">
               <mxPoint x="1640" y="990" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="t44main-c13" edge="1" parent="1" source="t44main-service" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.8333;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.25;entryDx=0;entryDy=0;" target="t44main-direct" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Verify capture&lt;br&gt;(DIRECT)&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="98" y="58" as="offset" />
-            <Array as="points">
-              <mxPoint x="1610" y="1190" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -320,11 +302,6 @@
               <mxPoint x="1700" y="1180" />
               <mxPoint x="1700" y="1050" />
             </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="t44main-c19" edge="1" parent="1" source="t44main-cancel" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.8333;exitDx=0;exitDy=0;entryX=0.0;entryY=0.8333;entryDx=0;entryDy=0;" target="t44main-direct" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Payout&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-60" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="t44main-c20" edge="1" parent="1" source="t44main-cancel" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.3333;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" target="t44main-repo" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;CANCELLED, return&lt;br&gt;status, outbox rows&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;">
@@ -396,17 +373,12 @@
             <mxPoint x="-110" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t44main-x02" edge="1" parent="1" source="t44main-direct" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.48;entryDx=0;entryDy=0;" target="t44main-paypal" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Verify capture,&lt;br&gt;payout, refund&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[REST/HTTPS]&lt;/div&gt;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-110" as="offset" />
-          </mxGeometry>
-        </mxCell>
         <mxCell id="t44main-g01" edge="1" parent="1" source="t44main-gateway" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.3333;exitDx=0;exitDy=0;entryX=0.0;entryY=0.3333;entryDx=0;entryDy=0;" target="t44main-controller" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;/bookings/**&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[REST · lb://]&lt;/div&gt;">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="-5" y="-20" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t44main-g02" edge="1" parent="1" source="t44main-gateway" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.8333;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" target="t44main-webhook" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;/webhooks/stripe,&lt;br&gt;/webhooks/paypal&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[REST]&lt;/div&gt;">
+        <mxCell id="t44main-g02" edge="1" parent="1" source="t44main-gateway" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.8333;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" target="t44main-webhook" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;/webhooks/stripe&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[REST]&lt;/div&gt;">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="50" y="-28" as="offset" />
             <Array as="points">
@@ -555,7 +527,7 @@
             <mxGeometry x="460" y="960" width="300" height="120" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="PaymentWebhookController" c4Type="Component" c4Technology="Spring MVC @RestController" c4Description="Stripe and PayPal webhooks: verifies the signature on the raw body, de-duplicates event IDs durably in ProcessedWebhookEvent; records connected-account payout outcomes" id="t44tr1-webhook">
+        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="PaymentWebhookController" c4Type="Component" c4Technology="Spring MVC @RestController" c4Description="Stripe webhooks: verifies the signature on the raw body, de-duplicates event IDs durably in ProcessedWebhookEvent; records connected-account payout outcomes" id="t44tr1-webhook">
           <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;opacity=30;textOpacity=40;" vertex="1" parent="1">
             <mxGeometry x="460" y="1160" width="300" height="120" as="geometry" />
           </mxCell>
@@ -593,11 +565,6 @@
         <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="EscrowPaymentAdapter" c4Type="Component" c4Technology="Stripe Java SDK · implements PaymentGateway" c4Description="ESCROW: verifies PaymentIntent and charge, Transfer (key bookingId:release), Transfer reversal, Refund" id="t44tr1-escrow">
           <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;" vertex="1" parent="1">
             <mxGeometry x="1760" y="960" width="300" height="120" as="geometry" />
-          </mxCell>
-        </UserObject>
-        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="DirectPaymentAdapter" c4Type="Component" c4Technology="PayPal REST SDK · implements PaymentGateway" c4Description="DIRECT: verifies the capture and payee, Payouts on cancellation, refund of an unbound capture (D-14)" id="t44tr1-direct">
-          <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;opacity=30;textOpacity=40;" vertex="1" parent="1">
-            <mxGeometry x="1760" y="1160" width="300" height="120" as="geometry" />
           </mxCell>
         </UserObject>
         <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="OutboxPublisher" c4Type="Component" c4Technology="@Scheduled relay · Spring Kafka producer" c4Description="Sends OutboxEvent rows in sequence per booking and waits for each ack: rs.booking.events.v1, pp.booking.events.v1" id="t44tr1-outbox">
@@ -673,11 +640,6 @@
         <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="Stripe Connect (sandbox)" c4Type="Software System" c4Technology="Stripe API · squad platform" c4Description="Holds the escrow charge; transfers to the provider's connected account" id="t44tr1-stripe">
           <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;" vertex="1" parent="1">
             <mxGeometry x="2600" y="960" width="260" height="125" as="geometry" />
-          </mxCell>
-        </UserObject>
-        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="PayPal (sandbox)" c4Type="Software System" c4Technology="Payments + Payouts APIs" c4Description="Direct customer-to-provider captures and payouts" id="t44tr1-paypal">
-          <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;opacity=30;textOpacity=40;" vertex="1" parent="1">
-            <mxGeometry x="2600" y="1160" width="260" height="125" as="geometry" />
           </mxCell>
         </UserObject>
         <mxCell id="t44tr1-k01" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 1, 5&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Booking requests,&lt;br&gt;membership replies&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Kafka · cp-svc]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;dashed=1;dashPattern=8 4;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.1156;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr1-cp" target="t44tr1-kafka">
@@ -774,7 +736,7 @@
             <mxPoint x="85.0" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t44tr1-c08" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Payout / refund&lt;br&gt;outcomes&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.7917;exitDx=0;exitDy=0;entryX=0.0;entryY=0.7917;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr1-webhook" target="t44tr1-cancel">
+        <mxCell id="t44tr1-c08" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Refund outcomes&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.7917;exitDx=0;exitDy=0;entryX=0.0;entryY=0.7917;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr1-webhook" target="t44tr1-cancel">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="35.0" y="20.0" as="offset" />
           </mxGeometry>
@@ -804,14 +766,6 @@
               <mxPoint x="1640" y="990" />
             </Array>
             <mxPoint x="63.0" y="-22.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="t44tr1-c13" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Verify capture&lt;br&gt;(DIRECT)&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.8333;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.25;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr1-service" target="t44tr1-direct">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1610" y="1190" />
-            </Array>
-            <mxPoint x="98.0" y="58.0" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="t44tr1-c14" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Customer cancel&lt;br&gt;(PP-OP-09)&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.1;exitY=1.0;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5833;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr1-service" target="t44tr1-cancel">
@@ -848,11 +802,6 @@
               <mxPoint x="1700" y="1050" />
             </Array>
             <mxPoint x="133.0" y="-68.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="t44tr1-c19" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Payout&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.8333;exitDx=0;exitDy=0;entryX=0.0;entryY=0.8333;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr1-cancel" target="t44tr1-direct">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-60.0" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="t44tr1-c20" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;CANCELLED, return&lt;br&gt;status, outbox rows&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.3333;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr1-cancel" target="t44tr1-repo">
@@ -924,17 +873,12 @@
             <mxPoint x="-110.0" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t44tr1-x02" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Verify capture,&lt;br&gt;payout, refund&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[REST/HTTPS]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.48;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr1-direct" target="t44tr1-paypal">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-110.0" y="0.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
         <mxCell id="t44tr1-g01" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;/bookings/**&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[REST · lb://]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.3333;exitDx=0;exitDy=0;entryX=0.0;entryY=0.3333;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr1-gateway" target="t44tr1-controller">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="-5.0" y="-20.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t44tr1-g02" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;/webhooks/stripe,&lt;br&gt;/webhooks/paypal&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[REST]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.8333;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr1-gateway" target="t44tr1-webhook">
+        <mxCell id="t44tr1-g02" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;/webhooks/stripe&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[REST]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.8333;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr1-gateway" target="t44tr1-webhook">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="240" y="1220" />
@@ -1083,7 +1027,7 @@
             <mxGeometry x="460" y="960" width="300" height="120" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="PaymentWebhookController" c4Type="Component" c4Technology="Spring MVC @RestController" c4Description="Stripe and PayPal webhooks: verifies the signature on the raw body, de-duplicates event IDs durably in ProcessedWebhookEvent; records connected-account payout outcomes" id="t44tr2-webhook">
+        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="PaymentWebhookController" c4Type="Component" c4Technology="Spring MVC @RestController" c4Description="Stripe webhooks: verifies the signature on the raw body, de-duplicates event IDs durably in ProcessedWebhookEvent; records connected-account payout outcomes" id="t44tr2-webhook">
           <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;" vertex="1" parent="1">
             <mxGeometry x="460" y="1160" width="300" height="120" as="geometry" />
           </mxCell>
@@ -1121,11 +1065,6 @@
         <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="EscrowPaymentAdapter" c4Type="Component" c4Technology="Stripe Java SDK · implements PaymentGateway" c4Description="ESCROW: verifies PaymentIntent and charge, Transfer (key bookingId:release), Transfer reversal, Refund" id="t44tr2-escrow">
           <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;" vertex="1" parent="1">
             <mxGeometry x="1760" y="960" width="300" height="120" as="geometry" />
-          </mxCell>
-        </UserObject>
-        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="DirectPaymentAdapter" c4Type="Component" c4Technology="PayPal REST SDK · implements PaymentGateway" c4Description="DIRECT: verifies the capture and payee, Payouts on cancellation, refund of an unbound capture (D-14)" id="t44tr2-direct">
-          <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;opacity=30;textOpacity=40;" vertex="1" parent="1">
-            <mxGeometry x="1760" y="1160" width="300" height="120" as="geometry" />
           </mxCell>
         </UserObject>
         <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="OutboxPublisher" c4Type="Component" c4Technology="@Scheduled relay · Spring Kafka producer" c4Description="Sends OutboxEvent rows in sequence per booking and waits for each ack: rs.booking.events.v1, pp.booking.events.v1" id="t44tr2-outbox">
@@ -1201,11 +1140,6 @@
         <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="Stripe Connect (sandbox)" c4Type="Software System" c4Technology="Stripe API · squad platform" c4Description="Holds the escrow charge; transfers to the provider's connected account" id="t44tr2-stripe">
           <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;" vertex="1" parent="1">
             <mxGeometry x="2600" y="960" width="260" height="125" as="geometry" />
-          </mxCell>
-        </UserObject>
-        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="PayPal (sandbox)" c4Type="Software System" c4Technology="Payments + Payouts APIs" c4Description="Direct customer-to-provider captures and payouts" id="t44tr2-paypal">
-          <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;opacity=30;textOpacity=40;" vertex="1" parent="1">
-            <mxGeometry x="2600" y="1160" width="260" height="125" as="geometry" />
           </mxCell>
         </UserObject>
         <mxCell id="t44tr2-k01" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 6&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Booking requests,&lt;br&gt;membership replies&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Kafka · cp-svc]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;dashed=1;dashPattern=8 4;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.1156;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr2-cp" target="t44tr2-kafka">
@@ -1302,7 +1236,7 @@
             <mxPoint x="85.0" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t44tr2-c08" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Payout / refund&lt;br&gt;outcomes&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.7917;exitDx=0;exitDy=0;entryX=0.0;entryY=0.7917;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr2-webhook" target="t44tr2-cancel">
+        <mxCell id="t44tr2-c08" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Refund outcomes&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.7917;exitDx=0;exitDy=0;entryX=0.0;entryY=0.7917;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr2-webhook" target="t44tr2-cancel">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="35.0" y="20.0" as="offset" />
           </mxGeometry>
@@ -1332,14 +1266,6 @@
               <mxPoint x="1640" y="990" />
             </Array>
             <mxPoint x="63.0" y="-22.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="t44tr2-c13" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Verify capture&lt;br&gt;(DIRECT)&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.8333;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.25;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr2-service" target="t44tr2-direct">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1610" y="1190" />
-            </Array>
-            <mxPoint x="98.0" y="58.0" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="t44tr2-c14" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Customer cancel&lt;br&gt;(PP-OP-09)&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.1;exitY=1.0;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5833;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr2-service" target="t44tr2-cancel">
@@ -1376,11 +1302,6 @@
               <mxPoint x="1700" y="1050" />
             </Array>
             <mxPoint x="133.0" y="-68.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="t44tr2-c19" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Payout&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.8333;exitDx=0;exitDy=0;entryX=0.0;entryY=0.8333;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr2-cancel" target="t44tr2-direct">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-60.0" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="t44tr2-c20" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;CANCELLED, return&lt;br&gt;status, outbox rows&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.3333;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr2-cancel" target="t44tr2-repo">
@@ -1448,11 +1369,6 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="t44tr2-x01" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 4&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Stripe transfer&lt;br&gt;bookingId:release&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[REST/HTTPS]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.48;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr2-escrow" target="t44tr2-stripe">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-110.0" y="0.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="t44tr2-x02" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Verify capture,&lt;br&gt;payout, refund&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[REST/HTTPS]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.48;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr2-direct" target="t44tr2-paypal">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="-110.0" y="0.0" as="offset" />
           </mxGeometry>
@@ -1611,7 +1527,7 @@
             <mxGeometry x="460" y="960" width="300" height="120" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="PaymentWebhookController" c4Type="Component" c4Technology="Spring MVC @RestController" c4Description="Stripe and PayPal webhooks: verifies the signature on the raw body, de-duplicates event IDs durably in ProcessedWebhookEvent; records connected-account payout outcomes" id="t44tr3-webhook">
+        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="PaymentWebhookController" c4Type="Component" c4Technology="Spring MVC @RestController" c4Description="Stripe webhooks: verifies the signature on the raw body, de-duplicates event IDs durably in ProcessedWebhookEvent; records connected-account payout outcomes" id="t44tr3-webhook">
           <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;" vertex="1" parent="1">
             <mxGeometry x="460" y="1160" width="300" height="120" as="geometry" />
           </mxCell>
@@ -1649,11 +1565,6 @@
         <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="EscrowPaymentAdapter" c4Type="Component" c4Technology="Stripe Java SDK · implements PaymentGateway" c4Description="ESCROW: verifies PaymentIntent and charge, Transfer (key bookingId:release), Transfer reversal, Refund" id="t44tr3-escrow">
           <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;" vertex="1" parent="1">
             <mxGeometry x="1760" y="960" width="300" height="120" as="geometry" />
-          </mxCell>
-        </UserObject>
-        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="DirectPaymentAdapter" c4Type="Component" c4Technology="PayPal REST SDK · implements PaymentGateway" c4Description="DIRECT: verifies the capture and payee, Payouts on cancellation, refund of an unbound capture (D-14)" id="t44tr3-direct">
-          <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;" vertex="1" parent="1">
-            <mxGeometry x="1760" y="1160" width="300" height="120" as="geometry" />
           </mxCell>
         </UserObject>
         <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="OutboxPublisher" c4Type="Component" c4Technology="@Scheduled relay · Spring Kafka producer" c4Description="Sends OutboxEvent rows in sequence per booking and waits for each ack: rs.booking.events.v1, pp.booking.events.v1" id="t44tr3-outbox">
@@ -1731,12 +1642,7 @@
             <mxGeometry x="2600" y="960" width="260" height="125" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="PayPal (sandbox)" c4Type="Software System" c4Technology="Payments + Payouts APIs" c4Description="Direct customer-to-provider captures and payouts" id="t44tr3-paypal">
-          <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;" vertex="1" parent="1">
-            <mxGeometry x="2600" y="1160" width="260" height="125" as="geometry" />
-          </mxCell>
-        </UserObject>
-        <mxCell id="t44tr3-k01" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 1, 7&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Booking requests,&lt;br&gt;membership replies&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Kafka · cp-svc]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;dashed=1;dashPattern=8 4;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.1156;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr3-cp" target="t44tr3-kafka">
+        <mxCell id="t44tr3-k01" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 1, 6&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Booking requests,&lt;br&gt;membership replies&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Kafka · cp-svc]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;dashed=1;dashPattern=8 4;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.1156;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr3-cp" target="t44tr3-kafka">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="0.0" y="-2.0" as="offset" />
           </mxGeometry>
@@ -1787,7 +1693,7 @@
             <mxPoint x="0.0" y="125.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t44tr3-k14" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 7&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;rs.booking.events.v1,&lt;br&gt;pp.booking.events.v1&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Kafka]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;dashed=1;dashPattern=8 4;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.9104;entryY=1.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr3-outbox" target="t44tr3-kafka">
+        <mxCell id="t44tr3-k14" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 6&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;rs.booking.events.v1,&lt;br&gt;pp.booking.events.v1&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Kafka]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;dashed=1;dashPattern=8 4;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.9104;entryY=1.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr3-outbox" target="t44tr3-kafka">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="0.0" y="-53.0" as="offset" />
           </mxGeometry>
@@ -1830,7 +1736,7 @@
             <mxPoint x="85.0" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t44tr3-c08" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 6&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Payout / refund&lt;br&gt;outcomes&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.7917;exitDx=0;exitDy=0;entryX=0.0;entryY=0.7917;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr3-webhook" target="t44tr3-cancel">
+        <mxCell id="t44tr3-c08" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 5&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Refund outcomes&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.7917;exitDx=0;exitDy=0;entryX=0.0;entryY=0.7917;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr3-webhook" target="t44tr3-cancel">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="35.0" y="20.0" as="offset" />
           </mxGeometry>
@@ -1860,14 +1766,6 @@
               <mxPoint x="1640" y="990" />
             </Array>
             <mxPoint x="63.0" y="-22.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="t44tr3-c13" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Verify capture&lt;br&gt;(DIRECT)&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.8333;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.25;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr3-service" target="t44tr3-direct">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1610" y="1190" />
-            </Array>
-            <mxPoint x="98.0" y="58.0" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="t44tr3-c14" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 2&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Customer cancel&lt;br&gt;(PP-OP-09)&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.1;exitY=1.0;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5833;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr3-service" target="t44tr3-cancel">
@@ -1906,11 +1804,6 @@
             <mxPoint x="133.0" y="-68.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t44tr3-c19" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 5&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Payout&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.8333;exitDx=0;exitDy=0;entryX=0.0;entryY=0.8333;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr3-cancel" target="t44tr3-direct">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-60.0" y="0.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
         <mxCell id="t44tr3-c20" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 3&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;CANCELLED, return&lt;br&gt;status, outbox rows&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.3333;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr3-cancel" target="t44tr3-repo">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
@@ -1929,7 +1822,7 @@
             <mxPoint x="0.0" y="167.5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t44tr3-c22" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 7&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Reads OutboxEvent&lt;br&gt;in sequence&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.75;exitDx=0;exitDy=0;entryX=1.0;entryY=0.3333;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr3-outbox" target="t44tr3-repo">
+        <mxCell id="t44tr3-c22" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 6&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Reads OutboxEvent&lt;br&gt;in sequence&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.75;exitDx=0;exitDy=0;entryX=1.0;entryY=0.3333;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr3-outbox" target="t44tr3-repo">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="2130" y="650" />
@@ -1980,17 +1873,12 @@
             <mxPoint x="-110.0" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t44tr3-x02" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 5&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Verify capture,&lt;br&gt;payout, refund&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[REST/HTTPS]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.48;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr3-direct" target="t44tr3-paypal">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-110.0" y="0.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
         <mxCell id="t44tr3-g01" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 1&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;/bookings/**&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[REST · lb://]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.3333;exitDx=0;exitDy=0;entryX=0.0;entryY=0.3333;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr3-gateway" target="t44tr3-controller">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="-5.0" y="-20.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t44tr3-g02" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 6&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;/webhooks/stripe,&lt;br&gt;/webhooks/paypal&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[REST]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.8333;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr3-gateway" target="t44tr3-webhook">
+        <mxCell id="t44tr3-g02" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 5&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;/webhooks/stripe&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[REST]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.8333;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr3-gateway" target="t44tr3-webhook">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="240" y="1220" />
@@ -2039,7 +1927,7 @@
             <mxPoint x="130.0" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t44tr3-x2" value="&lt;b&gt;&lt;font style=&quot;font-size: 16px&quot;&gt;Steps&lt;/font&gt;&lt;/b&gt;&lt;ol style=&quot;margin-top: 6px; padding-left: 22px; line-height: 1.5&quot;&gt;&lt;li&gt;CP sends CANCEL_BOOKING (or the receptionist cancels through API Gateway → BookingController).&lt;/li&gt;&lt;li&gt;BookingService checks D-08 and hands the cancellation to CancellationService.&lt;/li&gt;&lt;li&gt;CancellationService records CANCELLED, releases the rooms and sets returnPaymentStatus = PENDING.&lt;/li&gt;&lt;li&gt;ESCROW: keep the return pending while the original transfer is unresolved. Once verified, reverse a successful transfer before refunding, or refund directly if the transfer definitively did not occur.&lt;/li&gt;&lt;li&gt;DIRECT: a separate PayPal payout to the customer through DirectPaymentAdapter.&lt;/li&gt;&lt;li&gt;Gateway webhooks report the final payout / refund result; up to 3 attempts on failure.&lt;/li&gt;&lt;li&gt;OutboxPublisher sends BOOKING_CANCELLED and RETURN_PAYMENT_UPDATED on rs.booking.events.v1.&lt;/li&gt;&lt;/ol&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;fontColor=#333333;fontSize=13;" vertex="1" parent="1">
+        <mxCell id="t44tr3-x2" value="&lt;b&gt;&lt;font style=&quot;font-size: 16px&quot;&gt;Steps&lt;/font&gt;&lt;/b&gt;&lt;ol style=&quot;margin-top: 6px; padding-left: 22px; line-height: 1.5&quot;&gt;&lt;li&gt;CP sends CANCEL_BOOKING (or the receptionist cancels through API Gateway → BookingController).&lt;/li&gt;&lt;li&gt;BookingService checks D-08 and hands the cancellation to CancellationService.&lt;/li&gt;&lt;li&gt;CancellationService records CANCELLED, releases the rooms and sets returnPaymentStatus = PENDING.&lt;/li&gt;&lt;li&gt;ESCROW: keep the return pending while the original transfer is unresolved. Once verified, reverse a successful transfer before refunding, or refund directly if the transfer definitively did not occur.&lt;/li&gt;&lt;li&gt;Gateway webhooks report the final refund result; up to 3 attempts on failure.&lt;/li&gt;&lt;li&gt;OutboxPublisher sends BOOKING_CANCELLED and RETURN_PAYMENT_UPDATED on rs.booking.events.v1.&lt;/li&gt;&lt;/ol&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;fontColor=#333333;fontSize=13;" vertex="1" parent="1">
           <mxGeometry x="40" y="1800" width="1600" height="400" as="geometry" />
         </mxCell>
         <mxCell id="t44tr3-x3" value="&lt;b&gt;Legend&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;align=left;verticalAlign=top;spacingLeft=12;spacingTop=6;fontSize=14;fontColor=#333333;" vertex="1" parent="1">
@@ -2139,7 +2027,7 @@
             <mxGeometry x="460" y="960" width="300" height="120" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="PaymentWebhookController" c4Type="Component" c4Technology="Spring MVC @RestController" c4Description="Stripe and PayPal webhooks: verifies the signature on the raw body, de-duplicates event IDs durably in ProcessedWebhookEvent; records connected-account payout outcomes" id="t44tr4-webhook">
+        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="PaymentWebhookController" c4Type="Component" c4Technology="Spring MVC @RestController" c4Description="Stripe webhooks: verifies the signature on the raw body, de-duplicates event IDs durably in ProcessedWebhookEvent; records connected-account payout outcomes" id="t44tr4-webhook">
           <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;opacity=30;textOpacity=40;" vertex="1" parent="1">
             <mxGeometry x="460" y="1160" width="300" height="120" as="geometry" />
           </mxCell>
@@ -2177,11 +2065,6 @@
         <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="EscrowPaymentAdapter" c4Type="Component" c4Technology="Stripe Java SDK · implements PaymentGateway" c4Description="ESCROW: verifies PaymentIntent and charge, Transfer (key bookingId:release), Transfer reversal, Refund" id="t44tr4-escrow">
           <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;opacity=30;textOpacity=40;" vertex="1" parent="1">
             <mxGeometry x="1760" y="960" width="300" height="120" as="geometry" />
-          </mxCell>
-        </UserObject>
-        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="DirectPaymentAdapter" c4Type="Component" c4Technology="PayPal REST SDK · implements PaymentGateway" c4Description="DIRECT: verifies the capture and payee, Payouts on cancellation, refund of an unbound capture (D-14)" id="t44tr4-direct">
-          <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;opacity=30;textOpacity=40;" vertex="1" parent="1">
-            <mxGeometry x="1760" y="1160" width="300" height="120" as="geometry" />
           </mxCell>
         </UserObject>
         <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="OutboxPublisher" c4Type="Component" c4Technology="@Scheduled relay · Spring Kafka producer" c4Description="Sends OutboxEvent rows in sequence per booking and waits for each ack: rs.booking.events.v1, pp.booking.events.v1" id="t44tr4-outbox">
@@ -2257,11 +2140,6 @@
         <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="Stripe Connect (sandbox)" c4Type="Software System" c4Technology="Stripe API · squad platform" c4Description="Holds the escrow charge; transfers to the provider's connected account" id="t44tr4-stripe">
           <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;opacity=30;textOpacity=40;" vertex="1" parent="1">
             <mxGeometry x="2600" y="960" width="260" height="125" as="geometry" />
-          </mxCell>
-        </UserObject>
-        <UserObject label="&lt;font style=&quot;font-size: 14px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#333333&quot;&gt;%c4Description%&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" placeholders="1" c4Name="PayPal (sandbox)" c4Type="Software System" c4Technology="Payments + Payouts APIs" c4Description="Direct customer-to-provider captures and payouts" id="t44tr4-paypal">
-          <mxCell style="rounded=1;arcSize=6;fontSize=11;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#000000;labelBackgroundColor=none;align=center;metaEdit=1;opacity=30;textOpacity=40;" vertex="1" parent="1">
-            <mxGeometry x="2600" y="1160" width="260" height="125" as="geometry" />
           </mxCell>
         </UserObject>
         <mxCell id="t44tr4-k01" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;font color=&quot;#d16a00&quot;&gt;&lt;b&gt;step 3&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Booking requests,&lt;br&gt;membership replies&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Kafka · cp-svc]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#000000;strokeWidth=2.5;endFill=1;strokeColor=#d16a00;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;dashed=1;dashPattern=8 4;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.1156;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t44tr4-cp" target="t44tr4-kafka">
@@ -2358,7 +2236,7 @@
             <mxPoint x="85.0" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t44tr4-c08" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Payout / refund&lt;br&gt;outcomes&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.7917;exitDx=0;exitDy=0;entryX=0.0;entryY=0.7917;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr4-webhook" target="t44tr4-cancel">
+        <mxCell id="t44tr4-c08" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Refund outcomes&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.7917;exitDx=0;exitDy=0;entryX=0.0;entryY=0.7917;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr4-webhook" target="t44tr4-cancel">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="35.0" y="20.0" as="offset" />
           </mxGeometry>
@@ -2388,14 +2266,6 @@
               <mxPoint x="1640" y="990" />
             </Array>
             <mxPoint x="63.0" y="-22.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="t44tr4-c13" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Verify capture&lt;br&gt;(DIRECT)&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.8333;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.25;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr4-service" target="t44tr4-direct">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1610" y="1190" />
-            </Array>
-            <mxPoint x="98.0" y="58.0" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="t44tr4-c14" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Customer cancel&lt;br&gt;(PP-OP-09)&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.1;exitY=1.0;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5833;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr4-service" target="t44tr4-cancel">
@@ -2432,11 +2302,6 @@
               <mxPoint x="1700" y="1050" />
             </Array>
             <mxPoint x="133.0" y="-68.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="t44tr4-c19" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Payout&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.8333;exitDx=0;exitDy=0;entryX=0.0;entryY=0.8333;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr4-cancel" target="t44tr4-direct">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-60.0" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="t44tr4-c20" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;CANCELLED, return&lt;br&gt;status, outbox rows&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[Java call]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.3333;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr4-cancel" target="t44tr4-repo">
@@ -2508,17 +2373,12 @@
             <mxPoint x="-110.0" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t44tr4-x02" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;Verify capture,&lt;br&gt;payout, refund&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[REST/HTTPS]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.48;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr4-direct" target="t44tr4-paypal">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-110.0" y="0.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
         <mxCell id="t44tr4-g01" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;/bookings/**&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[REST · lb://]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.3333;exitDx=0;exitDy=0;entryX=0.0;entryY=0.3333;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr4-gateway" target="t44tr4-controller">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="-5.0" y="-20.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t44tr4-g02" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;/webhooks/stripe,&lt;br&gt;/webhooks/paypal&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[REST]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.8333;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr4-gateway" target="t44tr4-webhook">
+        <mxCell id="t44tr4-g02" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;b&gt;/webhooks/stripe&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center&quot;&gt;[REST]&lt;/div&gt;" style="endArrow=blockThin;html=1;fontSize=11;fontColor=#404040;strokeWidth=1;endFill=1;strokeColor=#666666;metaEdit=1;endSize=10;jumpStyle=none;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;exitX=0.8333;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;opacity=20;textOpacity=25;" edge="1" parent="1" source="t44tr4-gateway" target="t44tr4-webhook">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="240" y="1220" />

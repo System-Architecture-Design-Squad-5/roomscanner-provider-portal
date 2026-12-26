@@ -117,7 +117,7 @@ spring:
             - id: booking
               uri: lb://booking-payment-service
               predicates:
-                - Path=/bookings/**,/quotes/**,/webhooks/stripe,/webhooks/paypal
+                - Path=/bookings/**,/quotes/**,/webhooks/stripe
               filters: [*provider-rate-limit, *retry-get]
 
             - id: pricing
