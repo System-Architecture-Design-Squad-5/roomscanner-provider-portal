@@ -46,6 +46,8 @@ pp:
     outbox:                                  # booking events (PP-04): see config/OutboxProperties
       poll-interval: 1s
       send-timeout: 10s
+    completion:                              # completing stays after checkout (#289): see config/CompletionProperties
+      run-at: "02:00"                        # branch local time, on the day after checkout (PP-04)
 
 eureka:
   client:

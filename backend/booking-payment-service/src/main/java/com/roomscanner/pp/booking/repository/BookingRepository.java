@@ -53,4 +53,21 @@ public interface BookingRepository extends JpaRepository<Booking, UUID>, Booking
               and not exists (select 1 from OutboxEvent e where e.bookingId = b.bookingId and e.eventType = :eventType)""")
     List<UUID> findConfirmedWithoutEvent(@Param("eventType") String eventType, @Param("since") Instant since,
                                          @Param("before") Instant before);
+
+    /**
+     * Confirmed stays whose checkout date has passed (#289): it is at least {@code runAtSeconds} past midnight on a
+     * day after checkout in the branch's own time zone. Earliest checkout first.
+     */
+    @Query(nativeQuery = true, value = """
+            SELECT b.booking_id FROM booking b
+            JOIN quote q ON q.quote_id = b.quote_id
+            JOIN room_inventory r ON r.room_id = q.room_id
+            JOIN branch_info bi ON bi.branch_id = r.branch_id
+            WHERE b.status = 'CONFIRMED'
+              AND q.check_out_date < CAST((CAST(:now AS timestamptz) AT TIME ZONE bi.time_zone)
+                                          - make_interval(secs => :runAtSeconds) AS date)
+            ORDER BY q.check_out_date, b.booking_id
+            LIMIT :limit""")
+    List<UUID> findStaysToComplete(@Param("now") Instant now, @Param("runAtSeconds") int runAtSeconds,
+                                   @Param("limit") int limit);
 }
