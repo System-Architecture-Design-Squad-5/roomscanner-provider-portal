@@ -126,7 +126,7 @@ A job that is not needed shows as "skipped", which counts as passed. Run the sam
 | Kafka topics | The script creates every topic, including CP's | PP creates only the topics it owns |
 | Images | S3 mock, bucket `pp-images` | S3-compatible storage + CDN |
 | Email | Mailpit | Transactional email API |
-| Payments | Stripe / PayPal sandbox | Stripe / PayPal sandbox |
+| Payments | Stripe Connect sandbox (escrow only) | Stripe Connect sandbox (escrow only) |
 | Shared PMS | Optional second broker (`--profile pms`) | Squad PMS broker on Machine 5 |
 
 Only environment variables change between the two. Code does not.
