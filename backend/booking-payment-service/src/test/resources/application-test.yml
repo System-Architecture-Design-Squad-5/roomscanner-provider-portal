@@ -10,6 +10,10 @@ pp:
   kafka:
     squad:
       auto-startup: false     # no broker in these tests; *KafkaIT turns it on with a Kafka container
+  booking:
+    holds:
+      redis-expiry: false     # no Redis in these tests; HoldExpiryWatcherIT turns it on with a Redis container
+      sweep-interval: 1h      # tests call sweep() themselves
 EUREKA_USER: test
 EUREKA_PASSWORD: test
 CACHE_REDIS_BOOKING_PASSWORD: test

@@ -6,7 +6,6 @@ import com.roomscanner.pp.booking.domain.RoomInventory;
 import com.roomscanner.pp.booking.repository.BranchInfoRepository;
 import com.roomscanner.pp.booking.repository.RoomInventoryRepository;
 import com.roomscanner.pp.common.sharding.ShardContext;
-import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -19,8 +18,6 @@ import org.springframework.transaction.support.TransactionTemplate;
  */
 @Service
 public class CatalogueReplicaService {
-
-    private static final Map<String, String> SHARDS = Map.of("VN", "shard_vn", "SG", "shard_sg");
 
     private final BranchInfoRepository branches;
     private final RoomInventoryRepository rooms;
@@ -59,10 +56,6 @@ public class CatalogueReplicaService {
     }
 
     private static String shard(String country) {
-        String shard = country == null ? null : SHARDS.get(country);
-        if (shard == null) {
-            throw new IllegalArgumentException("country must be VN or SG, got " + country);
-        }
-        return shard;
+        return CountryShards.shardOf(country);
     }
 }

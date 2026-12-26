@@ -37,6 +37,10 @@ pp:
   sharding:                                  # shard by branch country
     enabled: true
     shards: [shard_vn, shard_sg]
+  booking:
+    holds:                                   # quote holds (PP-OP-05): see config/HoldProperties
+      ttl: 15m
+      sweep-interval: 30s                    # sweeper for holds whose Redis expiry signal was lost
 
 eureka:
   client:
