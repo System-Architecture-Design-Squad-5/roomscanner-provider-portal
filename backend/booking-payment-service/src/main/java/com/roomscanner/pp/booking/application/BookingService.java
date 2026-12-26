@@ -85,6 +85,7 @@ public class BookingService {
     private final PaymentBindingRepository bindings;
     private final CustomerBookingIndexRepository customerIndex;
     private final BookingStatusHistoryRepository history;
+    private final BookingOutbox outbox;
     private final TransactionTemplate tx;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
@@ -94,7 +95,7 @@ public class BookingService {
                           RoomNightInventoryRepository nights, BranchInfoRepository branches,
                           BookingRepository bookings, PaymentRepository payments, PaymentBindingRepository bindings,
                           CustomerBookingIndexRepository customerIndex, BookingStatusHistoryRepository history,
-                          TransactionTemplate tx, Clock clock) {
+                          BookingOutbox outbox, TransactionTemplate tx, Clock clock) {
         this.holds = holds;
         this.quotes = quotes;
         this.rooms = rooms;
@@ -105,6 +106,7 @@ public class BookingService {
         this.bindings = bindings;
         this.customerIndex = customerIndex;
         this.history = history;
+        this.outbox = outbox;
         this.tx = tx;
         this.clock = clock;
     }
@@ -174,6 +176,7 @@ public class BookingService {
         }
         customerIndex.save(new CustomerBookingIndex(quote.getCustomerId(), booking.getBookingId(),
                 quote.getCountry()));
+        outbox.bookingCreated(booking.getBookingId());   // internal only: CP learns of it from the reply
         bookings.flush();   // surface a binding conflict here, inside createBooking's catch
         return created(booking, quote, room, price, payment, false);
     }
@@ -319,6 +322,9 @@ public class BookingService {
         if (!problems.isEmpty()) {
             throw new ApiException(CommonErrorCode.VALIDATION_ERROR, "Request validation failed.", problems);
         }
+        if (r.payment().mode() == PaymentMode.DIRECT) {
+            throw directNotAccepted();
+        }
         if (r.quantity() > r.adults() + r.children()) {
             throw new ApiException(BookingErrorCode.BOOKING_QUANTITY_EXCEEDS_GUESTS,
                     "Each room needs at least one guest: " + r.quantity() + " rooms for "
@@ -363,6 +369,16 @@ public class BookingService {
 
     private static String blankToNull(String value) {
         return notBlank(value) ? value : null;
+    }
+
+    /**
+     * PayPal {@code DIRECT} stays in the contract's schema for Medium compatibility (D-07), but this portal is at
+     * Ultimo, where escrow replaces direct payments (SRS 2.6.3). Nothing here could verify a PayPal capture, so no
+     * rooms are reserved on one.
+     */
+    static ApiException directNotAccepted() {
+        return new ApiException(CommonErrorCode.BUSINESS_RULE_VIOLATION,
+                "This Provider Portal accepts ESCROW payments only; DIRECT (PayPal) isn't supported.");
     }
 
     private static ApiException noSuchQuote() {

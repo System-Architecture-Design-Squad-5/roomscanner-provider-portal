@@ -2,7 +2,9 @@ package com.roomscanner.pp.booking.repository;
 
 import com.roomscanner.pp.booking.domain.Booking;
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -42,4 +44,13 @@ public interface BookingRepository extends JpaRepository<Booking, UUID>, Booking
               and b.status in (com.roomscanner.pp.common.types.BookingStatus.CANCELLED,
                                com.roomscanner.pp.common.types.BookingStatus.COMPLETED)""")
     int archiveFinished(@Param("bookingIds") Collection<UUID> bookingIds);
+
+    /** Confirmed bookings, last changed between {@code since} and {@code before}, with no queued event of this type. */
+    @Query("""
+            select b.bookingId from Booking b
+            where b.status = com.roomscanner.pp.common.types.BookingStatus.CONFIRMED
+              and b.updatedAt >= :since and b.updatedAt < :before
+              and not exists (select 1 from OutboxEvent e where e.bookingId = b.bookingId and e.eventType = :eventType)""")
+    List<UUID> findConfirmedWithoutEvent(@Param("eventType") String eventType, @Param("since") Instant since,
+                                         @Param("before") Instant before);
 }

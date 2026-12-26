@@ -14,6 +14,9 @@ pp:
     holds:
       redis-expiry: false     # no Redis in these tests; HoldExpiryWatcherIT turns it on with a Redis container
       sweep-interval: 1h      # tests call sweep() themselves
+    outbox:
+      relay-enabled: false    # no broker in these tests; tests call relay() themselves
+      recovery-interval: 1h   # tests call recoverApprovals() themselves
 EUREKA_USER: test
 EUREKA_PASSWORD: test
 CACHE_REDIS_BOOKING_PASSWORD: test

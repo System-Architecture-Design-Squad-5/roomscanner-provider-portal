@@ -83,6 +83,10 @@ public class BranchInfo {
         return branchName;
     }
 
+    public String getAddressLine() {
+        return addressLine;
+    }
+
     public String getCity() {
         return city;
     }
