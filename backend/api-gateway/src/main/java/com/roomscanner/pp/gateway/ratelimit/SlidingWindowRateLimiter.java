@@ -13,6 +13,8 @@ import org.springframework.cloud.gateway.support.ConfigurationService;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.ReactiveStringRedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
 
 /**
@@ -21,7 +23,7 @@ import reactor.core.publisher.Mono;
  *
  * <p>Route config: {@code sliding-window-rate-limiter.limit} and {@code sliding-window-rate-limiter.window}.
  * Over the limit the gateway answers {@code 429} with {@code Retry-After} (seconds). If Cache Redis is down,
- * requests are allowed and a warning is logged.
+ * requests are allowed by default. Routes that opt into fail-closed receive {@code 503} instead.
  */
 public class SlidingWindowRateLimiter extends AbstractRateLimiter<SlidingWindowRateLimiter.Config> {
 
@@ -54,7 +56,7 @@ public class SlidingWindowRateLimiter extends AbstractRateLimiter<SlidingWindowR
         List<String> args = List.of(Long.toString(now), Long.toString(config.getWindow().toMillis()),
                 Integer.toString(config.getLimit()), now + "-" + UUID.randomUUID());
         return redis.execute(SCRIPT, List.of(KEY_PREFIX + "{" + id + "}"), args)
-                .next()
+                .single()
                 .map(result -> {
                     boolean allowed = result.get(0) == 1L;
                     Map<String, String> headers = new LinkedHashMap<>();
@@ -67,6 +69,10 @@ public class SlidingWindowRateLimiter extends AbstractRateLimiter<SlidingWindowR
                     return new Response(allowed, headers);
                 })
                 .onErrorResume(e -> {
+                    if (config.isFailClosed()) {
+                        log.warn("Rate limiter unavailable, refusing requests on {}", routeId);
+                        return Mono.error(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE));
+                    }
                     log.warn("Rate limiter unavailable, allowing request: {}", e.getMessage());
                     return Mono.just(new Response(true, Map.of()));
                 });
@@ -78,6 +84,7 @@ public class SlidingWindowRateLimiter extends AbstractRateLimiter<SlidingWindowR
         private int limit = 100;
 
         private Duration window = Duration.ofSeconds(60);
+        private boolean failClosed;
 
         public int getLimit() {
             return limit;
@@ -94,6 +101,15 @@ public class SlidingWindowRateLimiter extends AbstractRateLimiter<SlidingWindowR
 
         public Config setWindow(Duration window) {
             this.window = window;
+            return this;
+        }
+
+        public boolean isFailClosed() {
+            return failClosed;
+        }
+
+        public Config setFailClosed(boolean failClosed) {
+            this.failClosed = failClosed;
             return this;
         }
     }

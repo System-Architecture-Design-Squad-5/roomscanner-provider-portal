@@ -1,7 +1,7 @@
 package com.roomscanner.pp.account.registration;
 
 import com.roomscanner.pp.account.identity.LoginIdentifiers;
-import com.roomscanner.pp.account.identity.PasswordHashes;
+import com.roomscanner.pp.account.identity.PasswordPolicy;
 import com.roomscanner.pp.common.error.ApiException;
 import com.roomscanner.pp.common.error.CommonErrorCode;
 import com.roomscanner.pp.common.error.ErrorDetail;
@@ -15,7 +15,6 @@ public final class RegistrationValidator {
 
     private static final Set<String> RESIDENCE_COUNTRIES = Set.of(Locale.getISOCountries());
     private static final Pattern COUNTRY_CODE = Pattern.compile("[A-Za-z]{2}");
-    private static final Pattern SPECIAL_CHARACTER = Pattern.compile("[\\p{P}\\p{S}]");
 
     private RegistrationValidator() {
     }
@@ -48,20 +47,7 @@ public final class RegistrationValidator {
         String address = validateText(input.address(), "address", 255, errors);
 
         String password = input.password();
-        if (password != null && password.length() > PasswordHashes.MAX_PASSWORD_LENGTH) {
-            errors.add(new ErrorDetail("password", "Password is too long (limit: 256 UTF-16 code units)."));
-        } else if (password == null || password.codePointCount(0, password.length()) < 8
-                || password.codePoints().noneMatch(Character::isDigit)
-                || password.codePoints().noneMatch(Character::isUpperCase)
-                || !SPECIAL_CHARACTER.matcher(password).find()) {
-            errors.add(new ErrorDetail("password",
-                    "Use at least 8 characters with a digit, uppercase letter and special character."));
-        }
-        if (input.repeatPassword() == null || input.repeatPassword().isEmpty()
-                || input.repeatPassword().length() > PasswordHashes.MAX_PASSWORD_LENGTH
-                || !input.repeatPassword().equals(password)) {
-            errors.add(new ErrorDetail("repeatPassword", "Repeat the password exactly."));
-        }
+        errors.addAll(PasswordPolicy.errors(password, input.repeatPassword()));
         if (!errors.isEmpty()) {
             throw new ApiException(CommonErrorCode.VALIDATION_ERROR, "Invalid registration details.", errors);
         }

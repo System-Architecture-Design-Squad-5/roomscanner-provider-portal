@@ -1,5 +1,6 @@
 package com.roomscanner.pp.account.registration;
 
+import com.roomscanner.pp.account.web.PasswordResetController;
 import com.roomscanner.pp.common.error.ApiException;
 import com.roomscanner.pp.common.error.CommonErrorCode;
 import java.io.ByteArrayInputStream;
@@ -13,8 +14,8 @@ import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.RequestBodyAdviceAdapter;
 
-/** Caps public registration and activation JSON bodies before deserialization. */
-@ControllerAdvice(assignableTypes = RegistrationController.class)
+/** Caps public registration, activation and password reset JSON before deserialization. */
+@ControllerAdvice(assignableTypes = {RegistrationController.class, PasswordResetController.class})
 class RegistrationBodyLimit extends RequestBodyAdviceAdapter {
 
     private static final int MAX_BODY_BYTES = 16 * 1024;
