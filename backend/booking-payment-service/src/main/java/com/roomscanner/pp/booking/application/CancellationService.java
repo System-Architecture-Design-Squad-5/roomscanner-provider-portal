@@ -43,7 +43,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * </table>
  *
  * The booking is {@code CANCELLED} at once and real money's return is {@code PENDING}: the refund, payout or
- * transfer reversal and its retries are #243. Publishing the cancellation is #266.
+ * transfer reversal and its retries are #243. {@code BOOKING_CANCELLED} is queued in the same transaction (#266).
  */
 @Service
 public class CancellationService {
@@ -57,14 +57,15 @@ public class CancellationService {
     private final RoomNightInventoryRepository nights;
     private final PaymentRepository payments;
     private final BookingStatusHistoryRepository history;
+    private final BookingOutbox outbox;
     private final TransactionTemplate tx;
     private final Clock clock;
 
     @SuppressWarnings("java:S107") // a Spring service's collaborators
     CancellationService(BookingAccess access, BookingRepository bookings, QuoteRepository quotes,
                         RoomInventoryRepository rooms, RoomNightInventoryRepository nights,
-                        PaymentRepository payments, BookingStatusHistoryRepository history, TransactionTemplate tx,
-                        Clock clock) {
+                        PaymentRepository payments, BookingStatusHistoryRepository history, BookingOutbox outbox,
+                        TransactionTemplate tx, Clock clock) {
         this.access = access;
         this.bookings = bookings;
         this.quotes = quotes;
@@ -72,6 +73,7 @@ public class CancellationService {
         this.nights = nights;
         this.payments = payments;
         this.history = history;
+        this.outbox = outbox;
         this.tx = tx;
         this.clock = clock;
     }
@@ -160,6 +162,7 @@ public class CancellationService {
             history.save(new BookingStatusHistory(bookingId, BookingStatus.CANCELLED, actor, blankToNull(reason),
                     now));
             BookingDecisions.Outcome outcome = access.outcome(booking, quote);
+            outbox.bookingCancelled(bookingId, null);
             // Last: this update flushes the changes above, then clears the persistence context.
             nights.releaseReserved(quote.getRoomId(), quote.getCheckInDate(), quote.getCheckOutDate(),
                     quote.getQuantity());

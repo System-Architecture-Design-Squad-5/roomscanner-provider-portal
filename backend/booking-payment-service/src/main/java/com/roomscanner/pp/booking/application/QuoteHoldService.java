@@ -18,6 +18,7 @@ import com.roomscanner.pp.common.error.CommonErrorCode;
 import com.roomscanner.pp.common.error.ErrorDetail;
 import com.roomscanner.pp.common.money.Money;
 import com.roomscanner.pp.common.sharding.ShardContext;
+import com.roomscanner.pp.common.types.PaymentMode;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
@@ -283,6 +284,9 @@ public class QuoteHoldService {
         require(r.unitPricePerNight() != null && Money.USD.equals(r.unitPricePerNight().currency()),
                 "unitPricePerNight", "must be in USD", problems);
         throwIfAny(problems);
+        if (r.paymentMode() == PaymentMode.DIRECT) {
+            throw BookingService.directNotAccepted();    // Ultimo: escrow replaces PayPal direct payments
+        }
 
         if (r.discount() != null) {
             QuoteHolds.Discount d = r.discount();

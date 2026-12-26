@@ -50,6 +50,9 @@ public class Payment {
     @Column(name = "escrow_status", length = 20)
     private EscrowReleaseStatus escrowStatus;
 
+    @Column(name = "release_reference", length = 120)
+    private String releaseReference;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "return_payment_status", nullable = false, length = 20)
     private ReturnPaymentStatus returnPaymentStatus;
@@ -81,6 +84,19 @@ public class Payment {
     public void approved() {
         if (escrowStatus == EscrowReleaseStatus.HELD) {
             escrowStatus = EscrowReleaseStatus.RELEASE_PENDING;
+        }
+    }
+
+    /**
+     * What the escrow transfer attempt after approval found (PP-05 step 3): {@code RELEASED} with the Stripe
+     * transfer, {@code RELEASE_FAILED}, or still {@code RELEASE_PENDING}. Only changes a release that is pending.
+     */
+    public void releaseObserved(EscrowReleaseStatus observed, String transferReference) {
+        if (escrowStatus == EscrowReleaseStatus.RELEASE_PENDING && observed != null) {
+            escrowStatus = observed;
+            if (transferReference != null) {
+                releaseReference = transferReference;
+            }
         }
     }
 
@@ -128,6 +144,10 @@ public class Payment {
 
     public EscrowReleaseStatus getEscrowStatus() {
         return escrowStatus;
+    }
+
+    public String getReleaseReference() {
+        return releaseReference;
     }
 
     public ReturnPaymentStatus getReturnPaymentStatus() {

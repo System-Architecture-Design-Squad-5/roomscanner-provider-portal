@@ -211,6 +211,21 @@ class BookingServiceIT {
     }
 
     @Test
+    void aDirectPayPalPaymentIsRefusedWithoutReserving() {
+        UUID room = room(5);
+        QuoteHolds.Held quote = quote("cust-direct", room, 2, 1, 0, null);
+        BookingCommands.Payment paypal = new BookingCommands.Payment(PaymentMode.DIRECT,
+                PaymentGateway.PAYPAL_SANDBOX, "order-" + quote.quoteId(), "PAYID-" + quote.quoteId(), null,
+                PaymentState.CAPTURED, quote.total(), Instant.parse("2027-04-01T03:02:10Z"));
+
+        assertFails(() -> bookings.createBooking(bookingFor(quote, "cust-direct",
+                r -> with(r, r.checkInDate(), r.quantity(), r.adults(), paypal))),
+                CommonErrorCode.BUSINESS_RULE_VIOLATION);
+        assertThat(nights(room, "reserved_quantity")).containsOnly(0);
+        assertThat(bookingCount(room)).isZero();
+    }
+
+    @Test
     void aResendReturnsTheSameBookingEvenAfterTheHoldWouldHaveExpired() {
         UUID room = room(5);
         QuoteHolds.Held quote = quote("cust-8", room, 2, 1, 0, null);

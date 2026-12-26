@@ -289,6 +289,22 @@ class QuoteHoldServiceIT {
     }
 
     @Test
+    void aDirectPayPalQuoteIsRefusedAndHoldsNothing() {
+        UUID room = room("VN", 2, 2500);
+        QuoteHolds.Place escrow = request("cust-direct", room, APR_10, 1, 1, null);
+        QuoteHolds.Place direct = new QuoteHolds.Place(escrow.quoteId(), escrow.sourcePlatform(),
+                escrow.customerId(), escrow.roomId(), escrow.checkInDate(), escrow.checkOutDate(), escrow.quantity(),
+                escrow.adults(), escrow.children(), PaymentMode.DIRECT, escrow.membership(),
+                escrow.unitPricePerNight(), escrow.discount(), escrow.payeeAccountId());
+
+        assertThatThrownBy(() -> holds.placeHold(direct)).isInstanceOfSatisfying(ApiException.class,
+                e -> assertThat(e.errorCode()).isEqualTo(CommonErrorCode.BUSINESS_RULE_VIOLATION));
+        assertThat(heldPerNight(room)).allMatch(held -> held == 0);
+        assertThat(jdbc.queryForObject("select count(*) from shard_vn.quote where quote_id = ?", Integer.class,
+                direct.quoteId())).isZero();
+    }
+
+    @Test
     void theSameRequestAlwaysGetsTheSameQuoteId() {
         UUID key = UUID.randomUUID();
         assertThat(QuoteHoldService.quoteIdFor("CP", key)).isEqualTo(QuoteHoldService.quoteIdFor("CP", key));

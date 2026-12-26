@@ -34,6 +34,8 @@ pp:
       security-protocol: ${KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
       sasl-username: ${KAFKA_SASL_USERNAME:}
       sasl-password: ${KAFKA_SASL_PASSWORD:}
+      properties:
+        max.block.ms: "10000"                # a send to an unreachable broker fails after 10 s, not 60 s
   sharding:                                  # shard by branch country
     enabled: true
     shards: [shard_vn, shard_sg]
@@ -41,6 +43,9 @@ pp:
     holds:                                   # quote holds (PP-OP-05): see config/HoldProperties
       ttl: 15m
       sweep-interval: 30s                    # sweeper for holds whose Redis expiry signal was lost
+    outbox:                                  # booking events (PP-04): see config/OutboxProperties
+      poll-interval: 1s
+      send-timeout: 10s
 
 eureka:
   client:
