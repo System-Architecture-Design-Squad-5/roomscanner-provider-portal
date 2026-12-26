@@ -7,10 +7,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-/** booking-wide beans: the clock (replaced in tests) and scheduling for the hold sweeper. */
+/** booking-wide beans: the clock (replaced in tests) and scheduling for holds, the outbox and stay completion. */
 @Configuration
 @EnableScheduling
-@EnableConfigurationProperties({HoldProperties.class, OutboxProperties.class})
+@EnableConfigurationProperties({HoldProperties.class, OutboxProperties.class, CompletionProperties.class})
 public class BookingConfig {
 
     /**

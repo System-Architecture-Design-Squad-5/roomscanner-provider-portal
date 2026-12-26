@@ -108,6 +108,11 @@ public class Booking {
         moveTo(BookingStatus.CANCELLED, null, now);
     }
 
+    /** The stay is over (#289): {@code CONFIRMED → COMPLETED}. */
+    public void complete(Instant now) {
+        moveTo(BookingStatus.COMPLETED, BookingStatus.CONFIRMED, now);
+    }
+
     /** Whether it can still be approved or cancelled: {@code CANCELLED} and {@code COMPLETED} are final. */
     public boolean isOpen() {
         return status == BookingStatus.PENDING_APPROVAL || status == BookingStatus.CONFIRMED;
