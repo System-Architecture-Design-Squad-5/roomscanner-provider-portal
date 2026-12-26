@@ -35,6 +35,8 @@ spring:
     redis:                                   # Auth Redis: revocation, refresh sessions, lockout, shard directory
       host: ${AUTH_REDIS_HOST:localhost}
       port: ${AUTH_REDIS_PORT:6379}
+      connect-timeout: 1s
+      timeout: 1s
       username: account-service
       password: ${AUTH_REDIS_ACCOUNT_PASSWORD}
 
